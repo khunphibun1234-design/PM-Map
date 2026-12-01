@@ -1546,7 +1546,8 @@ function building(b) {
     const stage = new THREE.Mesh(new THREE.BoxGeometry(SL, SH, SD), [lam('#6e2328'), lam('#6e2328'), lam('#8b5a3c'), lam('#6e2328'), lam('#6e2328'), lam('#6e2328')]);
     stage.position.set(0, FL + SH / 2, sz0 + SD / 2); g.add(stage);
     const apron = new THREE.Mesh(new THREE.PlaneGeometry(SL, SH), lam('#d6b04a')); apron.position.set(0, FL + SH / 2, sz0 + SD + 0.01); g.add(apron);
-    for (const sxs of [-1, 1]) for (let k = 0; k < 4; k++) { const st = new THREE.Mesh(new THREE.BoxGeometry(2.4, SH * (k + 1) / 5, 0.4), lam('#8b5a3c')); st.position.set(sxs * 6, FL + SH * (k + 1) / 10, sz0 + SD + 1.6 - k * 0.4); g.add(st); }
+    // side stairs at both ends of the stage (front steps removed 2026-12-01)
+    for (const sxs of [-1, 1]) for (let k = 0; k < 4; k++) { const h = SH * (4 - k) / 5; const st = new THREE.Mesh(new THREE.BoxGeometry(0.4, h, 2.2), lam('#8b5a3c')); st.position.set(sxs * (SL / 2 + 0.2 + k * 0.4), FL + h / 2, sz0 + 2.4); g.add(st); }
     const back = new THREE.Mesh(new THREE.BoxGeometry(SL, 5.0, 0.3), lam('#7a1f22')); back.position.set(0, FL + SH + 2.5, sz0 + 0.15); g.add(back);
     const lt = new THREE.TextureLoader().load(LOGO); lt.colorSpace = THREE.SRGBColorSpace;
     const lg = new THREE.Mesh(new THREE.PlaneGeometry(3.0, 3.0), new THREE.MeshLambertMaterial({ map: lt, transparent: true, alphaTest: 0.08, emissive: '#222222' }));
@@ -1555,14 +1556,7 @@ function building(b) {
     const fcv = document.createElement('canvas'); fcv.width = 60; fcv.height = 40; const fc = fcv.getContext('2d');
     [['#a51931', 0, 1], ['#f4f5f8', 1, 1], ['#2d2a4a', 2, 2], ['#f4f5f8', 4, 1], ['#a51931', 5, 1]].forEach(([c, a2, n]) => { fc.fillStyle = c; fc.fillRect(0, a2 * 40 / 6, 60, n * 40 / 6 + 0.5); });
     const flT = new THREE.CanvasTexture(fcv); flT.colorSpace = THREE.SRGBColorSpace;
-    for (const sxs of [-7, 7]) {
-      const p = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 3.2, 6), lam('#d6b04a')); p.position.set(sxs, FL + SH + 1.6, sz0 + 1.0); g.add(p);
-      const fl = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.0), new THREE.MeshLambertMaterial({ map: flT, side: THREE.DoubleSide })); fl.position.set(sxs + (sxs > 0 ? -0.75 : 0.75), FL + SH + 2.6, sz0 + 1.0); g.add(fl);
-    }
-    const pod = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.15, 0.7), lam('#8b5a3c')); pod.position.set(0, FL + SH + 0.58, sz0 + SD - 1.6); g.add(pod);
-    const crest = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 0.6), new THREE.MeshLambertMaterial({ map: lt, transparent: true, alphaTest: 0.08 })); crest.position.set(0, FL + SH + 0.7, sz0 + SD - 1.24); g.add(crest);
-    const mic = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.35, 4), lam('#222222')); mic.position.set(0, FL + SH + 1.3, sz0 + SD - 1.75); mic.rotation.x = -0.5; g.add(mic);
-    for (const sxs of [-8.2, 8.2]) { const spk = new THREE.Mesh(new THREE.BoxGeometry(0.7, 1.4, 0.7), lam('#1d1f22')); spk.position.set(sxs, FL + SH + 0.7, sz0 + SD - 0.6); g.add(spk); }
+    // (flags, lectern with mic and speakers removed 2026-12-01)
     const r = S / 2 + 1, rise = 7;
     const cyl = new THREE.CylinderGeometry(r, r, L + 2, 40, 1, true, -Math.PI / 2, Math.PI);
     cyl.rotateX(-Math.PI / 2); cyl.scale(1, rise / r, 1);
