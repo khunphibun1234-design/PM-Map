@@ -1158,7 +1158,7 @@ function buildIEP(b) {
       x.fillStyle = '#ffffff'; x.fillText('Welcome to Phibunmangsahan School', w / 2, h / 2 + 4, w - 24); });   // smaller letters (2026-12-01)
     for (const [dz, c] of [[0, '#ffffff'], [-0.08, '#a9a9a9']]) {
       const lp = new THREE.Mesh(new THREE.PlaneGeometry(15, 0.94), new THREE.MeshBasicMaterial({ map: lt, transparent: true, alphaTest: 0.4, color: c, side: THREE.DoubleSide }));
-      lp.position.set(S * -9.5, 1.42, HZ + dz); g.add(lp);
+      lp.position.set(S * -16.2, 1.42, HZ + dz); g.add(lp);   // moved to the west end of the hedge (2026-12-01)
     }
     for (const sx of [10.5, 21.0]) for (let k = 0; k < 3; k++) box(3.2, PL - k * 0.15, 0.4, conc, sx, (PL - k * 0.15) / 2, FZ + 0.5 + k * 0.4);
   } else {
