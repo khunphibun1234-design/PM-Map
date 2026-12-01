@@ -871,3 +871,9 @@ for _b in BUILDINGS:
                   th='ศูนย์ซ่อมวัสดุอุปกรณ์', en='Equipment Repair Centre')
 BUILDINGS.append(dict(cx=88.1, cz=-105.5, len=16.5, wid=11.5, ang=0.0, floors=1, fh=3.0, wall='#f6f2ea', roof='#b3262d',
                       type='shrine', th='ศาลาเจ้าพ่อไทรเงิน', en='Chao Pho Sai Ngoen Shrine'))
+
+# 2026-12-01 (7): grandstand shortened to 100 m (centred on the pitch) so the four floodlight towers stand clear of it
+GRANDSTAND.update(len=100.0)
+NO_TREES = list(NO_TREES) + [[(_x - 4.5, _z - 4.5), (_x + 4.5, _z - 4.5), (_x + 4.5, _z + 4.5), (_x - 4.5, _z + 4.5)]
+                             for _x in (TRACK['cx'] + TRACK['r_in'] + TRACK['lanes'] * TRACK['lane_w'] + 6, GRANDSTAND['cx'])
+                             for _z in (TRACK['cz'] - 61, TRACK['cz'] + 61)]   # clear ground at the floodlight towers

@@ -150,7 +150,7 @@
 <body>
 <div id="loading">กำลังสร้างแมพ…</div>
 <div class="hud">
-  <h1>โรงเรียนพิบูลมังสาหาร · School 3D Map v10.1</h1>
+  <h1>โรงเรียนพิบูลมังสาหาร · School 3D Map v10.2</h1>
   <p id="info">เขตโรงเรียน + ถนนรอบ · Heightmap 1025² (16-bit) · ลากเพื่อหมุน, บีบ/สกรอลล์เพื่อซูม</p>
   <div class="legend" id="legend"></div>
 </div>
@@ -1245,8 +1245,12 @@ function buildVShop(b) {
   for (const zz of [EZ + 0.25, Z1 + 0.25]) { const lp = new THREE.Mesh(new THREE.PlaneGeometry(X1 - X0 + 1.4, 0.55), new THREE.MeshLambertMaterial({ map: lat, transparent: true, side: THREE.DoubleSide })); lp.position.set((X0 + X1) / 2 - 0.5, EY - 0.35, zz); g.add(lp); }
   // raised red mass + fascia sign (school name, school logo)
   box(X1 - X0 + 3, 1.2, 4.0, red, (X0 + X1) / 2 + 1.5, H + 0.9, Z1 - 2.0);
-  const sg = tex(1024, 160, (x, w, h) => { x.fillStyle = '#2f4a3a'; x.fillRect(0, 0, w, h); x.fillStyle = '#d81e25'; x.fillRect(8, 10, w - 16, h - 20);
-    x.fillStyle = '#ffffff'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = 'bold 54px "IBM Plex Sans Thai", sans-serif'; x.fillText('ศูนย์ฝึกทักษะอาชีพโรงเรียนพิบูลมังสาหาร', w / 2 - 70, h / 2 + 2); });
+  // two lines, kept left of the logo (logo occupies the right ~13 % of the board)
+  const sg = tex(2048, 320, (x, w, h) => { x.fillStyle = '#2f4a3a'; x.fillRect(0, 0, w, h); x.fillStyle = '#d81e25'; x.fillRect(16, 20, w - 32, h - 40);
+    const cx = w * 0.43, maxW = w * 0.74;
+    x.fillStyle = '#ffffff'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.font = 'bold 112px "IBM Plex Sans Thai", sans-serif'; x.fillText('ศูนย์ฝึกทักษะอาชีพ', cx, h * 0.38, maxW);
+    x.font = '600 72px "IBM Plex Sans Thai", sans-serif'; x.fillStyle = '#ffe7a3'; x.fillText('โรงเรียนพิบูลมังสาหาร', cx, h * 0.74, maxW); });
   const sp = new THREE.Mesh(new THREE.PlaneGeometry(12, 1.9), new THREE.MeshBasicMaterial({ map: sg })); sp.position.set(-3.5, H + 1.3, Z1 + 0.06); g.add(sp);
   box(12.2, 2.0, 0.12, green, -3.5, H + 1.3, Z1);
   const lt = new THREE.TextureLoader().load(LOGO); lt.colorSpace = THREE.SRGBColorSpace;
@@ -1453,10 +1457,29 @@ function building(b) {
     for (let i = 0; i <= ncol; i++) {
       const x = -L / 2 + 0.5 + i * (L - 1) / ncol;
       for (const sz of [-1, 1]) { const c = new THREE.Mesh(new THREE.BoxGeometry(0.45, wallH, 0.45), steel); c.position.set(x, wallH / 2, sz * (S / 2 + 0.5)); g.add(c); }
-      const tie = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.25, S + 1), steel); tie.position.set(x, wallH + 0.1, 0); g.add(tie);
-      const kp = new THREE.Mesh(new THREE.BoxGeometry(0.12, 6.4, 0.12), steel); kp.position.set(x, wallH + 3.3, 0); g.add(kp);
+      // curved steel rafter hugging the underside of the barrel roof (no tie beam / king post below it)
+      { const r = S / 2 + 1, rise = 7, k = 0.985, pts = [];
+        for (let j = 0; j <= 32; j++) { const t = Math.PI * j / 32; pts.push(new THREE.Vector3(x, wallH + rise * Math.sin(t) * k, r * Math.cos(t) * k)); }
+        const rib = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 48, 0.17, 6, false), steel); rib.castShadow = true; g.add(rib); }
     }
     for (const sz of [-1, 1]) { const gb = new THREE.Mesh(new THREE.BoxGeometry(L, 0.4, 0.3), steel); gb.position.set(0, wallH, sz * (S / 2 + 0.5)); g.add(gb); }
+    // night lighting under the roof: high-bay lamps hung from every rafter, plus real down-lights over the courts
+    { const r = S / 2 + 1, rise = 7, lampM = new THREE.MeshLambertMaterial({ color: '#eef2f4', emissive: '#fff3d6', emissiveIntensity: 0.15 }), hood = lam('#5d6670');
+      const roofY = z => wallH + rise * Math.sqrt(Math.max(0, 1 - (z / r) ** 2)) * 0.985;
+      for (let i = 1; i < ncol; i++) {
+        const x = -L / 2 + 0.5 + i * (L - 1) / ncol;
+        for (const z of [-S / 4, S / 4]) {
+          const y = roofY(z) - 1.4;
+          const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.2, 4), hood); rod.position.set(x, y + 0.8, z); g.add(rod);
+          const hd = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.6, 0.45, 14, 1, true), hood); hd.position.set(x, y + 0.1, z); g.add(hd);
+          const bulb = new THREE.Mesh(new THREE.CircleGeometry(0.55, 16), lampM); bulb.rotation.x = Math.PI / 2; bulb.position.set(x, y - 0.12, z); g.add(bulb);
+        }
+      }
+      for (const x of [-L / 3, 0, L / 3]) {   // one wide down-light over each court
+        const sp = new THREE.SpotLight('#fff4dc', 0, 40, 1.05, 0.6, 2); sp.position.set(x, wallH + rise - 0.6, 0); sp.target.position.set(x, 0, 0);
+        sp.userData.k = 420; g.add(sp, sp.target); (window.__floods ||= []).push(sp);
+      }
+    }
     // sports floor (layout from the user's sketch, local x = south, local z = west):
     //   volleyball across the south end, futsal in the middle, basketball across the north end,
     //   morning-assembly stage on the east side facing the courts
@@ -1721,6 +1744,35 @@ LAYOUT.canopies.forEach(c => canopy(c));
   const back = add(new THREE.Mesh(new THREE.BoxGeometry(gs.len, 8, 0.6), lam('#d8dcdc')), g);
   back.position.set(0, 4.5, gs.wid / 2);
   addLabel('อัฒจันทร์', gs.cx, 16, gs.cz);
+}
+// floodlight towers: four steel masts at the corners of the football field (two behind the grandstand line,
+// two on the east side), each with a tilted lamp frame aimed at the centre spot; lamps glow at night
+{
+  const T = LAYOUT.track, gs = LAYOUT.grandstand;
+  if (T) {
+    const rOut = T.r_in + T.lanes * T.lane_w, xE = T.cx + rOut + 6, xW = gs ? gs.cx : T.cx - rOut - 12;
+    const steel = lam('#9aa2a8'), dark = lam('#4b5258'), conc = lam('#c9c5bc');
+    const lampM = new THREE.MeshLambertMaterial({ color: '#e8edf0', emissive: '#fff3d6', emissiveIntensity: 0.15 });
+    const H = 24;
+    for (const x of [xE, xW]) for (const dz of [-61, 61]) {
+      const z = T.cz + dz, y = heightAt(x, z), g = new THREE.Group(); g.position.set(x, y, z); world.add(g);
+      const base = add(new THREE.Mesh(new THREE.BoxGeometry(1.8, 1.0, 1.8), conc), g); base.position.y = 0.5;
+      const mast = add(new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.38, H, 10), steel), g); mast.position.y = 1 + H / 2;
+      for (let k = 1; k < 8; k++) { const ring = add(new THREE.Mesh(new THREE.TorusGeometry(0.33 - k * 0.018, 0.03, 4, 12), dark), g, false); ring.rotation.x = Math.PI / 2; ring.position.y = 1 + k * H / 8; }
+      // lamp frame aimed at the centre spot, tilted down
+      const head = new THREE.Group(); head.position.y = 1 + H + 0.6; head.rotation.y = Math.atan2(-(T.cz - z), T.cx - x) ; g.add(head);
+      const tilt = new THREE.Group(); tilt.rotation.z = -0.42; head.add(tilt);
+      const frame = add(new THREE.Mesh(new THREE.BoxGeometry(0.25, 3.0, 4.6), dark), tilt); frame.position.x = 0.1;
+      for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) {
+        const lmp = add(new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.75, 0.95), lampM), tilt, false); lmp.position.set(0.3, -1.0 + r * 1.0, -1.65 + c * 1.1);
+      }
+      const cat = add(new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.08, 4.8), dark), g, false); cat.position.set(0, 1 + H - 1.2, 0); cat.rotation.y = head.rotation.y;   // service platform
+      // the real light: a spot from the lamp frame onto the pitch (switched on with the night lights)
+      const sp = new THREE.SpotLight('#fff4dc', 0, 190, 0.62, 0.55, 2); sp.position.set(x, y + 1 + H, z);
+      sp.target.position.set(T.cx + (x - T.cx) * 0.12, heightAt(T.cx, T.cz), z + (T.cz - z) * 0.55); sp.userData.k = 2600;
+      scene.add(sp, sp.target); (window.__floods ||= []).push(sp);
+    }
+  }
 }
 for (const [t, x, z] of LAYOUT.labels) addLabel(t, x, 14, z);
 
@@ -2322,7 +2374,7 @@ for (const [x, z, s, fa] of LAYOUT.hoops) {
         if (k.yaw === null) k.yaw = yaw; let d = yaw - k.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); k.yaw += d * Math.min(1, dt * 4);
         q.setFromAxisAngle(up, -k.yaw);
         const M = models[k.kind];
-        m.compose(v3.set(x, heightAt(x, z), z), q, M ? zero : one);
+        m.compose(v3.set(x, heightAt(x, z) + 0.1, z), q, M ? zero : one);   // wheels on the asphalt ribbon
         body.setMatrixAt(i, m); cab.setMatrixAt(i, m); lights.setMatrixAt(i, m);
         if (M) { m.compose(v3, q, one); M.mesh.setMatrixAt(M.idx.get(i), m); }
       });
@@ -2512,15 +2564,15 @@ for (const w of LAYOUT.walkways || []) {
     });
     for (let i = 0; i < D.length - 1; i++) {
       if (skipQuad) { const mx = (D[i].x + D[i + 1].x) / 2 + (D[i].nx + D[i + 1].nx) / 2 * (o0 + o1) / 2, mz = (D[i].z + D[i + 1].z) / 2 + (D[i].nz + D[i + 1].nz) / 2 * (o0 + o1) / 2; if (skipQuad(mx, mz)) continue; }
-      const a = i * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3);
+      const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);   // counter-clockwise seen from above (the old order faced down and was culled)
     }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
     const m = new THREE.Mesh(g, mat); m.receiveShadow = true; world.add(m); return m;
   }
   const kerbs = [], marks = [];      // [x, z, ang, len, wid, kind]
-  for (const r of R) {
-    const D = dense(r, 2.0), h = r.half;
-    ribbon(D, -h, h, 0.08, asphaltM, 6);
+  R.forEach((r, ri) => {
+    const D = dense(r, 1.0), h = r.half;
+    ribbon(D, -h, h, 0.1 + ri * 0.003, asphaltM, 6);   // tiny per-road lift so crossing roads don't flicker
     if (r.walk > 0) for (const sd of [-1, 1]) {
       const o0 = sd > 0 ? h + 0.15 : -h - r.walk, o1 = sd > 0 ? h + r.walk : -h - 0.15;
       ribbon(D, o0, o1, 0.1, paveM, 2, (x, z) => nearJ(x, z, -0.5) || !insideBound(x, z));
@@ -2530,16 +2582,16 @@ for (const w of LAYOUT.walkways || []) {
       const Dk = dense(r, 0.6);
       Dk.forEach((p, i) => { for (const sd of [-1, 1]) { const x = p.x + p.nx * sd * (h + 0.08), z = p.z + p.nz * sd * (h + 0.08); if (!nearJ(x, z, -0.8)) kerbs.push([x, z, Math.atan2(p.tz, p.tx), i % 2]); } });
     }
-    if (r.marks === 'none') continue;
+    if (r.marks === 'none') return;
     // yellow centre dashes (as on the school's real roads) and solid white edge lines
     const on = r.marks === 'ring' ? 3.0 : 2.5, off = r.marks === 'ring' ? 4.5 : 3.5;
     const Dm = dense(r, 0.5);
     for (const p of Dm) {
       const ang = Math.atan2(p.tz, p.tx);
-      if (r.marks !== 'edge' && (p.s % (on + off)) < 0.5 && !nearJ(p.x, p.z, 2.5)) marks.push([p.x + p.tx * on / 2, p.z + p.tz * on / 2, ang, on, 0.18, 1]);
+      if (r.marks !== 'edge' && (p.s % (on + off)) < 0.5 && !nearJ(p.x, p.z, 2.5)) marks.push([p.x + p.tx * on / 2, p.z + p.tz * on / 2, ang, on, 0.2, 1]);
       for (const sd of [-1, 1]) { const x = p.x + p.nx * sd * (h - 0.3), z = p.z + p.nz * sd * (h - 0.3); if (!nearJ(x, z, 0.5)) marks.push([x, z, ang, 0.52, 0.15, 0]); }
     }
-  }
+  });
   function insideBound(x, z) {
     const B = LAYOUT.bound; if (!B) return true; let ins = false;
     for (let i = 0, j = B.length - 1; i < B.length; j = i++) { const [xi, zi] = B[i], [xj, zj] = B[j]; if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) ins = !ins; }
@@ -2572,9 +2624,153 @@ for (const w of LAYOUT.walkways || []) {
   const kIM = new THREE.InstancedMesh(new THREE.BoxGeometry(0.6, 0.2, 0.16), new THREE.MeshLambertMaterial(), kerbs.length);
   kerbs.forEach(([x, z, a, k], i) => { q.setFromAxisAngle(up, -a); m.compose(new THREE.Vector3(x, heightAt(x, z) + 0.15, z), q, new THREE.Vector3(1, 1, 1)); kIM.setMatrixAt(i, m); kIM.setColorAt(i, c.set(k === 2 ? '#1d1f22' : k ? '#f4f4f0' : '#c62828')); });
   kIM.receiveShadow = true; world.add(kIM);
-  const mIM = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 0.02, 1), new THREE.MeshLambertMaterial({ color: '#ffffff', emissive: '#303030', polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6 }), marks.length);
-  marks.forEach(([x, z, a, len, wid, yel], i) => { q.setFromAxisAngle(up, -a); m.compose(new THREE.Vector3(x, heightAt(x, z) + 0.105, z), q, new THREE.Vector3(len, 1, wid)); mIM.setMatrixAt(i, m); mIM.setColorAt(i, c.set(yel ? '#f2b705' : '#fbfbf6')); });
+  const mIM = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 0.02, 1), new THREE.MeshLambertMaterial({ color: '#ffffff', emissive: '#484848', polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6 }), marks.length);
+  marks.forEach(([x, z, a, len, wid, yel], i) => { q.setFromAxisAngle(up, -a); m.compose(new THREE.Vector3(x, heightAt(x, z) + 0.15, z), q, new THREE.Vector3(len, 1, wid)); mIM.setMatrixAt(i, m); mIM.setColorAt(i, c.set(yel ? '#ffc21a' : '#fbfbf6')); });
   mIM.receiveShadow = true; world.add(mIM);
+}
+
+// ---------------------------------------------------------------- crisp 3D running track and football pitch (2026-12-01)
+// red 6-lane track as a textured ribbon with sharp white lane lines and a start/finish line; the infield is a
+// high-resolution canvas: mown grass stripes, brown D-areas at both ends, full FIFA pitch markings
+{
+  const T = LAYOUT.track;
+  if (T) {
+    const r0 = T.r_in, r1 = r0 + T.lanes * T.lane_w, za = T.cz - T.straight / 2, zb = T.cz + T.straight / 2, cx = T.cx, NS = 24, NA = 72;
+    const loop = r => {
+      const o = [];
+      for (let i = 0; i <= NS; i++) o.push([cx + r, za + (zb - za) * i / NS]);
+      for (let i = 1; i <= NA; i++) { const t = Math.PI * i / NA; o.push([cx + r * Math.cos(t), zb + r * Math.sin(t)]); }
+      for (let i = 1; i <= NS; i++) o.push([cx - r, zb - (zb - za) * i / NS]);
+      for (let i = 1; i <= NA; i++) { const t = Math.PI + Math.PI * i / NA; o.push([cx + r * Math.cos(t), za + r * Math.sin(t)]); }
+      return o;
+    };
+    const A = loop(r0), B = loop(r1), rm = (r0 + r1) / 2, M = loop(rm);
+    const lc = document.createElement('canvas'); lc.width = 32; lc.height = 1024; const lg = lc.getContext('2d');
+    lg.fillStyle = '#b8473a'; lg.fillRect(0, 0, 32, 1024);
+    for (let i = 0; i < 2500; i++) { const v = Math.random(); lg.fillStyle = `rgba(${v < .5 ? '255,255,255' : '0,0,0'},0.06)`; lg.fillRect(Math.random() * 32, Math.random() * 1024, 1, 1); }
+    lg.fillStyle = '#f7f3ee'; for (let k = 0; k <= T.lanes; k++) { const y = k / T.lanes * 1024; lg.fillRect(0, Math.min(1024 - 7, Math.max(0, y - 3.5)), 32, 7); }
+    const lt = new THREE.CanvasTexture(lc); lt.colorSpace = THREE.SRGBColorSpace; lt.wrapS = THREE.RepeatWrapping; lt.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    const pos = [], uv = [], idx = []; let s = 0;
+    for (let i = 0; i < A.length; i++) {
+      if (i) s += Math.hypot(M[i][0] - M[i - 1][0], M[i][1] - M[i - 1][1]);
+      for (const [p, v] of [[A[i], 0], [B[i], 1]]) { pos.push(p[0], heightAt(p[0], p[1]) + 0.07, p[1]); uv.push(s / 2, v); }
+    }
+    for (let i = 0; i < A.length - 1; i++) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+    const tg = new THREE.BufferGeometry(); tg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); tg.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); tg.setIndex(idx); tg.computeVertexNormals();
+    if (tg.attributes.normal.getY(0) < 0) { for (let i = 0; i < idx.length; i += 3) { const t = idx[i + 1]; idx[i + 1] = idx[i + 2]; idx[i + 2] = t; } tg.setIndex(idx); tg.computeVertexNormals(); }   // keep it facing up
+    const trackM = new THREE.Mesh(tg, new THREE.MeshLambertMaterial({ map: lt, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })); trackM.receiveShadow = true; world.add(trackM);
+    // start / finish line across the home straight
+    const fl = new THREE.Mesh(new THREE.BoxGeometry(r1 - r0, 0.02, 0.1), new THREE.MeshLambertMaterial({ color: '#ffffff' })); fl.position.set(cx + rm, heightAt(cx + rm, za + 4) + 0.085, za + 4); world.add(fl);
+    // infield canvas (north up): grass stripes, dirt D-areas, pitch markings
+    const FW = 2 * r0, FH = (zb - za) + 2 * r0, PX = 17.5, cw = Math.round(FW * PX), ch = Math.round(FH * PX);
+    const fc = document.createElement('canvas'); fc.width = cw; fc.height = ch; const f = fc.getContext('2d');
+    const X = x => (x - (cx - r0)) * PX, Z = z => (z - (za - r0)) * PX;
+    f.beginPath(); f.moveTo(X(cx + r0), Z(za)); f.lineTo(X(cx + r0), Z(zb)); f.arc(X(cx), Z(zb), r0 * PX, 0, Math.PI); f.lineTo(X(cx - r0), Z(za)); f.arc(X(cx), Z(za), r0 * PX, Math.PI, 2 * Math.PI); f.closePath(); f.clip();
+    f.fillStyle = '#a2683f'; f.fillRect(0, 0, cw, ch);                                   // dirt D-areas
+    const fz0 = T.cz - 50, fz1 = T.cz + 50, fx0 = cx - 32, fx1 = cx + 32;
+    f.fillStyle = '#4d8a3a'; f.fillRect(X(cx - r0), Z(fz0 - 3), FW * PX, (106) * PX);       // grass around the pitch
+    for (let i = 0; i < 10; i++) { f.fillStyle = i % 2 ? '#4a8537' : '#56953f'; f.fillRect(X(fx0 - 2), Z(fz0 + i * 10), 68 * PX, 10 * PX); }   // mowing stripes
+    for (let i = 0; i < 9000; i++) { f.fillStyle = `rgba(${Math.random() < .5 ? '255,255,230' : '0,40,0'},0.05)`; f.fillRect(Math.random() * cw, Math.random() * ch, 2, 2); }
+    f.strokeStyle = '#f7f9f2'; f.lineWidth = 0.12 * PX; f.fillStyle = '#f7f9f2';
+    const rect = (x0, z0, x1, z1) => f.strokeRect(X(x0), Z(z0), (x1 - x0) * PX, (z1 - z0) * PX);
+    rect(fx0, fz0, fx1, fz1);
+    f.beginPath(); f.moveTo(X(fx0), Z(T.cz)); f.lineTo(X(fx1), Z(T.cz)); f.stroke();
+    f.beginPath(); f.arc(X(cx), Z(T.cz), 9.15 * PX, 0, 2 * Math.PI); f.stroke();
+    f.beginPath(); f.arc(X(cx), Z(T.cz), 0.25 * PX, 0, 2 * Math.PI); f.fill();
+    for (const [zz, sg] of [[fz0, 1], [fz1, -1]]) {
+      rect(cx - 20.16, Math.min(zz, zz + sg * 16.5), cx + 20.16, Math.max(zz, zz + sg * 16.5));   // penalty area
+      rect(cx - 9.16, Math.min(zz, zz + sg * 5.5), cx + 9.16, Math.max(zz, zz + sg * 5.5));       // goal area
+      const ps = zz + sg * 11; f.beginPath(); f.arc(X(cx), Z(ps), 0.22 * PX, 0, 2 * Math.PI); f.fill();
+      const a0 = Math.acos(5.5 / 9.15);                                                           // penalty arc outside the box
+      f.beginPath(); const mid = sg > 0 ? Math.PI / 2 : -Math.PI / 2; f.arc(X(cx), Z(ps), 9.15 * PX, mid - a0, mid + a0); f.stroke();
+      for (const xx of [fx0, fx1]) { f.beginPath(); f.arc(X(xx), Z(zz), 1 * PX, sg > 0 ? (xx < cx ? 0 : Math.PI / 2) : (xx < cx ? -Math.PI / 2 : Math.PI), sg > 0 ? (xx < cx ? Math.PI / 2 : Math.PI) : (xx < cx ? 0 : -Math.PI / 2)); f.stroke(); }
+    }
+    const ft = new THREE.CanvasTexture(fc); ft.colorSpace = THREE.SRGBColorSpace; ft.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    const fg = new THREE.PlaneGeometry(FW, FH, 12, 40); fg.rotateX(-Math.PI / 2);
+    { const p = fg.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i) + cx, z = p.getZ(i) + T.cz; p.setY(i, heightAt(x, z) + 0.05); } fg.computeVertexNormals(); }
+    const field = new THREE.Mesh(fg, new THREE.MeshLambertMaterial({ map: ft, transparent: true, alphaTest: 0.5, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+    field.position.set(cx, 0, T.cz); field.receiveShadow = true; world.add(field);
+  }
+}
+
+// ---------------------------------------------------------------- crisp sports slab (2026-12-01)
+// the concrete slab in front of the school with skate park, basketball, futsal and sepak takraw courts drawn on a
+// high-resolution canvas (sharp white lines) and laid on the ground as one mesh aligned with the slab
+function drawSportsSlab(f, LY, W2C, PX, A0) {
+  const P = LY.court;
+  f.beginPath(); P.forEach(([x, z], i) => { const [cx_, cy_] = W2C(x, z); i ? f.lineTo(cx_, cy_) : f.moveTo(cx_, cy_); }); f.closePath();
+  f.fillStyle = '#c4c2bc'; f.fill(); f.save(); f.clip();
+  for (let i = 0; i < 14000; i++) { f.fillStyle = `rgba(${Math.random() < .5 ? '255,255,255' : '60,55,50'},0.05)`; f.fillRect(Math.random() * f.canvas.width, Math.random() * f.canvas.height, 2, 2); }
+  f.restore();
+  f.lineWidth = 2; f.strokeStyle = '#a9a69f'; f.stroke();
+  const WL = '#f8f8f4', dk = (hex, k) => { const n = parseInt(hex.slice(1), 16); return `rgb(${((n >> 16) & 255) * k | 0},${((n >> 8) & 255) * k | 0},${(n & 255) * k | 0})`; };
+  for (const [kind, cx, cz, ln, wd, A] of (LY.sports || [])) {
+    const hl = ln / 2, hw = wd / 2, [ox, oy] = W2C(cx, cz);
+    f.save(); f.translate(ox, oy); f.rotate(A - A0); f.scale(PX, PX);
+    const fill = { basketball: '#b26240', futsal: '#3470aa', takraw: '#3c8e62', skate: '#969492' }[kind];
+    const rect = (x0, z0, x1, z1, fc, sc, lw = 0.08) => { if (fc) { f.fillStyle = fc; f.fillRect(x0, z0, x1 - x0, z1 - z0); } if (sc) { f.lineWidth = lw; f.strokeStyle = sc; f.strokeRect(x0, z0, x1 - x0, z1 - z0); } };
+    const line = (x0, z0, x1, z1) => { f.beginPath(); f.moveTo(x0, z0); f.lineTo(x1, z1); f.lineWidth = 0.08; f.strokeStyle = WL; f.stroke(); };
+    const arc = (x, z, r, a0, a1) => { f.beginPath(); f.arc(x, z, r, a0, a1); f.lineWidth = 0.08; f.strokeStyle = WL; f.stroke(); };
+    if (kind === 'skate') {
+      rect(-hl - 1, -hw - 1, hl + 1, hw + 1, '#787674');
+      rect(-hl, -hw, hl, hw, fill, '#ebc83c', 0.18);
+      for (let k = -3; k <= 3; k++) { f.beginPath(); f.moveTo(k * hl / 4, -hw); f.lineTo(k * hl / 4, hw); f.lineWidth = 0.05; f.strokeStyle = '#84827f'; f.stroke(); }
+      f.restore(); continue;
+    }
+    rect(-hl - 1.5, -hw - 1.5, hl + 1.5, hw + 1.5, dk(fill, 0.82));
+    rect(-hl, -hw, hl, hw, fill, WL);
+    line(0, -hw, 0, hw);
+    if (kind === 'basketball') {
+      arc(0, 0, 1.8, 0, 2 * Math.PI);
+      for (const sg of [-1, 1]) {
+        const bx = sg * (hl - 1.575);
+        rect(Math.min(sg * hl, sg * (hl - 5.8)), -2.45, Math.max(sg * hl, sg * (hl - 5.8)), 2.45, dk(fill, 0.88), WL);
+        arc(sg * (hl - 5.8), 0, 1.8, 0, 2 * Math.PI);
+        const [a0, a1] = sg > 0 ? [Math.PI / 2 + 0.21, 3 * Math.PI / 2 - 0.21] : [-Math.PI / 2 + 0.21, Math.PI / 2 - 0.21];
+        arc(bx, 0, 6.75, a0, a1);
+        for (const zz of [-6.6, 6.6]) line(sg * hl, zz, sg * (hl - 2.99), zz);
+      }
+    } else if (kind === 'futsal') {
+      arc(0, 0, 3.0, 0, 2 * Math.PI);
+      f.beginPath(); f.arc(0, 0, 0.12, 0, 2 * Math.PI); f.fillStyle = WL; f.fill();
+      for (const sg of [-1, 1]) {
+        arc(sg * hl, -1.58, 6.0, sg > 0 ? Math.PI : -Math.PI / 2, sg > 0 ? 3 * Math.PI / 2 : 0);
+        arc(sg * hl, 1.58, 6.0, sg > 0 ? Math.PI / 2 : 0, sg > 0 ? Math.PI : Math.PI / 2);
+        line(sg * (hl - 6), -1.58, sg * (hl - 6), 1.58);
+        f.beginPath(); f.arc(sg * (hl - 6), 0, 0.15, 0, 2 * Math.PI); f.fillStyle = WL; f.fill();
+        f.beginPath(); f.arc(sg * (hl - 10), 0, 0.12, 0, 2 * Math.PI); f.fill();   // second penalty mark
+      }
+    } else {   // sepak takraw: service circles and quarter circles at the net
+      for (const sg of [-1, 1]) {
+        arc(0, sg * hw, 0.9, sg > 0 ? Math.PI : 0, sg > 0 ? 2 * Math.PI : Math.PI);
+        arc(sg * (hl - 2.45), 0, 0.3, 0, 2 * Math.PI);
+      }
+    }
+    f.restore();
+  }
+}
+{
+  const LY = LAYOUT;
+  if (LY.court && LY.court.length > 2) {
+    const A0 = LY.court_ang || 0, ux = Math.cos(A0), uz = Math.sin(A0), vx = -uz, vz = ux;
+    const U = LY.court.map(([x, z]) => x * ux + z * uz), V = LY.court.map(([x, z]) => x * vx + z * vz);
+    const u0 = Math.min(...U) - 1, u1 = Math.max(...U) + 1, v0 = Math.min(...V) - 1, v1 = Math.max(...V) + 1;
+    const PX = Math.min(20, 3800 / (u1 - u0)), cw = Math.round((u1 - u0) * PX), ch = Math.round((v1 - v0) * PX);
+    const W2C = (x, z) => [((x * ux + z * uz) - u0) * PX, ((x * vx + z * vz) - v0) * PX];
+    const fc = document.createElement('canvas'); fc.width = cw; fc.height = ch;
+    drawSportsSlab(fc.getContext('2d'), LY, W2C, PX, A0);
+    const ft = new THREE.CanvasTexture(fc); ft.colorSpace = THREE.SRGBColorSpace; ft.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    const nu = Math.ceil((u1 - u0) / 4), nv = Math.ceil((v1 - v0) / 4);
+    const gg = new THREE.PlaneGeometry(1, 1, nu, nv); gg.rotateX(-Math.PI / 2);
+    const p = gg.attributes.position;
+    for (let i = 0; i < p.count; i++) {   // local (-0.5..0.5) -> slab frame -> world, following the ground
+      const uu = u0 + (p.getX(i) + 0.5) * (u1 - u0), vv = v0 + (p.getZ(i) + 0.5) * (v1 - v0);
+      const x = uu * ux + vv * vx, z = uu * uz + vv * vz; p.setXYZ(i, x, heightAt(x, z) + 0.06, z);
+    }
+    gg.computeVertexNormals();
+    const slab = new THREE.Mesh(gg, new THREE.MeshLambertMaterial({ map: ft, transparent: true, alphaTest: 0.5, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+    slab.receiveShadow = true; world.add(slab);
+  }
 }
 
 // zebra crossings in front of the gates: 3D stripes, stop lines, pedestrian-crossing signs and amber beacons
@@ -2872,6 +3068,15 @@ function buildWalkLoop(LY) {
   // ---- the walk follows the roads on the kerb line under the roadside rain shelters (never across the fields):
   //      west road south -> south road east -> east road north (past the Buddha shrine and the hall) -> cross road west -> west road north
   let route = [{ ...START }, { ...G1 }, { ...G2 }, ...buildWalkLoop(LAYOUT)];
+  { const dm = LAYOUT.buildings.find(o => o.type === 'barrel');
+    if (dm) {   // walk in under โดมอเนกประสงค์: along its centre past the courts, pause, and back out to the road
+      const ca = Math.cos(dm.ang), sa = Math.sin(dm.ang), Wl = (lx, lz) => ({ x: dm.cx + ca * lx - sa * lz, z: dm.cz + sa * lx + ca * lz });
+      let k = 3, bd = 1e9; route.forEach((r, i) => { if (i < 3) return; const d = Math.hypot(r.x - dm.cx, r.z - dm.cz); if (d < bd) { bd = d; k = i; } });
+      const join = { x: route[k].x, z: route[k].z };
+      const side = ((join.x - dm.cx) * -sa + (join.z - dm.cz) * ca) > 0 ? 1 : -1;   // the long side facing the road
+      const door = Wl(0, side * (dm.wid / 2 + 2)), mid = Wl(0, 0), e1 = Wl(dm.len / 2 - 9, 0), e2 = Wl(-dm.len / 2 + 9, 0), look = Wl(0, -side * dm.wid / 2);
+      route.splice(k + 1, 0, door, mid, e1, { ...e2, stop: { look: [mid.x, mid.z], t: 3.0, cheer: true } }, mid, door, join);
+    } }
   if (LAYOUT.buddha) {   // pause at the gap in the shelter facing the Buddha shrine
     const bu = LAYOUT.buddha; let k = 3, bd = 1e9; route.forEach((r, i) => { if (i < 3) return; const d = Math.hypot(r.x - bu.x, r.z - bu.z); if (d < bd) { bd = d; k = i; } });
     route[k] = { ...route[k], stop: { look: [bu.x, bu.z], t: 4.0 } };
@@ -3381,6 +3586,7 @@ function buildWalkLoop(LY) {
     for (const m of glassMats) m.emissive.copy(lerpC(m.userData.em0, C('#c98a3a'), lit * 0.75));
     haloM.opacity = lit * 0.9; poolM.opacity = lit * 0.55; halos.visible = pools.visible = lit > 0.01;
     for (const l of spots) l.intensity = lit * l.userData.k;
+    for (const l of (window.__floods || [])) l.intensity = lit * l.userData.k * (1 - 0.3 * rainK);   // football floodlights
     const hh = Math.floor(h) % 24, mm = Math.round((h - Math.floor(h)) * 60);
     $('clk').textContent = `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')} น.`;
     $('phase').textContent = tt(h < 5 || h >= 19.5 ? 'night' : h < 8 ? 'morning' : h < 16 ? 'day' : 'evening') + (rainK > 0.5 ? ' · ' + tt('raining') : '');

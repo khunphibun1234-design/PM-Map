@@ -350,15 +350,8 @@ def dashed(poly, on, off, col, width=1, alt=None):
             t = t1 + (off if alt is None else 0); k += 1
 
 
-dashed(RING_C, 3.0, 4.5, (238, 238, 232))                         # centre line
-for d in (-RING_HALF + 0.35, RING_HALF - 0.35):
-    dr.line([P(*q) for q in offset_ring(d)], fill=(232, 232, 226), width=1)    # edge lines
-for d in (-RING_HALF - 0.1, RING_HALF + 0.1):
-    dashed(offset_ring(d), 1.5, 0, (200, 40, 44), width=2, alt=(245, 245, 245))   # red/white kerbs
-# sidewalk paving joints
-for d in (-RING_HALF - WALK / 2, RING_HALF + WALK / 2):
-    dashed(offset_ring(d), 0.3, 2.2, (150, 146, 140))
-# ---- main internal roads: centre dashes, edge lines, red/white kerbs, paving joints
+# (2026-12-01) road markings, kerbs and paving joints are no longer painted into the terrain texture:
+# the viewer draws them as crisp 3D geometry on the asphalt ribbons (one yellow centre line, white edge lines)
 def off_line(pts, d):
     out = []
     for a, b in zip(pts[:-1], pts[1:]):
@@ -367,17 +360,6 @@ def off_line(pts, d):
     return out
 
 
-for pts, rw in L.MAIN_ROADS:
-    dashed(pts, 2.5, 3.5, (238, 238, 232))
-    for d in (-rw / 2 + 0.3, rw / 2 - 0.3):
-        for seg in off_line(pts, d):
-            dr.line([P(*seg[0]), P(*seg[1])], fill=(228, 228, 222), width=1)
-    for d in (-rw / 2 - 0.1, rw / 2 + 0.1):
-        for seg in off_line(pts, d):
-            dashed(seg, 1.2, 0, (200, 40, 44), width=2, alt=(245, 245, 245))
-    for d in (-rw / 2 - IWALK / 2, rw / 2 + IWALK / 2):
-        for seg in off_line(pts, d):
-            dashed(seg, 0.25, 1.8, (150, 146, 140))
 # zebra crossings on the ring road in front of every gate: stripes run with the traffic,
 # 0.5 m wide every 1.0 m across the carriageway, 4 m long, with stop lines 3 m before the crossing
 CROSSINGS = []
@@ -608,7 +590,7 @@ layout_out = dict(
     track=T, walkways=L.WALKWAYS, gate=L.GATE, gates=L.GATES, buddha=dict(BU, y=round(h_at(BU['x'], BU['z']), 2)), flagpole=dict(FP, y=round(h_at(FP['x'], FP['z']), 2)), sign=L.SIGN, waterfall=dict(WF, y=round(h_at(L.SIGN['x'], L.SIGN['z']), 2)),
     houses=houses, trees=trees, cars=cars,
     goals=[(T["cx"], T["cz"] - 50, 0), (T["cx"], T["cz"] + 50, 1)],
-    crossings=CROSSINGS, plazas=L.PLAZAS, roads=ROADS3D, junctions=JUNCTIONS, hoops=HOOPS, futsal_goals=FGOALS, nets=NETS, skate=SKATES, pool=(PO if HAS_POOL else None), sheds=L.SHEDS, guard=L.GUARD, dropoff=L.DROPOFF, sala=L.SALA, led=L.LED, lights=LIGHTS,
+    crossings=CROSSINGS, plazas=L.PLAZAS, roads=ROADS3D, junctions=JUNCTIONS, hoops=HOOPS, futsal_goals=FGOALS, nets=NETS, skate=SKATES, sports=[[k, round(c[0], 2), round(c[1], 2), ln, wd, round(L.COURT_ANG + rot, 4)] for k, c, ln, wd, rot in L.SPORT], court=[[round(x, 2), round(z, 2)] for x, z in L.COURT], court_ang=round(L.COURT_ANG, 4), pool=(PO if HAS_POOL else None), sheds=L.SHEDS, guard=L.GUARD, dropoff=L.DROPOFF, sala=L.SALA, led=L.LED, lights=LIGHTS,
     labels=[("สนามฟุตบอล + ลู่วิ่ง", T["cx"], T["cz"]), *[({"futsal": "สนามฟุตซอล", "basketball": "สนามบาสเกตบอล", "takraw": "สนามเซปักตะกร้อ", "skate": "ลานสเก็ตบอร์ด"}[k], round(sum(sp[1][0] for sp in L.SPORT if sp[0] == k) / sum(1 for sp in L.SPORT if sp[0] == k), 1), round(sum(sp[1][1] for sp in L.SPORT if sp[0] == k) / sum(1 for sp in L.SPORT if sp[0] == k), 1)) for k in dict.fromkeys(sp[0] for sp in L.SPORT)], ("ประตูโรงเรียน", L.GATE["x"], L.GATE["z"])] + ([("สระว่ายน้ำ", PO["cx"], PO["cz"])] if HAS_POOL else []),
 )
 with open(f"{OUT}/layout.json", "w") as f:
