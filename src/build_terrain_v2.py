@@ -609,7 +609,7 @@ layout_out = dict(
     houses=houses, trees=trees, cars=cars,
     goals=[(T["cx"], T["cz"] - 50, 0), (T["cx"], T["cz"] + 50, 1)],
     crossings=CROSSINGS, plazas=L.PLAZAS, roads=ROADS3D, junctions=JUNCTIONS, hoops=HOOPS, futsal_goals=FGOALS, nets=NETS, skate=SKATES, pool=(PO if HAS_POOL else None), sheds=L.SHEDS, guard=L.GUARD, dropoff=L.DROPOFF, sala=L.SALA, led=L.LED, lights=LIGHTS,
-    labels=[("สนามฟุตบอล + ลู่วิ่ง", T["cx"], T["cz"]), ("สนามฟุตซอล", *[round(v, 1) for v in L.SPORT[0][1]]), ("สนามบาสเกตบอล", *[round(v, 1) for v in L.SPORT[1][1]]), ("สนามเซปักตะกร้อ", *[round(v, 1) for v in L.SPORT[2][1]]), ("ลานสเก็ตบอร์ด", *[round(v, 1) for v in L.SPORT[3][1]]), ("ประตูโรงเรียน", L.GATE["x"], L.GATE["z"])] + ([("สระว่ายน้ำ", PO["cx"], PO["cz"])] if HAS_POOL else []),
+    labels=[("สนามฟุตบอล + ลู่วิ่ง", T["cx"], T["cz"]), *[({"futsal": "สนามฟุตซอล", "basketball": "สนามบาสเกตบอล", "takraw": "สนามเซปักตะกร้อ", "skate": "ลานสเก็ตบอร์ด"}[k], round(sum(sp[1][0] for sp in L.SPORT if sp[0] == k) / sum(1 for sp in L.SPORT if sp[0] == k), 1), round(sum(sp[1][1] for sp in L.SPORT if sp[0] == k) / sum(1 for sp in L.SPORT if sp[0] == k), 1)) for k in dict.fromkeys(sp[0] for sp in L.SPORT)], ("ประตูโรงเรียน", L.GATE["x"], L.GATE["z"])] + ([("สระว่ายน้ำ", PO["cx"], PO["cz"])] if HAS_POOL else []),
 )
 with open(f"{OUT}/layout.json", "w") as f:
     json.dump(layout_out, f, ensure_ascii=False)

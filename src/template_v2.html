@@ -57,6 +57,15 @@
   @keyframes wave{0%,100%{transform:rotate(0)}25%{transform:rotate(-14deg)}50%{transform:rotate(10deg)}}
   #pick button{padding:8px 8px 12px}
   #pick .lbl{display:block;margin-top:6px;font-size:15px;font-weight:700;color:#1d2b4f}
+  #pick .opts{display:none} #pick.s2 .opts.on{display:flex} #pick.s2 .roles{display:none}
+  #pick .roles{display:flex;flex-direction:column;gap:10px}
+  #pick .roles button{display:flex;align-items:center;gap:12px;padding:8px 12px;text-align:left}
+  #pick .duo{display:flex;flex:0 0 auto;width:132px;height:66px;border-radius:10px;overflow:hidden;background:linear-gradient(160deg,#e9e4fb,#cfc6f2)}
+  #pick .duo img{width:50%;height:100%;object-fit:cover;display:block}
+  #pick .roles .lbl{margin:0;font-size:17px}
+  #pick .back{display:none;flex:none;margin:12px auto 0;padding:6px 16px;border-radius:999px;font-size:13.5px;color:#4a5260}
+  #pick.s2 .back{display:inline-block}
+  #pick.busy .back,#pick.busy .opts,#pick.busy .roles{display:none!important}
   #pick .wait{display:none;margin-top:12px;font-size:13px;color:#4a5260}
   #arrive{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:40;background:#fff;border-radius:16px;padding:16px 18px;max-width:min(400px,calc(100vw - 28px));box-shadow:0 14px 50px rgba(0,0,0,.3);display:none;font-size:13.5px;color:#3a4252;line-height:1.55}
   #arrive.on{display:block}
@@ -65,6 +74,72 @@
   #arrive button{border:0;background:#d7193f;color:#fff;border-radius:10px;padding:8px 14px;font:inherit;font-weight:700;cursor:pointer}
   #play button.exam{background:#d7193f;color:#fff;border-color:#d7193f;font-weight:700}
   .row.hide{display:none}
+  .hud{display:none}
+  .pnl{position:fixed;top:12px;z-index:20;background:rgba(17,24,39,.92);color:#e7ecf5;border:1px solid rgba(255,255,255,.08);border-radius:16px;box-shadow:0 10px 36px rgba(0,0,0,.35);backdrop-filter:blur(8px);font-size:13px}
+  .pnl.off,#places.off,#timep.off{display:none}
+  .tab{position:fixed;top:12px;z-index:19;background:rgba(17,24,39,.9);color:#fff;border:0;border-radius:12px;padding:9px 12px;font-size:13px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+  .tab.off{display:none}
+  #places{left:12px;width:min(290px,calc(100vw - 24px));max-height:calc(100vh - var(--barH,140px) - 170px);display:flex;flex-direction:column}
+  #places .hd{padding:14px 14px 10px;border-bottom:1px solid rgba(255,255,255,.08);position:relative}
+  #places h1{margin:0;font-size:16px;font-weight:700;color:#fff}
+  #places .sub{margin-top:2px;font-size:11.5px;color:#9aa6ba}
+  #places .x,#timep .x{position:absolute;right:6px;top:6px;width:40px;height:40px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.08);border:0;border-radius:10px;color:#e7ecf5;font-size:20px;padding:0;z-index:2}
+  #places .ov{margin-top:10px;width:100%;background:#243049;color:#e7ecf5;border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:8px;font-weight:600}
+  #places .ls{overflow-y:auto;padding:6px 8px 8px;flex:1}
+  #places .zn{margin:10px 6px 4px;font-size:11.5px;color:#8f9bb0;font-weight:600}
+  #places .it{display:flex;align-items:center;gap:9px;width:100%;text-align:left;background:transparent;border:0;color:#e7ecf5;border-radius:10px;padding:8px 10px;font-size:13.5px;white-space:normal}
+  #places .it i{width:9px;height:9px;border-radius:3px;flex:none}
+  #places .it:hover{background:rgba(255,255,255,.06)}
+  #places .it.on{background:#2563eb;color:#fff}
+  #places .ft{padding:8px 12px 10px;border-top:1px solid rgba(255,255,255,.08);font-size:11px;color:#8f9bb0;line-height:1.5}
+  #places .ft .legend{display:none;flex-wrap:wrap;gap:4px 10px;margin-top:4px}
+  #places .ft .legend.on{display:flex}
+  #places .ft .legend i{width:10px;height:10px;border-radius:2px;display:inline-block;margin-right:3px}
+  #timep{right:12px;width:min(270px,calc(100vw - 24px));padding:12px 12px 10px}
+  #timep .tt{font-weight:700;font-size:13.5px;color:#fff;display:flex;align-items:center;gap:6px}
+  #timep .clk{display:flex;align-items:baseline;justify-content:space-between;margin:8px 0 2px}
+  #timep .clk b{font-size:26px;color:#fff}
+  #timep .clk span{font-size:11.5px;color:#9aa6ba}
+  #timep .ph{font-size:11.5px;color:#9aa6ba;margin-bottom:8px}
+  #timep input[type=range]{width:100%;accent-color:#f59e0b}
+  #timep .tk{display:flex;justify-content:space-between;font-size:10px;color:#7d889c;margin-top:-2px}
+  #timep .g4{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0}
+  #timep .g4 button,#timep .tg{background:#1f2a3f;color:#e7ecf5;border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:8px;font-size:12.5px}
+  #timep .g4 button.on{background:#2563eb;border-color:#2563eb}
+  #timep .tg{display:flex;justify-content:space-between;width:100%;margin-top:6px;text-align:left}
+  #timep .tg b{color:#9aa6ba;font-weight:600}
+  #timep .tg.on b{color:#60a5fa}
+  #timep details{margin-top:8px;font-size:11.5px;color:#9aa6ba}
+  #timep details .row{background:transparent;border:0;box-shadow:none;padding:6px 0 0;justify-content:flex-start}
+  #timep details .row button{font-size:11px;padding:4px 7px}
+  #card{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--barH,140px) + 20px);z-index:18;width:min(470px,calc(100vw - 24px));background:rgba(17,24,39,.94);color:#e7ecf5;border-radius:16px;padding:14px 16px 12px;box-shadow:0 12px 40px rgba(0,0,0,.4);display:none}
+  #card.on{display:block}
+  #card .zn{font-size:11.5px;color:#9aa6ba;display:flex;align-items:center;gap:6px}
+  #card .zn i{width:9px;height:9px;border-radius:3px}
+  #card h3{margin:4px 0 6px;font-size:17px;color:#fff}
+  #card p{margin:0;font-size:13px;line-height:1.6;color:#d4dbe8}
+  #card .hl{margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.1);font-size:12px;color:#9aa6ba}
+  #card .bt{display:flex;gap:8px;margin-top:10px}
+  #card .bt button{background:#2563eb;color:#fff;border:0;border-radius:10px;padding:7px 12px;font-weight:600}
+  #card .bt button.g{background:#243049}
+  #card .x{position:absolute;right:8px;top:6px;background:transparent;border:0;color:#9aa6ba;font-size:18px}
+  #hint{right:auto;left:50%;transform:translateX(-50%);top:12px;max-width:min(340px,calc(100vw - 150px));z-index:15}
+  @media (max-width:700px){#hint{top:60px;max-width:calc(100vw - 24px)}}
+  #places .row2{display:flex;gap:6px}
+  #places .row2 .ov{margin-top:6px;font-size:12px;padding:7px 4px}
+  #places .ov.on{background:#2563eb;border-color:#2563eb}
+  #search{margin-top:8px;width:100%;box-sizing:border-box;background:#0f1626;color:#fff;border:1px solid rgba(255,255,255,.15);border-radius:10px;padding:9px 10px;font:inherit;font-size:14px}
+  #search::placeholder{color:#7d889c}
+  #places .none{padding:12px;color:#9aa6ba;font-size:12.5px}
+  #cardPh{display:none;width:100%;max-height:170px;object-fit:cover;border-radius:10px;margin:2px 0 8px}
+  @media (max-width:700px){#cardPh{max-height:110px}#card p{font-size:12.5px}}
+  #cardPh.on{display:block}
+  #tourBar{display:none;margin-top:8px;font-size:12px;color:#fbbf24}
+  #tourBar.on{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  #tourBar button{background:#b91c1c;color:#fff;border:0;border-radius:8px;padding:5px 10px}
+  #mini{position:fixed;right:12px;bottom:calc(var(--barH,140px) + 16px);width:150px;height:150px;border-radius:14px;z-index:14;box-shadow:0 6px 20px rgba(0,0,0,.35);background:#16202f;cursor:pointer}
+  @media (max-width:700px){#mini{width:112px;height:112px}}
+  #mini.off{display:none}
   .exag{display:none;align-items:center;gap:6px;font-size:12px;padding:0 4px}
   .exag.on{display:flex}
 </style>
@@ -75,20 +150,61 @@
 <body>
 <div id="loading">กำลังสร้างแมพ…</div>
 <div class="hud">
-  <h1>โรงเรียนพิบูลมังสาหาร · School 3D Map v9.0</h1>
+  <h1>โรงเรียนพิบูลมังสาหาร · School 3D Map v10.1</h1>
   <p id="info">เขตโรงเรียน + ถนนรอบ · Heightmap 1025² (16-bit) · ลากเพื่อหมุน, บีบ/สกรอลล์เพื่อซูม</p>
   <div class="legend" id="legend"></div>
 </div>
+<button class="tab" id="tabPlaces" style="left:12px">☰ สถานที่</button>
+<div class="pnl" id="places">
+  <div class="hd"><h1>โรงเรียนพิบูลมังสาหาร</h1><div class="sub" id="placesSub">แผนที่โรงเรียน 3 มิติ</div>
+    <button class="x" id="closePlaces">‹</button>
+    <button class="ov" id="btnOverview">🧭 มุมมองภาพรวมทั้งโรงเรียน</button>
+    <div class="row2"><button class="ov" id="btnTour">🔊 ทัวร์บรรยาย</button><button class="ov" id="btnLang">🌐 English</button></div>
+    <input id="search" type="search" autocomplete="off" placeholder="🔍 ค้นหา เช่น ห้องน้ำ ห้องสมุด"></div>
+  <div class="ls" id="placeList"></div>
+  <div class="ft"><span id="info2">ลากเพื่อหมุน 360° · บีบ/สกรอลล์เพื่อซูม · แตะอาคารเพื่อดูข้อมูล</span><div class="legend" id="legend2"></div></div>
+</div>
+<button class="tab" id="tabTime" style="right:12px">🌙 เวลา</button>
+<div class="pnl" id="timep">
+  <button class="x" id="closeTime">›</button>
+  <div class="tt">🌗 เวลา กลางวัน / กลางคืน</div>
+  <div class="clk"><b id="clk">10:00 น.</b><span id="lightsOn"></span></div>
+  <div class="ph" id="phase">กลางวัน</div>
+  <input type="range" id="tod" min="0" max="24" step="0.25" value="10">
+  <div class="tk"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div>
+  <div class="g4" id="presets"><button data-h="6.5">🌅 เช้า</button><button data-h="12">☀️ กลางวัน</button><button data-h="18">🌇 เย็น</button><button data-h="21">🌙 กลางคืน</button></div>
+  <button class="tg on" id="tgLabels">👁️ ป้ายชื่ออาคารลอย <b>เปิด</b></button>
+  <button class="tg" id="tgSpin">🔄 หมุนชมรอบโรงเรียน <b>ปิด</b></button>
+  <button class="tg" id="tgRain">🌧️ ฝนตก <b>ปิด</b></button>
+  <details><summary>โหมดแผนที่ (ขั้นสูง)</summary><div class="row" id="modes"></div></details>
+</div>
+<div id="card"><button class="x" id="cardX">✕</button><img id="cardPh" alt=""><div class="zn"><i id="cardDot"></i><span id="cardZone"></span></div><h3 id="cardTitle"></h3><p id="cardDesc"></p><div class="hl" id="cardHl"></div>
+  <div class="bt"><button id="cardOverview">🧭 ภาพรวม</button><button class="g" id="cardWalk">🚶 ให้ตัวละครเดินไป</button><button class="g" id="cardLink">🔗 ลิงก์</button></div><div id="tourBar"></div></div>
+<canvas id="mini" width="320" height="320"></canvas>
 <div id="joy"><div id="knob"></div></div>
 <div id="hint"></div>
 <div id="pick"><div class="card">
   <span class="tag">โรงเรียนพิบูลมังสาหาร</span>
   <h2>เลือกตัวละครของคุณ</h2>
-  <p>เลือกว่าคุณเป็นนักเรียนชายหรือนักเรียนหญิง<br>แล้วเดินชมโรงเรียนแบบ 3 มิติได้เลย</p>
-  <div class="opts">
+  <p>คุณคือใคร? เลือก ครู ผู้ปกครอง หรือนักเรียน<br>แล้วเดินชมโรงเรียนแบบ 3 มิติได้เลย</p>
+  <div class="roles">
+    <button data-role="teacher"><span class="duo"><img data-from="teacher_m" alt=""><img data-from="teacher_f" alt=""></span><span class="lbl">👩‍🏫 ครู</span></button>
+    <button data-role="parent"><span class="duo"><img data-from="parent_m" alt=""><img data-from="parent_f" alt=""></span><span class="lbl">👨‍👩‍👧 ผู้ปกครอง</span></button>
+    <button data-role="student"><span class="duo"><img data-from="boy" alt=""><img data-from="girl" alt=""></span><span class="lbl">🎒 นักเรียน</span></button>
+  </div>
+  <div class="opts" data-role="teacher">
+    <button data-kind="teacher_m"><span class="ph"><img src="__PICK_TEACHER_M__" alt="ครูผู้ชาย"><span class="pose">🙏</span></span><span class="lbl">ครูผู้ชาย</span></button>
+    <button data-kind="teacher_f"><span class="ph"><img src="__PICK_TEACHER_F__" alt="ครูผู้หญิง"><span class="pose">🙏</span></span><span class="lbl">ครูผู้หญิง</span></button>
+  </div>
+  <div class="opts" data-role="parent">
+    <button data-kind="parent_m"><span class="ph"><img src="__PICK_PARENT_M__" alt="ผู้ปกครองชาย"><span class="pose">👍</span></span><span class="lbl">ผู้ปกครองชาย</span></button>
+    <button data-kind="parent_f"><span class="ph"><img src="__PICK_PARENT_F__" alt="ผู้ปกครองหญิง"><span class="pose">👋</span></span><span class="lbl">ผู้ปกครองหญิง</span></button>
+  </div>
+  <div class="opts" data-role="student">
     <button data-kind="boy"><span class="ph"><img src="__PICK_BOY__" alt="นักเรียนชาย"><span class="pose">👍</span></span><span class="lbl">นักเรียนชาย</span></button>
     <button data-kind="girl"><span class="ph"><img src="__PICK_GIRL__" alt="นักเรียนหญิง"><span class="pose">✌️</span></span><span class="lbl">นักเรียนหญิง</span></button>
   </div>
+  <button class="back">‹ ย้อนกลับ</button>
   <div class="wait">กำลังโหลดตัวละคร…</div>
 </div></div>
 <div id="arrive"><h3>หอประชุมราษฎร์รังสรรค์</h3>
@@ -96,8 +212,7 @@
   <button id="arriveOk">เดินชมต่อ</button></div>
 <div class="bar">
   <div class="row" id="play"></div>
-  <div class="row" id="views"></div>
-  <div class="row" id="modes"></div>
+  <div class="row hide" id="views"></div>
 </div>
 <script type="module">
 import * as THREE from 'three';
@@ -107,10 +222,24 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 const ALBEDO = "data:image/jpeg;base64,__ALBEDO__";
 const SPLAT = "data:image/png;base64,__SPLAT__";
 const LOGO = "data:image/png;base64,__LOGO__";
-const BOY_B64 = "__BOY__";
-const GIRL_B64 = "__GIRL__";
+const ASSETS = "assets/";   // characters, Buddha model and photos load from here on demand
+const INLINE = __INLINE_ASSETS__;   // single-file build (Claude artifact): the same files as data: URLs
+const B64 = __B64__;   // Claude artifact build: models are stored as base64 text files (*.glb.txt)
+const assetUrl = n => INLINE[n] || ASSETS + n + (B64 && n.endsWith('.glb') ? '.txt' : '');
+async function fetchProgress(url, onPct = () => {}) {   // download with a progress percentage for the loading line
+  const r = await fetch(url); if (!r.ok) throw new Error(url + ' ' + r.status);
+  const total = +r.headers.get('content-length') || 0; if (!r.body || !total) return r.arrayBuffer();
+  const rd = r.body.getReader(), parts = []; let got = 0;
+  for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; onPct(Math.min(100, Math.round(got / total * 100))); }
+  const u = new Uint8Array(got); let o = 0; for (const p of parts) { u.set(p, o); o += p.length; } return u.buffer;
+}
+async function assetBuf(n, onPct) {   // ArrayBuffer of an asset (decodes the base64 text files of the artifact build)
+  const buf = await fetchProgress(assetUrl(n), onPct);
+  if (!(B64 && !INLINE[n] && n.endsWith('.glb'))) return buf;
+  const t = new TextDecoder().decode(buf).trim(), bin = atob(t), u = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u.buffer;
+}
 const PORTRAIT_L = "data:image/jpeg;base64,__PORTRAIT_L__", PORTRAIT_R = "data:image/jpeg;base64,__PORTRAIT_R__", PORTRAIT_E = "data:image/jpeg;base64,__PORTRAIT_E__";
-const BUDDHA_B64 = "__BUDDHA__";
 const HEIGHT_B64 = "__HEIGHT__";
 const LAYOUT = __LAYOUT__;
 
@@ -258,6 +387,10 @@ function facadeTex(wall, floors, bays, kind) {
   const t = new THREE.CanvasTexture(cv);
   t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4;
   t.repeat.set(bays, floors);
+  const ec = document.createElement('canvas'); ec.width = ec.height = 64; const eg = ec.getContext('2d');
+  eg.fillStyle = '#000'; eg.fillRect(0, 0, 64, 64); eg.fillStyle = '#fff'; eg.fillRect(14, 14, 36, 30);
+  const et = new THREE.CanvasTexture(ec); et.wrapS = et.wrapT = THREE.RepeatWrapping; et.repeat.copy(t.repeat);
+  t.userData.emi = et;                                        // night: lit windows (see day/night)
   return t;
 }
 
@@ -698,6 +831,50 @@ function buildLibrary(b) {
 }
 // ห้องน้ำ — single-storey toilet block: cream walls, grey-blue tile dado, red hip roof, two entrances facing the road
 // (local -z) with blue/pink signs ห้องน้ำชาย / ห้องน้ำหญิง, louvred vents, hand-wash basin counter under a canopy.
+// ศาลาเจ้าพ่อไทรเงิน: open Thai shrine pavilion (red posts, steep two-tier red roof with gold trim) on a tiled platform,
+// a gilded spirit house on a pedestal inside, garlands and coloured cloth, and the big ไทร (banyan) tree behind it
+function buildShrine(b) {
+  const g = new THREE.Group(); g.position.set(b.cx, b.y - 0.3, b.cz); g.rotation.y = -b.ang; world.add(g);
+  const box = (w, h, d, m, x, y, z) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; g.add(o); return o; };
+  const red = lam('#b3262d'), redR = lam('#a31f27', { side: THREE.DoubleSide }), gold = lam('#d9ad45'), tileM = lam('#d8cfc0'), stone = lam('#bdb6aa'), white = lam('#f6f2ea');
+  const SX = -b.len / 2 + 4.2, PL = 0.6, SL = 6.4, SW = 5.6, CH = 3.0;   // pavilion at the road end, front facing -x
+  box(SL + 1.0, PL, SW + 1.0, stone, SX, PL / 2, 0);
+  box(SL + 0.6, 0.06, SW + 0.6, tileM, SX, PL + 0.03, 0);
+  for (let k = 0; k < 3; k++) box(0.42, PL * (3 - k) / 3, 2.4, stone, SX - SL / 2 - 0.7 - k * 0.42, PL * (3 - k) / 6, 0);   // front steps
+  for (const px of [-1, 1]) for (const pz of [-1, 1]) {
+    const p = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.19, CH, 12), red); p.position.set(SX + px * (SL / 2 - 0.3), PL + CH / 2, pz * (SW / 2 - 0.3)); p.castShadow = true; g.add(p);
+    box(0.45, 0.18, 0.45, gold, SX + px * (SL / 2 - 0.3), PL + CH - 0.1, pz * (SW / 2 - 0.3));
+  }
+  for (const pz of [-1, 1]) box(SL - 0.2, 0.22, 0.2, gold, SX, PL + CH, pz * (SW / 2 - 0.3));
+  for (const px of [-1, 1]) box(0.2, 0.22, SW - 0.2, gold, SX + px * (SL / 2 - 0.3), PL + CH, 0);
+  // two-tier steep roof (ridge along x), gold barge boards and finials
+  const r1 = new THREE.Mesh(roofGeo(SL + 1.6, SW + 1.6, 1.3, SL - SW + 1.0), redR); r1.position.set(SX, PL + CH + 0.1, 0); r1.castShadow = true; g.add(r1);
+  const r2 = new THREE.Mesh(roofGeo(SL - 0.6, SW - 1.2, 2.0, SL - SW + 1.2), redR); r2.position.set(SX, PL + CH + 1.0, 0); r2.castShadow = true; g.add(r2);
+  box(SL - 0.4, 0.12, 0.12, gold, SX, PL + CH + 3.0, 0);   // ridge
+  for (const px of [-1, 1]) {
+    const f = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.9, 8), gold); f.position.set(SX + px * (SL / 2 - 0.4), PL + CH + 3.35, 0); f.rotation.z = -px * 0.5; g.add(f);   // chofa-like finials
+  }
+  // gilded spirit house on a pedestal, offerings table in front
+  box(1.0, 1.1, 1.0, white, SX + 1.2, PL + 0.55, 0);
+  box(1.3, 0.12, 1.3, gold, SX + 1.2, PL + 1.16, 0);
+  box(0.9, 0.8, 0.8, gold, SX + 1.2, PL + 1.62, 0);
+  const sr = new THREE.Mesh(roofGeo(1.2, 1.0, 0.7, 0.2), redR); sr.position.set(SX + 1.2, PL + 2.02, 0); g.add(sr);
+  box(1.6, 0.75, 0.8, lam('#7a2e22'), SX - 0.6, PL + 0.38, 0);
+  for (let k = -2; k <= 2; k++) { const fl = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 6), lam(['#f2c230', '#e85b8a', '#ffffff', '#f08a2c', '#e85b8a'][k + 2])); fl.position.set(SX - 0.6 + (k % 2) * 0.12, PL + 0.82, k * 0.28); g.add(fl); }
+  // name board over the front
+  const sg = makeTextPlane('ศาลาเจ้าพ่อไทรเงิน', 3.6, 0.6, '#8e1c22', '#f6d77a'); sg.position.set(SX - SL / 2 - 0.42, PL + CH + 0.35, 0); sg.rotation.y = -Math.PI / 2; g.add(sg);
+  // the big banyan (ไทร) behind: thick trunk with aerial roots, wide layered crown, coloured cloth tied round the trunk
+  const TX = b.len / 2 - 4.0, bark = lam('#6b5a48');
+  const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1.4, 5.5, 10), bark); tr.position.set(TX, 2.75, 0); tr.castShadow = true; g.add(tr);
+  for (let k = 0; k < 9; k++) { const a = k / 9 * Math.PI * 2, r = 1.4 + (k % 3) * 0.6; const rt = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.16, 5.2, 6), bark); rt.position.set(TX + Math.cos(a) * r, 2.6, Math.sin(a) * r); g.add(rt); }
+  for (const [c, y] of [['#e53935', 1.4], ['#f2c230', 1.75], ['#43a047', 2.1]]) { const cl = new THREE.Mesh(new THREE.CylinderGeometry(1.33, 1.36, 0.3, 14), lam(c)); cl.position.set(TX, y, 0); g.add(cl); }
+  const leaf = new THREE.MeshLambertMaterial({ color: '#3f6f2e', flatShading: true });
+  for (const [dx, dy, dz, s] of [[0, 8.0, 0, 5.2], [-2.6, 7.0, 2.2, 3.4], [2.4, 7.2, -2.4, 3.6], [1.8, 7.6, 2.6, 3.0], [-2.2, 7.4, -2.6, 3.2]]) {
+    const cr = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 1), leaf); cr.scale.set(s, s * 0.6, s); cr.position.set(TX + dx, dy, dz); cr.castShadow = true; g.add(cr);
+  }
+  addLabel(b.th, b.cx, b.y + 13, b.cz);
+  return g;
+}
 function buildToilet(b) {
   const g = new THREE.Group(); g.position.set(b.cx, b.y - 0.3, b.cz); g.rotation.y = -b.ang; world.add(g);
   const L = b.len, W = b.wid, PL = 0.3, H = b.fh || 3.4, fz = -W / 2;
@@ -977,11 +1154,11 @@ function buildIEP(b) {
   if (!ICT) {
     box(30, 0.45, 0.35, conc, -9.5, 0.22, HZ + 0.75);                                                     // curb wall
     box(30, 0.95, 1.2, hedgeM, -9.5, 0.47, HZ);
-    const lt = tex(2048, 96, (x, w, h) => { x.clearRect(0, 0, w, h); x.font = 'bold 86px "Arial Black", Arial, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
-      x.fillStyle = '#ffffff'; x.fillText('WELCOME TO PHIBUNMANGSAHAN SCHOOL', w / 2, h / 2 + 4); });
-    for (const [dz, c] of [[0, '#ffffff'], [-0.12, '#a9a9a9']]) {
-      const lp = new THREE.Mesh(new THREE.PlaneGeometry(28, 1.3), new THREE.MeshBasicMaterial({ map: lt, transparent: true, alphaTest: 0.4, color: c, side: THREE.DoubleSide }));
-      lp.position.set(S * -9.5, 1.55, HZ + dz); g.add(lp);
+    const lt = tex(2048, 128, (x, w, h) => { x.clearRect(0, 0, w, h); x.font = 'bold 104px "Arial Black", Arial, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+      x.fillStyle = '#ffffff'; x.fillText('Welcome to Phibunmangsahan School', w / 2, h / 2 + 4, w - 24); });   // smaller letters (2026-12-01)
+    for (const [dz, c] of [[0, '#ffffff'], [-0.08, '#a9a9a9']]) {
+      const lp = new THREE.Mesh(new THREE.PlaneGeometry(15, 0.94), new THREE.MeshBasicMaterial({ map: lt, transparent: true, alphaTest: 0.4, color: c, side: THREE.DoubleSide }));
+      lp.position.set(S * -9.5, 1.42, HZ + dz); g.add(lp);
     }
     for (const sx of [10.5, 21.0]) for (let k = 0; k < 3; k++) box(3.2, PL - k * 0.15, 0.4, conc, sx, (PL - k * 0.15) / 2, FZ + 0.5 + k * 0.4);
   } else {
@@ -1262,6 +1439,7 @@ function building(b) {
   if (b.type === 'hall1f') return buildHall1F(b);
   if (b.type === 'library') return buildLibrary(b);
   if (b.type === 'toilet') return buildToilet(b);
+  if (b.type === 'shrine') return buildShrine(b);
   const w = b.len, d = b.wid, cx = b.cx, cz = b.cz;
   const y0 = b.y - 0.3;
   const alongX = true, L = w, S = d;
@@ -1507,7 +1685,9 @@ function canopy(c, posts = true) {
 }
 
 // ---------------------------------------------------------------- labels
-function addLabel(text, x, y, z) {
+const labelRecs = [];
+function addLabel(text, x, y, z) { labelRecs.push({ text, x, y, z, s: makeLabel(text, x, y, z) }); }
+function makeLabel(text, x, y, z) {
   const cv = document.createElement('canvas'); const g = cv.getContext('2d');
   const fs = 44; g.font = `600 ${fs}px "IBM Plex Sans Thai", sans-serif`;
   const tw = Math.ceil(g.measureText(text).width) + 36;
@@ -1522,10 +1702,11 @@ function addLabel(text, x, y, z) {
   const k = 0.00042; s.scale.set(tw * k, 78 * k, 1); s.center.set(0.5, 0);
   s.position.set(x, y, z); s.renderOrder = 10;
   labels.add(s);
+  return s;
 }
 
 // ---------------------------------------------------------------- build the campus
-LAYOUT.buildings.forEach(building);
+LAYOUT.buildings.forEach(b => { const g = building(b); if (g) { g.userData.bld = b; b._g = g; } });
 LAYOUT.canopies.forEach(c => canopy(c));
 
 // grandstand seating steps
@@ -1819,7 +2000,7 @@ for (const [x, z, ang, ln, wd] of (LAYOUT.skate || [])) {
     });
     for (const im of [body, seat, bar, wheel]) { im.castShadow = true; world.add(im); }
   }
-  // guard booth with wide windows, flat roof, name board, and a red/white boom barrier across the gate road
+  // guard booth with wide windows, flat roof, name board, and (barrier removed)
   const gd = LAYOUT.guard;
   if (gd) {
     const g = new THREE.Group(); g.position.set(gd.cx, heightAt(gd.cx, gd.cz), gd.cz); g.rotation.y = -gd.ang; world.add(g);
@@ -1832,12 +2013,7 @@ for (const [x, z, ang, ln, wd] of (LAYOUT.skate || [])) {
     const hip = add(new THREE.Mesh(roofGeo(gd.len + 1.6, gd.wid + 1.6, 1.4, Math.max(0, gd.len - gd.wid)), lam('#b3262d', { side: THREE.DoubleSide })), g); hip.position.y = 2.92;
     const sign = add(makeTextPlane('ป้อมยาม', 2.6, 0.55, '#c62828', '#ffffff'), g, false); sign.position.set(0, 2.45, gd.wid / 2 + 0.03);
     const sign2 = add(makeTextPlane('ป้อมยาม', 2.6, 0.55, '#c62828', '#ffffff'), g, false); sign2.position.set(gd.len / 2 + 0.03, 2.45, 0); sign2.rotation.y = Math.PI / 2;
-    const [bx, bz] = gd.barrier, b = new THREE.Group(); b.position.set(bx, heightAt(bx, bz), bz); b.rotation.y = -gd.ang; world.add(b);
-    const post = add(new THREE.Mesh(new THREE.BoxGeometry(0.4, 1.0, 0.4), lam('#f2c230')), b); post.position.y = 0.5;
-    const cv = document.createElement('canvas'); cv.width = 256; cv.height = 8; const cg = cv.getContext('2d');
-    for (let i = 0; i < 8; i++) { cg.fillStyle = i % 2 ? '#ffffff' : '#d32f2f'; cg.fillRect(i * 32, 0, 32, 8); }
-    const at = new THREE.CanvasTexture(cv); at.colorSpace = THREE.SRGBColorSpace;
-    const arm = add(new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.1, 0.1).translate(3.6, 0, 0), new THREE.MeshLambertMaterial({ map: at })), b); arm.position.y = 0.95;
+    // (boom barrier removed 2026-12-01 at the teacher's request)
     addLabel('ป้อมยาม', gd.cx, 9, gd.cz);
   }
   // drop-off canopy over the gate road (from the school's photo): tall bowed green metal roof spanning the road with
@@ -1893,11 +2069,7 @@ for (const [x, z, ang, ln, wd] of (LAYOUT.skate || [])) {
     const pt = new THREE.CanvasTexture(pc); pt.colorSpace = THREE.SRGBColorSpace;
     const board = add(new THREE.Mesh(new THREE.PlaneGeometry(7.5, 1.9), new THREE.MeshLambertMaterial({ map: pt, side: THREE.DoubleSide })), g, false); board.position.set(0.5, 3.6, -(cz - 0.3));
     seg([-3.3, 2.6, -(cz - 0.25)], [-3.3, H, -(cz - 0.25)], 0.1); seg([4.3, 2.6, -(cz - 0.25)], [4.3, H, -(cz - 0.25)], 0.1);
-    // red checkpoint signs on stands at the entrance (guard side)
-    for (const [z, txt, w] of [[-(cz - 1.6), 'บุคคลภายนอกห้ามเข้า ก่อนได้รับอนุญาต', 2.4], [-(cz - 3.8), 'หยุดตรวจ', 1.8]]) {
-      const s = add(makeTextPlane(txt, w, 0.7, '#d62828', '#ffffff'), g, false); s.position.set(-dp.len / 2 + 0.6, 1.25, z); s.rotation.y = -Math.PI / 2;
-      for (const d of [-w / 2 + 0.1, w / 2 - 0.1]) { const l = add(new THREE.Mesh(new THREE.BoxGeometry(0.05, 1.6, 0.05), lam('#9aa0a6')), g); l.position.set(-dp.len / 2 + 0.64, 0.8, z + d); }
-    }
+    // (checkpoint signs 'ห้ามเข้า… / หยุดตรวจ' removed 2026-12-01)
     addLabel('โดมจุดรับ-ส่งนักเรียน', dp.cx, 12, dp.cz);
   }
   // ศาลาแห่งความฮักแพง พี่มีให้น้อง (พ.ศ.2557), from the school's photos: open timber pavilion on a raised concrete
@@ -2098,31 +2270,64 @@ for (const [x, z, s, fa] of LAYOUT.hoops) {
     const at = (s) => { s = ((s % total) + total) % total; let k = seg.length - 1; for (let i = 0; i < seg.length; i++) if (s < seg[i].s0 + seg[i].l) { k = i; break; } const g = seg[k], t = s - g.s0; return { x: g.ax + g.dx * t, z: g.az + g.dz * t, dx: g.dx, dz: g.dz }; };
     const gates = (LAYOUT.gates || [LAYOUT.gate]).filter(Boolean);
     const cols = ['#f4f4f4', '#1d1f22', '#b8bcc0', '#2c4a7a', '#8f1f24', '#e9e9e4', '#d9a520', '#3f6f45'];
-    const N = 12, cars = [];
-    for (let i = 0; i < N; i++) { const dir = i % 2 ? -1 : 1; cars.push({ s: (i * total / N + (dir < 0 ? total / (2 * N) : 0)), dir, v: 8, yaw: null, col: cols[i % cols.length] }); }
+    // real car models (Meshy, decimated): front faces -x in the file, ~1.9 units long; scaled to real length here
+    const KINDS = { sedan: { len: 4.5, v: 8.5 }, suv: { len: 4.7, v: 8 }, truck: { len: 5.3, v: 7.5 }, bus: { len: 7.2, v: 6 } };
+    const ORDER = ['sedan', 'suv', 'truck', 'bus', 'suv', 'sedan', 'truck', 'suv', 'sedan', 'bus', 'truck', 'suv'];
+    const N = ORDER.length, cars = [];
+    for (let i = 0; i < N; i++) { const dir = i % 2 ? -1 : 1, kind = ORDER[i]; cars.push({ s: (i * total / N + (dir < 0 ? total / (2 * N) : 0)), dir, v: KINDS[kind].v, vmax: KINDS[kind].v, len: KINDS[kind].len, kind, yaw: null, col: cols[i % cols.length] }); }
+    // simple block cars stand in until each model has downloaded
     const body = new THREE.InstancedMesh(new THREE.BoxGeometry(4.4, 0.9, 1.8).translate(0, 0.75, 0), new THREE.MeshLambertMaterial(), N);
     const cab = new THREE.InstancedMesh(new THREE.BoxGeometry(2.4, 0.7, 1.6).translate(-0.2, 1.55, 0), new THREE.MeshLambertMaterial({ color: '#2a3138' }), N);
     const lights = new THREE.InstancedMesh(new THREE.BoxGeometry(0.08, 0.22, 1.5).translate(2.21, 0.85, 0), new THREE.MeshBasicMaterial({ color: '#fff6d0' }), N);
     const c = new THREE.Color(); cars.forEach((k, i) => body.setColorAt(i, c.set(k.col)));
     for (const im of [body, cab, lights]) { im.castShadow = im !== lights; im.frustumCulled = false; im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); world.add(im); }
-    const m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), one = new THREE.Vector3(1, 1, 1), v3 = new THREE.Vector3();
+    const models = {};   // kind -> { mesh: InstancedMesh, idx: Map(car index -> instance) }
+    const loadCars = async () => {
+      for (const kind of Object.keys(KINDS)) {
+        try {
+          const buf = await assetBuf('car_' + kind + '.glb');
+          const gltf = await new Promise((ok, no) => new GLTFLoader().parse(buf, '', ok, no));
+          let src = null; gltf.scene.traverse(o => { if (o.isMesh && !src) src = o; });
+          if (!src) continue;
+          const g = src.geometry.clone(); g.computeBoundingBox();
+          const bb = g.boundingBox, L = bb.max.x - bb.min.x, k = KINDS[kind].len / L;
+          g.translate(-(bb.min.x + bb.max.x) / 2, -bb.min.y, -(bb.min.z + bb.max.z) / 2).rotateY(Math.PI).scale(k, k, k * 0.86);   // front to +x, wheels on the ground, a little narrower
+          const mine = cars.map((q, i) => q.kind === kind ? i : -1).filter(i => i >= 0);
+          const mat = src.material; mat.side = THREE.FrontSide;
+          const mesh = new THREE.InstancedMesh(g, mat, mine.length);
+          mesh.castShadow = true; mesh.frustumCulled = false; mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); world.add(mesh);
+          models[kind] = { mesh, idx: new Map(mine.map((ci, j) => [ci, j])) };
+        } catch (e) { console.warn('car model', kind, e); }
+      }
+    };
+    if (document.readyState === 'complete') setTimeout(loadCars, 2500); else addEventListener('load', () => setTimeout(loadCars, 2500));
+    const m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), one = new THREE.Vector3(1, 1, 1), zero = new THREE.Vector3(0, 0, 0), v3 = new THREE.Vector3();
     let last = performance.now();
     updaters.push(() => {
       const now = performance.now(), dt = Math.min(0.05, (now - last) / 1000); last = now;
       cars.forEach((k, i) => {
         const p = at(k.s), dx = p.dx * k.dir, dz = p.dz * k.dir;
         const x = p.x + dz * 1.9, z = p.z - dx * 1.9;                 // keep to the left of the direction of travel
-        let target = 8.0;
-        for (const g of gates) if (Math.hypot(x - g.x, z - g.z) < 28) target = 3.5;
+        let target = k.vmax;
+        for (const g of gates) if (Math.hypot(x - g.x, z - g.z) < 28) target = Math.min(target, 3.5);
         if (player && player.obj) { const ax = player.x - x, az = player.z - z, ahead = ax * dx + az * dz, side = Math.abs(-ax * dz + az * dx); if (ahead > 0 && ahead < 9 && side < 2.2) target = 0; }
+        for (const o of cars) {   // keep a gap to the car in front in the same lane
+          if (o === k || o.dir !== k.dir) continue;
+          const gap = ((((o.s - k.s) * k.dir) % total) + total) % total - (o.len + k.len) / 2;
+          if (gap < 3) target = 0; else if (gap < 14) target = Math.min(target, o.v * (gap - 3) / 11 + 0.5);
+        }
         k.v += (target - k.v) * Math.min(1, dt * 2.0);
         k.s += k.v * k.dir * dt;
         const yaw = Math.atan2(dz, dx);
         if (k.yaw === null) k.yaw = yaw; let d = yaw - k.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); k.yaw += d * Math.min(1, dt * 4);
-        q.setFromAxisAngle(up, -k.yaw); m.compose(v3.set(x, heightAt(x, z), z), q, one);
+        q.setFromAxisAngle(up, -k.yaw);
+        const M = models[k.kind];
+        m.compose(v3.set(x, heightAt(x, z), z), q, M ? zero : one);
         body.setMatrixAt(i, m); cab.setMatrixAt(i, m); lights.setMatrixAt(i, m);
+        if (M) { m.compose(v3, q, one); M.mesh.setMatrixAt(M.idx.get(i), m); }
       });
       body.instanceMatrix.needsUpdate = cab.instanceMatrix.needsUpdate = lights.instanceMatrix.needsUpdate = true;
+      for (const kk in models) models[kk].mesh.instanceMatrix.needsUpdate = true;
     });
   }
 }
@@ -2251,8 +2456,7 @@ for (const w of LAYOUT.walkways || []) {
     // pedestal, steps and backdrop wall), decimated to ~84k triangles; faces the east avenue
     const g = new THREE.Group(); g.position.set(bu.x, bu.y, bu.z); g.rotation.y = bu.rot; world.add(g);
     const pad = add(new THREE.Mesh(new THREE.BoxGeometry(6.4, 0.2, 4.6), lam('#e4ded2')), g); pad.position.set(0, 0.1, 0.2);
-    const bb = (() => { const t = atob(BUDDHA_B64); const u = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) u[i] = t.charCodeAt(i); return u.buffer; })();
-    new GLTFLoader().parse(bb, '', (gltf) => {
+    assetBuf('buddha.glb').then(bb => new GLTFLoader().parse(bb, '', (gltf) => {
       const m = gltf.scene;
       const box = new THREE.Box3().setFromObject(m), size = box.getSize(new THREE.Vector3());
       const k = 6.5 / size.y;                                   // real-world height ≈ 6.5 m
@@ -2260,7 +2464,7 @@ for (const w of LAYOUT.walkways || []) {
       m.position.set(-(box.min.x + box.max.x) / 2 * k, -box.min.y * k + 0.2, -(box.min.z + box.max.z) / 2 * k);
       m.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; if (o.material) { o.material.side = THREE.DoubleSide; o.material.metalness = Math.min(o.material.metalness, 0.6); } } });
       g.add(m);
-    }, (err) => console.error('buddha', err));
+    }, (err) => console.error('buddha', err))).catch(err => console.error('buddha', err));
     addLabel('พระพุทธรูปประจำโรงเรียน', bu.x, bu.y + 9, bu.z);
   }
 }
@@ -2515,8 +2719,8 @@ const viewsEl = document.getElementById('views');
 Object.keys(VIEWS).forEach(n => { const b = document.createElement('button'); b.textContent = n; b.onclick = () => fly(n); viewsEl.appendChild(b); });
 
 const modesEl = document.getElementById('modes');
-const legend = document.getElementById('legend');
-const info = document.getElementById('info');
+const legend = document.getElementById('legend2');
+const info = document.getElementById('info2');
 let exag = 1, mode = 'albedo';
 function applyHeights() {
   for (let i = 0; i < pos.count; i++) pos.setY(i, baseY[i] * exag);
@@ -2536,7 +2740,7 @@ function setMode(m) {
     : m === 'height' ? `<span><i style="background:#1e3c8c"></i>ต่ำ ${hmn.toFixed(1)} ม.</span><span><i style="background:#78aa50"></i>ระดับโรงเรียน ~1 ม.</span><span><i style="background:#c87846"></i>สูง ${hmx.toFixed(1)} ม.</span><span>ขยายแนวดิ่ง ×12</span>` : '';
   info.textContent = m === 'height' ? 'โหมด Heightmap: แสดงเฉพาะความสูงพื้นดิน (ขยายแนวดิ่ง ×12 ให้เห็นชัด)'
     : m === 'splat' ? 'โหมด Splatmap: 8 เลเยอร์วัสดุพื้น สำหรับเพนต์ terrain ในเอนจิน'
-    : 'เขตโรงเรียน + ถนนรอบ · Heightmap 1025² (16-bit) · ลากเพื่อหมุน, บีบ/สกรอลล์เพื่อซูม';
+    : 'ลากเพื่อหมุน 360° · บีบ/สกรอลล์เพื่อซูม · แตะอาคารเพื่อดูข้อมูล';
   document.querySelectorAll('#modes [data-mode]').forEach(b => b.classList.toggle('on', b.dataset.mode === m));
 }
 function btn(text, fn, attrs = {}) { const b = document.createElement('button'); b.textContent = text; Object.assign(b.dataset, attrs); b.onclick = () => fn(b); modesEl.appendChild(b); return b; }
@@ -2545,12 +2749,59 @@ btn('Heightmap', () => setMode('height'), { mode: 'height' });
 btn('Splatmap', () => setMode('splat'), { mode: 'splat' });
 const sep = document.createElement('div'); sep.className = 'sep'; modesEl.appendChild(sep);
 const bObj = btn('วัตถุ', b => { state.objects = !state.objects; b.classList.toggle('on', state.objects); applyHeights(); }); bObj.classList.add('on');
-const bLab = btn('ป้ายชื่อ', b => { state.labels = !state.labels; labels.visible = state.labels; b.classList.toggle('on', state.labels); }); bLab.classList.add('on');
-btn('หมุนอัตโนมัติ', b => { state.spin = !state.spin; controls.autoRotate = state.spin; controls.autoRotateSpeed = 0.6; b.classList.toggle('on', state.spin); });
 setMode('albedo');
 
 camera.position.set(...VIEWS['ภาพรวม'][0]); controls.target.set(...VIEWS['ภาพรวม'][1]);
-document.querySelector('#views button').classList.add('on');
+
+
+// walking loop along the roads: kerb line under the roadside shelters (same offset the shelters were built on)
+function buildWalkLoop(LY) {
+  const R = LY.roads, rp = i => R[i].pts.map(p => [p[0], p[1]]);
+  const r2 = rp(2), r1 = rp(1), r6 = rp(6);
+  const legs = [
+    { pts: r2.slice(2).reverse(), half: R[2].half },   // west road, gate -> south
+    { pts: r2.slice(0, 3).reverse(), half: R[2].half }, // south road, west -> east
+    { pts: r1.slice(2, 8), half: R[1].half },           // east road, south -> north
+    { pts: r6.slice().reverse(), half: R[6].half },     // cross road, east -> west
+    { pts: r2.slice(6), half: R[2].half },              // west road back north to the gate
+  ];
+  const sh = (LY.walkways || []).filter(w => w.kind === 'roadside');
+  const offset = (P, d) => P.map((c, i) => {
+    const n = (u, v) => { const dx = v[0] - u[0], dz = v[1] - u[1], l = Math.hypot(dx, dz) || 1; return [dz / l, -dx / l]; };
+    const n0 = i > 0 ? n(P[i - 1], c) : n(c, P[i + 1]), n1 = i < P.length - 1 ? n(c, P[i + 1]) : n0;
+    let mx = n0[0] + n1[0], mz = n0[1] + n1[1]; const ml = Math.hypot(mx, mz) || 1; mx /= ml; mz /= ml;
+    const k = d / Math.max(0.5, mx * n0[0] + mz * n0[1]); return [c[0] + mx * k, c[1] + mz * k];
+  });
+  const segD = (x, z, P) => { let best = 1e9; for (let i = 0; i < P.length - 1; i++) { const [ax, az] = P[i], [bx, bz] = P[i + 1], ex = bx - ax, ez = bz - az, l2 = ex * ex + ez * ez || 1; const t = Math.max(0, Math.min(1, ((x - ax) * ex + (z - az) * ez) / l2)); best = Math.min(best, Math.hypot(x - ax - ex * t, z - az - ez * t)); } return best; };
+  // a point is "covered" when it lies under a roadside shelter
+  const under = (x, z) => sh.some(w => { const dx = x - w.cx, dz = z - w.cz, c = Math.cos(w.ang), s = Math.sin(w.ang); return Math.abs(dx * c + dz * s) < w.len / 2 - 0.3 && Math.abs(-dx * s + dz * c) < w.wid / 2; });
+  const out = [];
+  const put = (x, z) => { const q = out[out.length - 1]; if (!q || Math.hypot(q.x - x, q.z - z) > 0.5) out.push({ x, z }); };
+  for (const L of legs) {
+    const dS = L.half + 0.35 + 1.6, dR = L.half * 0.5;   // under the shelter / on the road (left half of the carriageway)
+    const A = offset(L.pts, dS), B = offset(L.pts, -dS);   // A: left of travel (Thai side), B: right
+    const score = P => sh.reduce((s, w) => s + (segD(w.cx, w.cz, P) < 2.5 ? w.len : 0), 0);
+    const sg = score(B) > score(A) ? -1 : 1, PS = sg > 0 ? A : B, PR = offset(L.pts, sg * dR);
+    for (let i = 0; i < PS.length; i++) {
+      const n = i < PS.length - 1 ? Math.max(1, Math.round(Math.hypot(PS[i + 1][0] - PS[i][0], PS[i + 1][1] - PS[i][1]) / 2)) : 1;
+      for (let k = 0; k < n; k++) {   // every ~2 m: walk under the shelter where there is one, otherwise on the road itself
+        const t = k / n, j = Math.min(i + 1, PS.length - 1);
+        const sx = PS[i][0] + (PS[j][0] - PS[i][0]) * t, sz = PS[i][1] + (PS[j][1] - PS[i][1]) * t;
+        const rx = PR[i][0] + (PR[j][0] - PR[i][0]) * t, rz = PR[i][1] + (PR[j][1] - PR[i][1]) * t;
+        if (under(sx, sz)) put(sx, sz); else put(rx, rz);
+      }
+    }
+  }
+  // thin the 2 m samples on straight runs (keep turns, and a node at least every 8 m)
+  const dense = [out[0]];
+  for (let i = 1; i < out.length - 1; i++) {
+    const a = dense[dense.length - 1], b = out[i], c = out[i + 1];
+    const turn = Math.abs(Math.atan2(c.z - b.z, c.x - b.x) - Math.atan2(b.z - a.z, b.x - a.x)) % (2 * Math.PI);
+    if (Math.min(turn, 2 * Math.PI - turn) > 0.08 || Math.hypot(b.x - a.x, b.z - a.z) > 8) dense.push(b);
+  }
+  dense.push(out[out.length - 1]);
+  return dense;
+}
 
 // ======================================================================= walking character
 // GLB from Meshy (rigged with Mixamo): clips Walking / Running / Motivational_Cheer / walking_2_inplace
@@ -2614,28 +2865,27 @@ document.querySelector('#views button').classList.add('on');
     return y;
   }
   // ---- school tour route (walks on the left side of the roads, Thai traffic side) with stops
-  const C = [[-55.0, 104], [-44, 40], [-42, 12], [-42, -108], [-19.5, -108], [16, -108], [16, 4.8], [60, 12.4], [110.1, 19.2], [83.2, 97.2], [40, 89.3], [-44, 74], [-49.4, 74], [-55.0, 104]];
-  const STOPS = { 4: { look: [-19.5, -120.5], t: 4.5, cheer: true }, 10: { look: [40, 105], t: 4.5, cheer: true } };
   // start spot: on the sidewalk in front of the fountain, facing the school sign
   const SG = LAYOUT.sign, onx = -Math.sin(SG.ang || 0), onz = Math.cos(SG.ang || 0);
   const START = { x: SG.x + onx * 7.6, z: SG.z + onz * 7.6 };
   const GT = LAYOUT.gate, G1 = { x: GT.x + onx * 7.6, z: GT.z + onz * 7.6 }, G2 = { x: GT.x + 0.5, z: GT.z - 1.0 };
-  let route = [{ ...START }, { ...G1 }, { ...G2 }];
-  for (let i = 0; i < C.length - 1; i++) {
-    const a = C[Math.max(0, i - 1)], b = C[Math.min(C.length - 1, i + 1)];
-    let dx = b[0] - a[0], dz = b[1] - a[1]; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l;
-    route.push({ x: C[i][0] + dz * 2.4, z: C[i][1] - dx * 2.4, stop: STOPS[i] });
-    if (i === 7) {
-      const h = LAYOUT.buildings.find(o => o.type === 'hall1f');
-      if (h) {
-        const ca = Math.cos(h.ang), sa = Math.sin(h.ang), Wl = (lx, lz) => ({ x: h.cx + ca * lx - sa * lz, z: h.cz + sa * lx + ca * lz });
-        const D = h.wid, ID = D - 0.5, fzS = -ID / 2 + Math.min(6, ID * 0.22), SX = (h.len - 0.5) / 2 - 0.85;
-        const out1 = Wl(-h.len / 2 - 6, D / 2 + 12), p1 = Wl(0, D / 2 + 9), p2 = Wl(0, D / 2 + 0.5), pA = Wl(0, fzS + 1.9), p3 = Wl(SX, fzS + 1.9), p3b = Wl(SX, fzS + 0.3), p3c = Wl(SX, fzS - 2.3), p4 = Wl(SX - 2.6, fzS - 2.6);   // aisle -> side stair -> landing -> onto the stage
-        const look = Wl(0, D / 2);
-        route.push(out1, p1, p2, pA, p3, p3b, p3c, { ...p4, stop: { look: [look.x, look.z], t: 4.5, cheer: true } }, p3c, p3b, p3, pA, p2, p1, out1);
-      }
-    }
+  // ---- the walk follows the roads on the kerb line under the roadside rain shelters (never across the fields):
+  //      west road south -> south road east -> east road north (past the Buddha shrine and the hall) -> cross road west -> west road north
+  let route = [{ ...START }, { ...G1 }, { ...G2 }, ...buildWalkLoop(LAYOUT)];
+  if (LAYOUT.buddha) {   // pause at the gap in the shelter facing the Buddha shrine
+    const bu = LAYOUT.buddha; let k = 3, bd = 1e9; route.forEach((r, i) => { if (i < 3) return; const d = Math.hypot(r.x - bu.x, r.z - bu.z); if (d < bd) { bd = d; k = i; } });
+    route[k] = { ...route[k], stop: { look: [bu.x, bu.z], t: 4.0 } };
   }
+  { const h = LAYOUT.buildings.find(o => o.type === 'hall1f');
+    if (h) {   // detour from the east road into หอประชุมราษฎร์รังสรรค์ and onto its stage
+      const ca = Math.cos(h.ang), sa = Math.sin(h.ang), Wl = (lx, lz) => ({ x: h.cx + ca * lx - sa * lz, z: h.cz + sa * lx + ca * lz });
+      const D = h.wid, ID = D - 0.5, fzS = -ID / 2 + Math.min(6, ID * 0.22), SX = (h.len - 0.5) / 2 - 0.85;
+      const out1 = Wl(0, D / 2 + 16), p1 = Wl(0, D / 2 + 9), p2 = Wl(0, D / 2 + 0.5), pA = Wl(0, fzS + 1.9), p3 = Wl(SX, fzS + 1.9), p3b = Wl(SX, fzS + 0.3), p3c = Wl(SX, fzS - 2.3), p4 = Wl(SX - 2.6, fzS - 2.6);
+      const look = Wl(0, D / 2);
+      let k = 3, bd = 1e9; route.forEach((r, i) => { if (i < 3) return; const d = Math.hypot(r.x - out1.x, r.z - out1.z); if (d < bd) { bd = d; k = i; } });
+      const join = { x: route[k].x, z: route[k].z };
+      route.splice(k + 1, 0, out1, p1, p2, pA, p3, p3b, p3c, { ...p4, stop: { look: [look.x, look.z], t: 4.5, cheer: true } }, p3c, p3b, p3, pA, p2, p1, out1, join);
+    } }
   route.push({ ...G2 }, { ...G1 }, { ...START, stop: { look: [SG.x, SG.z], t: 4.0, cheer: true } });
   const tourRoute = route;
   // ---- CU-TEP route: front gate -> sidewalk of the west road -> straight road past Sriwanalai -> forecourt ->
@@ -2657,6 +2907,18 @@ document.querySelector('#views button').classList.add('on');
     return R;
   })();
   let seg = 0, segT = 0, pause = 0;
+  // walk to a chosen place: join the tour path at the nearest node, follow it to the node nearest the place, then step off
+  P.walkTo = (pl) => {
+    const R = tourRoute, near = (x, z) => { let bi = 0, bd = 1e9; R.forEach((r, i) => { const d = Math.hypot(r.x - x, r.z - z); if (d < bd) { bd = d; bi = i; } }); return bi; };
+    const a = near(P.x, P.z), b = near(pl.cx, pl.cz);
+    const fwd = []; for (let i = a; ; i = (i + 1) % R.length) { fwd.push(R[i]); if (i === b || fwd.length > R.length) break; }
+    const bwd = []; for (let i = a; ; i = (i - 1 + R.length) % R.length) { bwd.push(R[i]); if (i === b || bwd.length > R.length) break; }
+    const pick = fwd.length <= bwd.length ? fwd : bwd;
+    const end = pick[pick.length - 1], dx = pl.cx - end.x, dz = pl.cz - end.z, dl = Math.hypot(dx, dz) || 1;
+    const stand = Math.max(0, dl - ((pl.len ? Math.max(pl.len, pl.wid) / 2 : pl.r || 4) + 3));
+    const r = [{ x: P.x, z: P.z }, ...pick.map(q => ({ x: q.x, z: q.z })), { x: end.x + dx / dl * stand, z: end.z + dz / dl * stand, stop: { look: [pl.cx, pl.cz], t: 1.5 } }];
+    r.oneShot = true; route = r; seg = 0; segT = 0; pause = 0; P.tourDone = false; P.auto = true; P.follow = true; snapCamera(); P.refreshUI();
+  };
   // ---- input
   const keys = {};
   addEventListener('keydown', e => { keys[e.key.toLowerCase()] = true; if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(e.key.toLowerCase())) { if (P.auto) { P.auto = false; P.follow = true; P.refreshUI(); } } if (e.key === ' ') cheer(); });
@@ -2677,10 +2939,10 @@ document.querySelector('#views button').classList.add('on');
   const bAuto = mk('เดินชมโรงเรียน', () => { arriveEl.classList.remove('on'); if (P.auto && route === tourRoute) { P.auto = false; } else { route = tourRoute; P.auto = true; nearestRouteStart(); P.follow = true; snapCamera(); } P.refreshUI(); });
   const bRun = mk('วิ่ง', () => { P.run = !P.run; P.refreshUI(); });
   mk('เชียร์', () => cheer());
-  const bMenu = mk('เมนูแผนที่', () => { P.menu = !P.menu; P.refreshUI(); });
+  const bMenu = mk('สถานที่', () => { window.__togglePlaces && window.__togglePlaces(); });
   P.refreshUI = () => {
-    bFollow.classList.toggle('on', P.follow); bAuto.classList.toggle('on', P.auto && route === tourRoute); bExam.classList.toggle('on', P.auto && route === examRoute); bRun.classList.toggle('on', P.run); bMenu.classList.toggle('on', P.menu);
-    document.getElementById('views').classList.toggle('hide', !P.menu); document.getElementById('modes').classList.toggle('hide', !P.menu);
+    bFollow.classList.toggle('on', P.follow); bAuto.classList.toggle('on', P.auto && route === tourRoute); bExam.classList.toggle('on', P.auto && route === examRoute); bRun.classList.toggle('on', P.run); 
+    
     joy.classList.toggle('on', !!P.obj && !P.auto);
     hint.classList.toggle('on', !!P.obj);
     hint.innerHTML = P.auto ? (route === examRoute ? '<b>กำลังเดินไปสนามสอบ CU-TEP</b><br>หอประชุมราษฎร์รังสรรค์ · แตะจอยสติ๊กเพื่อหยุดและเดินเอง · ลากจอเพื่อหมุนกล้อง' : '<b>เดินชมโรงเรียน</b><br>แตะจอยสติ๊กเพื่อหยุดและควบคุมเอง · ลากจอเพื่อหมุนกล้อง')
@@ -2703,22 +2965,32 @@ document.querySelector('#views button').classList.add('on');
   }
   function cheer() { if (!P.obj || !P.actions.cheer) return; P.cheering = 3.2; play('cheer', 0.25); }
   // ---- load the model
-  const b64buf = (s64) => { const b = atob(s64); const u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u.buffer; };
   const pickEl = document.getElementById('pick');
-  pickEl.querySelectorAll('button').forEach(btn => btn.onclick = () => {
-    pickEl.querySelector('.opts').style.display = 'none'; pickEl.querySelector('.wait').style.display = 'block';
+  pickEl.querySelectorAll('.duo img').forEach(im => { im.src = pickEl.querySelector(`[data-kind=${im.dataset.from}] img`).src; });
+  pickEl.querySelectorAll('.roles button').forEach(btn => btn.onclick = () => {
+    pickEl.classList.add('s2'); pickEl.querySelectorAll('.opts').forEach(o => o.classList.toggle('on', o.dataset.role === btn.dataset.role));
+  });
+  pickEl.querySelector('.back').onclick = () => pickEl.classList.remove('s2');
+  pickEl.querySelectorAll('[data-kind]').forEach(btn => btn.onclick = () => {
+    pickEl.classList.add('busy'); pickEl.querySelector('.wait').style.display = 'block';
     setTimeout(() => loadChar(btn.dataset.kind), 30);
   });
-  function loadChar(kind) {
-  new GLTFLoader().parse(b64buf(kind === 'girl' ? GIRL_B64 : BOY_B64), '', (gltf) => {
+  async function loadChar(kind) {
+  const waitEl = pickEl.querySelector('.wait'), w0 = waitEl.textContent;
+  let buf;
+  try { buf = await assetBuf(kind + '.glb', pct => { waitEl.textContent = `${w0} ${pct}%`; }); }
+  catch (err) { waitEl.textContent = 'โหลดตัวละครไม่สำเร็จ ลองใหม่อีกครั้ง'; pickEl.classList.remove('busy'); console.error(err); return; }
+  new GLTFLoader().parse(buf, '', (gltf) => {
     pickEl.classList.add('hide'); P.kind = kind;
     const o = gltf.scene; o.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false; if (m.material) m.material.side = THREE.FrontSide; } });
     scene.add(o); P.obj = o;
     P.mixer = new THREE.AnimationMixer(o);
     const clip = n => gltf.animations.find(c => c.name === n);
-    const cw = clip('Walking') || clip('walking_2_inplace'), cr = clip('Running') || cw;
-    const cc = clip('Motivational_Cheer') || clip('Long_Breathe_and_Look_Around');   // girl model has no cheer -> she just stands
-    const ci = clip('Short_Breathe_and_Look_Around');
+    const first = (...ns) => { for (const n of ns) { const c = clip(n); if (c) return c; } return null; };
+    const cw = first('Walking_Woman', 'Walking', 'walking_2_inplace'), cr = clip('Running') || cw;
+    // cheer: students cheer, the female teacher puts a hand on her hip; others have no gesture (they just stand)
+    const cc = first('Motivational_Cheer', 'Long_Breathe_and_Look_Around', 'Hand_on_Hip_Gesture');
+    const ci = first('Short_Breathe_and_Look_Around', 'Idle_02', 'Idle_3', 'Talk_with_Left_Hand_on_Hip');
     const lockRoot = (c) => { c = c.clone(); for (const t of c.tracks) if (/Hips\.position$/.test(t.name)) { const v = t.values, x0 = v[0], z0 = v[2]; for (let i = 0; i < v.length; i += 3) { v[i] = x0; v[i + 2] = z0; } } return c; };
     P.actions.walk = P.mixer.clipAction(lockRoot(cw));
     P.actions.run = P.mixer.clipAction(lockRoot(cr));
@@ -2730,6 +3002,7 @@ document.querySelector('#views button').classList.add('on');
     seg = 0; segT = 0;
     P.refreshUI(); snapCamera();
     document.querySelectorAll('#views button').forEach(b => b.classList.remove('on'));
+    if (window.__afterChar) setTimeout(window.__afterChar, 400);
   }, (err) => { pickEl.classList.add('hide'); hint.classList.add('on'); hint.textContent = 'โหลดตัวละครไม่สำเร็จ'; console.error(err); });
   }
   // ---- per-frame update
@@ -2750,7 +3023,7 @@ document.querySelector('#views button').classList.add('on');
         if (segT >= 1) {
           seg++; segT = 0;
           const st = route[seg].stop;
-          if (seg >= route.length - 1) { seg = route === examRoute ? route.length - 2 : 0; P.tourDone = true; if (!st) pause = 0.01; }
+          if (seg >= route.length - 1) { seg = (route === examRoute || route.oneShot) ? route.length - 2 : 0; P.tourDone = true; if (!st) pause = 0.01; }
           if (st) { pause = st.t; P.lookAt = st.look; if (st.cheer && P.actions.cheer) { P.cheering = 3.2; play('cheer', 0.25); } }
         } else {
           dirx = (b.x - a.x) / L; dirz = (b.z - a.z) / L; moving = true;
@@ -2798,6 +3071,463 @@ document.querySelector('#views button').classList.add('on');
       }
     }
   });
+}
+
+
+// ======================================================================= places panel, info card, day/night
+{
+  const $ = id => document.getElementById(id);
+  const narrow = () => innerWidth < 700;
+  const BY = th => LAYOUT.buildings.find(b => b.th === th || (b.th || '').startsWith(th));
+  const ZONES = [
+    ['ด้านหน้าโรงเรียน', '#ec4899', 'School Front'], ['โซนกลาง', '#3b82f6', 'Central Zone'], ['โซนอาคารเรียน', '#f97316', 'Classroom Zone'],
+    ['โซนกีฬา', '#22c55e', 'Sports Zone'], ['โซนตะวันออก', '#a855f7', 'East Zone'],
+  ];
+  const sg = LAYOUT.sign, gd = LAYOUT.guard, dr = LAYOUT.dropoff, sl = LAYOUT.sala, fp = LAYOUT.flagpole, bu = LAYOUT.buddha, tr = LAYOUT.track, gs = LAYOUT.grandstand;
+  // id: used in links/QR (?p=id) · n/en: names · d/ed: descriptions (drafts for the teacher to correct) · h/eh: highlights
+  // ph: photo in assets/photos · k: extra search words · tour: stop on the narrated tour
+  const PLACES = [
+    { id: 'sign', z: 0, n: 'ป้ายโรงเรียนและน้ำพุ', en: 'School Sign & Fountain', at: [sg.x, sg.z, 14], v: 'น้ำพุ', ph: 'sign', tour: 1, k: 'sign fountain น้ำพุ ป้าย',
+      d: 'ป้ายชื่อโรงเรียนพิบูลมังสาหารบริเวณทางเข้า ผนังหินขัดสีชมพูพร้อมตราโรงเรียนด้านบน ด้านหน้ามีน้ำพุและแปลงดอกไม้', h: ['ตราโรงเรียน', 'ปรัชญาและคำขวัญ', 'น้ำพุ'],
+      ed: 'The Phibunmangsahan School name sign at the entrance: a pink terrazzo wall with the school crest on top, a fountain and flower beds in front.', eh: ['School crest', 'Motto', 'Fountain'] },
+    { id: 'gate', z: 0, n: 'ประตูหน้าและป้อมยาม', en: 'Main Gate & Guard House', at: [gd.cx, gd.cz, 12], v: 'หน้าประตูโรงเรียน', ph: 'gate', k: 'gate guard ประตู ยาม',
+      d: 'ทางเข้าหลักของโรงเรียน มีป้อมยามดูแลการเข้าออก บุคคลภายนอกต้องติดต่อเจ้าหน้าที่ก่อนเข้าโรงเรียน', h: ['ป้อมยาม', 'จอ LED ประชาสัมพันธ์'],
+      ed: 'The main entrance. Guards look after who comes in and out; visitors must check in with staff first.', eh: ['Guard house', 'LED notice board'] },
+    { id: 'dropoff', z: 0, n: 'จุดรับส่งนักเรียน', en: 'Student Drop-off', box: dr, ph: 'dropoff', k: 'drop off parent ผู้ปกครอง รับส่ง',
+      d: 'โดมหลังคาเขียวสำหรับผู้ปกครองรับส่งนักเรียน ใกล้ประตูหน้า ช่วยกันแดดกันฝน', h: ['กันแดดกันฝน', 'ใกล้ประตูหน้า'],
+      ed: 'A green-roofed canopy near the gate where parents drop off and pick up students, out of the sun and rain.', eh: ['Shade and shelter', 'Near the gate'] },
+    { id: 'sala', z: 0, n: 'ศาลาแห่งความฮักแพง พี่มีให้น้อง', en: 'Hug Phaeng Pavilion', box: sl, ph: 'sala', k: 'pavilion sala ศาลา',
+      d: 'ศาลาไม้ทรงไทยหน้าโรงเรียน (พ.ศ. 2557) เป็นที่นั่งพักและรอผู้ปกครอง', h: ['ศาลาทรงไทย', 'ที่นั่งพัก'],
+      ed: 'A Thai-style wooden pavilion at the front of the school (2014), a place to sit and wait for parents.', eh: ['Thai-style pavilion', 'Seating'] },
+    { id: 'vocational', z: 0, n: 'ศูนย์ฝึกทักษะอาชีพ', en: 'Vocational Skills Centre', th: 'ศูนย์ฝึกทักษะอาชีพ', ph: 'vshop', k: 'shop vocational ร้าน อาชีพ',
+      d: 'ศูนย์ฝึกทักษะอาชีพของนักเรียน อยู่ริมรั้วหน้าโรงเรียน', h: ['ฝึกอาชีพ', 'ริมรั้วหน้าโรงเรียน'],
+      ed: 'Where students practise vocational skills, by the front fence of the school.', eh: ['Vocational training', 'By the front fence'] },
+    { id: 'hall', z: 1, n: 'หอประชุมราษฎร์รังสรรค์', en: 'Ratrangsan Assembly Hall', th: 'หอประชุมราษฎร์รังสรรค์', v: 'หอประชุมราษฎร์รังสรรค์', tour: 1, k: 'hall assembly หอประชุม สอบ exam',
+      d: 'หอประชุมทรงไทยหลังคาแดง ใช้จัดกิจกรรมและเป็นสนามสอบ ด้านหน้ามีลานคอนกรีตกว้าง', h: ['เดินเข้าไปข้างในได้', 'ห้องซ้อมดนตรี', 'ประตูข้าง 2 บาน'],
+      ed: 'A Thai-style hall with a red roof, used for school events and as an exam venue. A wide concrete forecourt lies in front.', eh: ['You can walk inside', 'Music room', 'Two side doors'] },
+    { id: 'hall-inside', z: 1, n: 'ภายในหอประชุมราษฎร์รังสรรค์', en: 'Inside the Assembly Hall', th: 'หอประชุมราษฎร์รังสรรค์', v: 'ภายในหอประชุมราษฎร์รังสรรค์', ph: 'hall_in', tour: 1, k: 'stage inside เวที',
+      d: 'ภายในพื้นกระเบื้อง ผนังวอลเปเปอร์ลายดอก เวทีพรมแดงพร้อมบันไดสองข้าง โต๊ะหมู่บูชา พระบรมฉายาลักษณ์ และจอ LED', h: ['เวที', 'จอ LED', 'ที่นั่ง'],
+      ed: 'Tiled floor, floral wallpaper, a red-carpeted stage with stairs on both sides, an altar, royal portraits and an LED screen.', eh: ['Stage', 'LED screen', 'Seating'] },
+    { id: 'library', z: 1, n: 'ห้องสมุด', en: 'Library', th: 'ห้องสมุด', tour: 1, k: 'library book หนังสือ อ่าน',
+      d: 'ห้องสมุดโรงเรียน อาคาร 2 ชั้น ผนังกระจกด้านหน้า ทางเข้าหันออกถนน', h: ['อาคาร 2 ชั้น', 'ทางเข้าด้านถนน'],
+      ed: 'The school library: a two-storey building with a glass front; the entrance faces the road.', eh: ['Two storeys', 'Entrance on the road'] },
+    { id: 'sriwanalai', z: 1, n: 'หอประชุมศรีวนาลัย', en: 'Sriwanalai Hall', th: 'หอประชุมศรีวนาลัย', ph: 'sriwanalai', tour: 1, k: 'sriwanalai hall',
+      d: 'หอประชุมหลังคาแดง ด้านหน้ามีลานยางมะตอยกว้างสำหรับรวมนักเรียนและจัดกิจกรรม', h: ['ลานกว้างด้านหน้า'],
+      ed: 'A red-roofed hall with a wide asphalt square in front for assemblies and activities.', eh: ['Wide square in front'] },
+    { id: 'workshop', z: 1, n: 'โรงฝึกงานหลังคาสีขาว', en: 'White-roof Workshop', th: 'โรงฝึกงานหลังคาสีขาว', k: 'workshop ฝึกงาน',
+      d: 'อาคารโรงฝึกงานสำหรับการเรียนภาคปฏิบัติ', h: ['เรียนภาคปฏิบัติ'], ed: 'A workshop building for practical lessons.', eh: ['Practical lessons'] },
+    { id: 'toilet', z: 1, n: 'ห้องน้ำ', en: 'Toilets', th: 'ห้องน้ำ', k: 'toilet restroom bathroom wc สุขา ห้องส้วม',
+      d: 'ห้องน้ำชายและห้องน้ำหญิง พร้อมอ่างล้างมือด้านหน้า อยู่ระหว่างหอประชุมศรีวนาลัยกับโรงฝึกงาน', h: ['ห้องน้ำชาย', 'ห้องน้ำหญิง', 'อ่างล้างมือ'],
+      ed: "Boys' and girls' toilets with wash basins in front, between Sriwanalai Hall and the workshop.", eh: ["Boys'", "Girls'", 'Wash basins'] },
+    { id: 'iep', z: 1, n: 'ห้องเรียนพิเศษ IEP Programme', en: 'IEP Programme Building', th: 'ห้องเรียนพิเศษ IEP', ph: 'iep', tour: 1, k: 'iep english ภาษาอังกฤษ',
+      d: 'อาคารห้องเรียนพิเศษ IEP Programme', h: ['ห้องเรียนพิเศษ'], ed: 'The building of the IEP (Intensive English) special programme.', eh: ['Special programme'] },
+    { id: 'ict', z: 1, n: 'ห้องเรียนพิเศษ MIT ICT Department', en: 'MIT ICT Department', th: 'ห้องเรียนพิเศษ MIT', ph: 'ict', k: 'ict computer mit คอมพิวเตอร์',
+      d: 'อาคารห้องเรียนพิเศษ MIT ICT Department', h: ['ห้องเรียนพิเศษ'], ed: 'The building of the MIT ICT special programme.', eh: ['Special programme'] },
+    { id: 'courts', z: 1, n: 'ลานกีฬา', en: 'Sports Courts', v: 'ลานกีฬา', at: [30, 105, 30], k: 'court futsal basketball บาส ฟุตซอล ตะกร้อ',
+      d: 'ลานกีฬากลางแจ้ง มีสนามฟุตซอล บาสเกตบอล และเซปักตะกร้อ', h: ['ฟุตซอล', 'บาสเกตบอล', 'เซปักตะกร้อ'],
+      ed: 'Outdoor courts for futsal, basketball and sepak takraw.', eh: ['Futsal', 'Basketball', 'Sepak takraw'] },
+    ...[1, 2, 3, 4, 5, 6].map(i => ({ id: 'b' + i, z: 2, n: 'อาคาร ' + i, en: 'Building ' + i, th: 'อาคาร ' + i, k: 'building ' + i, tour: i === 4 ? 1 : 0,
+      d: `อาคาร ${i} อาคารเรียนของโรงเรียน`, h: ['ห้องเรียน'], ed: `Building ${i}, a classroom building.`, eh: ['Classrooms'] })),
+    { id: 'practice', z: 2, n: 'ศูนย์ซ่อมวัสดุอุปกรณ์', en: 'Equipment Repair Centre', th: 'ศูนย์ซ่อมวัสดุอุปกรณ์', k: 'repair equipment ซ่อม วัสดุ อุปกรณ์',
+      d: 'ศูนย์ซ่อมบำรุงวัสดุและอุปกรณ์ของโรงเรียน', h: ['ซ่อมบำรุง', 'วัสดุอุปกรณ์'], ed: "The school's centre for repairing materials and equipment.", eh: ['Repairs', 'Equipment'] },
+    { id: 'shrine', z: 2, n: 'ศาลาเจ้าพ่อไทรเงิน', en: 'Chao Pho Sai Ngoen Shrine', th: 'ศาลาเจ้าพ่อไทรเงิน', k: 'shrine spirit ศาลเจ้า ศาลา เจ้าพ่อ ไทร',
+      d: 'ศาลาเจ้าพ่อไทรเงิน สิ่งศักดิ์สิทธิ์ของโรงเรียน ใต้ต้นไทรใหญ่', h: ['สิ่งศักดิ์สิทธิ์', 'ต้นไทร'], ed: 'The shrine of Chao Pho Sai Ngoen, a sacred place of the school beside a big banyan tree.', eh: ['Sacred place', 'Banyan tree'] },
+    { id: 'courtyard-dome', z: 2, n: 'โดมระหว่างอาคารเรียน', en: 'Courtyard Dome', th: 'โดมระหว่างอาคาร', k: 'dome โดม',
+      d: 'โดมหลังคาโค้งระหว่างอาคารเรียน ใช้ทำกิจกรรมและหลบแดดหลบฝน', h: ['ทางเดินมีหลังคาเชื่อมอาคาร'],
+      ed: 'A curved-roof dome between classroom buildings for activities and shelter from sun and rain.', eh: ['Covered walkways'] },
+    { id: 'dome', z: 2, n: 'โดมอเนกประสงค์', en: 'Multipurpose Dome', th: 'โดมอเนกประสงค์', v: 'โดมอเนกประสงค์', tour: 1, k: 'dome gym โดม ยิม',
+      d: 'โดมหลังคาโค้งขนาดใหญ่ ใช้จัดกิจกรรมและเล่นกีฬาในร่ม', h: ['เดินเข้าไปใต้โดมได้'],
+      ed: 'A large curved-roof dome for events and indoor sports.', eh: ['You can walk underneath'] },
+    { id: 'nurse', z: 2, n: 'ห้องปฐมพยาบาล', en: 'Nurse Room', th: 'ห้องปฐมพยาบาล', k: 'nurse sick first aid พยาบาล ป่วย',
+      d: 'ห้องพยาบาลสำหรับนักเรียนที่ไม่สบายหรือได้รับบาดเจ็บ', h: ['ปฐมพยาบาลเบื้องต้น'], ed: 'The nurse room, for students who feel sick or get hurt.', eh: ['First aid'] },
+    { id: 'flag', z: 2, n: 'เสาธง', en: 'Flagpole', at: [fp.x, fp.z, 10], v: 'เสาธง', tour: 1, k: 'flag ธง เข้าแถว',
+      d: 'ลานเสาธงหน้าอาคาร 4 ใช้เข้าแถวเคารพธงชาติตอนเช้า', h: ['เข้าแถวตอนเช้า'], ed: 'The flagpole square in front of Building 4, where students line up for the national anthem each morning.', eh: ['Morning assembly'] },
+    { id: 'canteen', z: 2, n: 'โรงอาหาร 2 ชั้น', en: 'Two-storey Canteen', th: 'โรงอาหาร 2 ชั้น', v: 'โรงอาหาร 2 ชั้น', ph: 'canteen', tour: 1, k: 'canteen food lunch อาหาร กินข้าว',
+      d: 'โรงอาหารครบรอบ 60 ปี โรงเรียนพิบูลมังสาหาร อาคาร 2 ชั้น', h: ['พระพุทธรูปด้านหน้า'], ed: "The school's 60th-anniversary canteen, a two-storey building.", eh: ['Buddha image in front'] },
+    { id: 'buddha', z: 2, n: 'พระพุทธรูปประจำโรงเรียน', en: "School's Buddha Image", at: [bu.x, bu.z, 6], v: 'พระพุทธรูป', k: 'buddha พระ',
+      d: 'พระพุทธรูปประจำโรงเรียน ประดิษฐานหน้าโรงอาหาร ให้นักเรียนและบุคลากรสักการะบูชา', h: ['หน้าโรงอาหาร'],
+      ed: "The school's Buddha image in front of the canteen, where students and staff pay respect.", eh: ['In front of the canteen'] },
+    { id: 'field', z: 3, n: 'สนามฟุตบอลและลู่วิ่ง', en: 'Football Field & Track', at: [tr.cx, tr.cz, 70], v: 'สนามกีฬา', ph: 'track', tour: 1, k: 'football soccer track run ฟุตบอล วิ่ง',
+      d: 'สนามฟุตบอลพร้อมลู่วิ่งรอบสนาม ใช้เรียนพลศึกษาและจัดกีฬาสี', h: ['ลู่วิ่ง', 'สนามฟุตบอล'],
+      ed: 'A football field with a running track, used for PE lessons and sports day.', eh: ['Running track', 'Football field'] },
+    { id: 'stand', z: 3, n: 'อัฒจันทร์', en: 'Grandstand', box: gs, k: 'grandstand stand อัฒจันทร์',
+      d: 'อัฒจันทร์ข้างสนามฟุตบอลสำหรับชมการแข่งขัน', h: ['ที่นั่งชมกีฬา'], ed: 'The grandstand beside the football field.', eh: ['Spectator seats'] },
+    { id: 'sala55', z: 3, n: 'ศาลารวมใจ 55 ปี', en: '55th Anniversary Pavilion', th: 'ศาลารวมใจ', v: 'ศาลารวมใจ 55 ปี', ph: 'sala55', k: 'pavilion sala ศาลา',
+      d: 'ศาลาสองชั้นข้างสนามฟุตบอล ชั้นบนเป็นที่ชมกีฬา', h: ['ชมกีฬาจากชั้นบน'], ed: 'A two-level pavilion beside the football field; the upper deck is for watching games.', eh: ['Upper viewing deck'] },
+    { id: 'sports-store', z: 3, n: 'ห้องเก็บอุปกรณ์กีฬา', en: 'Sports Equipment Store', th: 'ห้องเก็บอุปกรณ์กีฬา', k: 'equipment store อุปกรณ์',
+      d: 'ห้องเก็บอุปกรณ์กีฬาข้างสนาม', h: ['อุปกรณ์กีฬา'], ed: 'The sports equipment store beside the field.', eh: ['Sports equipment'] },
+    { id: 'b9', z: 4, n: 'อาคารเรียน 9', en: 'Building 9', th: 'อาคารเรียน 9', k: 'building 9',
+      d: 'อาคารเรียน 9 ของโรงเรียน', h: ['ห้องเรียน'], ed: 'Building 9, a classroom building.', eh: ['Classrooms'] },
+    { id: 'homeec', z: 4, n: 'อาคารคหกรรม', en: 'Home Economics Building', th: 'อาคารคหกรรม', k: 'home economics cooking คหกรรม ทำอาหาร',
+      d: 'อาคารเรียนวิชาคหกรรม สำหรับฝึกงานบ้าน งานอาหาร และงานผ้า', h: ['คหกรรม', 'ฝึกปฏิบัติ'], ed: 'Home economics classrooms for cooking, sewing and home skills.', eh: ['Home economics', 'Hands-on practice'] },
+    { id: 'b10', z: 4, n: 'อาคารเรียน 10 (AP Program)', en: 'Building 10 (AP Program)', th: 'อาคารเรียน 10', k: 'ap program building 10',
+      d: 'อาคารเรียน 10 ห้องเรียนพิเศษ AP Program', h: ['ห้องเรียนพิเศษ'], ed: 'Building 10, home of the AP special programme.', eh: ['Special programme'] },
+    { id: 'phibun-hall', z: 4, n: 'หอประชุมพิบูลประชาสรรค์', en: 'Phibun Prachasan Hall', th: 'หอประชุมพิบูลประชาสรรค์', v: 'หอประชุมพิบูลประชาสรรค์', k: 'hall หอประชุม',
+      d: 'หอประชุมใกล้ศูนย์ฝึกทักษะอาชีพ ใช้จัดกิจกรรมของโรงเรียน', h: ['จัดกิจกรรม'], ed: 'A hall near the Vocational Skills Centre, used for school events.', eh: ['School events'] },
+  ];
+  // resolve geometry: centre, footprint, height
+  for (const p of PLACES) {
+    const b = p.th ? BY(p.th) : null; p.b = b;
+    if (b) { p.cx = b.cx; p.cz = b.cz; p.len = b.len; p.wid = b.wid; p.ang = b.ang; }
+    else if (p.box) { p.cx = p.box.cx; p.cz = p.box.cz; p.len = p.box.len; p.wid = p.box.wid; p.ang = p.box.ang; }
+    else if (p.at) { p.cx = p.at[0]; p.cz = p.at[1]; p.r = p.at[2]; }
+    p.ok = p.cx !== undefined;
+  }
+  const list = PLACES.filter(p => p.ok);
+
+  // ================= language (Thai / English)
+  let LANG = 'th'; try { LANG = localStorage.getItem('pmLang') === 'en' ? 'en' : 'th'; } catch (e) {}
+  const UI = {
+    tabPlaces: ['☰ สถานที่', '☰ Places'], h1: ['โรงเรียนพิบูลมังสาหาร', 'Phibunmangsahan School'],
+    sub: ['แผนที่โรงเรียน 3 มิติ · {n} จุดสำคัญ', '3D school map · {n} places'], overview: ['🧭 มุมมองภาพรวมทั้งโรงเรียน', '🧭 Whole-school overview'],
+    tour: ['🔊 ทัวร์บรรยาย', '🔊 Narrated tour'], tourStop: ['⏹ หยุดทัวร์', '⏹ Stop tour'], lang: ['🌐 English', '🌐 ภาษาไทย'],
+    search: ['🔍 ค้นหา เช่น ห้องน้ำ ห้องสมุด', '🔍 Search, e.g. toilet, library'], none: ['ไม่พบสถานที่ที่ค้นหา', 'No matching places'],
+    foot: ['ลากเพื่อหมุน 360° · บีบ/สกรอลล์เพื่อซูม · แตะอาคารเพื่อดูข้อมูล', 'Drag to rotate 360° · pinch/scroll to zoom · tap a building for info'],
+    tabTime: ['🌗 เวลา', '🌗 Time'], timeT: ['🌗 เวลา กลางวัน / กลางคืน', '🌗 Day / Night'],
+    morning: ['เช้า', 'Morning'], day: ['กลางวัน', 'Daytime'], evening: ['เย็น', 'Evening'], night: ['กลางคืน (เปิดไฟอาคารและถนน)', 'Night (building and street lights on)'],
+    raining: ['ฝนตก', 'raining'], lightsOn: ['💡 ไฟเปิดอยู่', '💡 Lights on'],
+    pre: [['🌅 เช้า', '☀️ กลางวัน', '🌇 เย็น', '🌙 กลางคืน'], ['🌅 Morning', '☀️ Day', '🌇 Evening', '🌙 Night']],
+    labels: ['👁️ ป้ายชื่ออาคารลอย', '👁️ Floating labels'], spin: ['🔄 หมุนชมรอบโรงเรียน', '🔄 Orbit the school'], rain: ['🌧️ ฝนตก', '🌧️ Rain'],
+    on: ['เปิด', 'On'], off: ['ปิด', 'Off'], adv: ['โหมดแผนที่ (ขั้นสูง)', 'Map modes (advanced)'],
+    cOverview: ['🧭 ภาพรวม', '🧭 Overview'], cWalk: ['🚶 ให้ตัวละครเดินไป', '🚶 Walk there'], cLink: ['🔗 ลิงก์', '🔗 Link'], copied: ['คัดลอกลิงก์แล้ว', 'Link copied'],
+    tourNow: ['🔊 กำลังบรรยาย {i}/{n}', '🔊 Narrating {i}/{n}'], stop: ['หยุด', 'Stop'],
+    pickTag: ['โรงเรียนพิบูลมังสาหาร', 'Phibunmangsahan School'], pickH: ['เลือกตัวละครของคุณ', 'Choose your character'],
+    pickP: ['คุณคือใคร? เลือก ครู ผู้ปกครอง หรือนักเรียน<br>แล้วเดินชมโรงเรียนแบบ 3 มิติได้เลย', 'Who are you? Pick teacher, parent or student,<br>then explore the school in 3D.'],
+    boy: ['นักเรียนชาย', 'Boy student'], girl: ['นักเรียนหญิง', 'Girl student'],
+    teacher_m: ['ครูผู้ชาย', 'Male teacher'], teacher_f: ['ครูผู้หญิง', 'Female teacher'], parent_m: ['ผู้ปกครองชาย', 'Father / male parent'], parent_f: ['ผู้ปกครองหญิง', 'Mother / female parent'],
+    rTeacher: ['👩‍🏫 ครู', '👩‍🏫 Teacher'], rParent: ['👨‍👩‍👧 ผู้ปกครอง', '👨‍👩‍👧 Parent'], rStudent: ['🎒 นักเรียน', '🎒 Student'], back: ['‹ ย้อนกลับ', '‹ Back'], wait: ['กำลังโหลดตัวละคร…', 'Loading character…'],
+    scanned: ['คุณกำลังดู: {p}', 'You are viewing: {p}'],
+    hintIdle: ['<b>ยินดีต้อนรับสู่โรงเรียนพิบูลมังสาหาร</b><br>กด <b>"เดินชมโรงเรียน"</b> เพื่อเดินชมอัตโนมัติ หรือเดินเอง — มือถือ: จอยสติ๊กซ้ายล่าง · คอม: W A S D / ลูกศร, Shift = วิ่ง',
+      '<b>Welcome to Phibunmangsahan School</b><br>Press <b>"School tour"</b> for an automatic walk, or walk yourself — phone: joystick bottom-left · computer: W A S D / arrows, Shift = run'],
+    hintAuto: ['<b>เดินชมโรงเรียน</b><br>แตะจอยสติ๊กเพื่อหยุดและควบคุมเอง · ลากจอเพื่อหมุนกล้อง', '<b>Walking</b><br>Touch the joystick to stop and take control · drag to turn the camera'],
+  };
+  const BAR = { 'กล้องตามตัวละคร': 'Follow camera', 'เดินชมโรงเรียน': 'School tour', 'วิ่ง': 'Run', 'เชียร์': 'Cheer', 'สถานที่': 'Places' };
+  const LBL = { 'ศูนย์ซ่อมวัสดุอุปกรณ์': 'Equipment Repair Centre', 'ศาลาเจ้าพ่อไทรเงิน': 'Chao Pho Sai Ngoen Shrine', 'อาคารคหกรรม': 'Home Economics Building', 'อัฒจันทร์': 'Grandstand', 'น้ำพุหน้าป้ายโรงเรียน': 'Fountain & School Sign', 'ป้อมยาม': 'Guard House', 'โดมจุดรับ-ส่งนักเรียน': 'Student Drop-off',
+    'จอ LED หน้าโรงเรียน': 'LED Notice Board', 'โรงจอดรถจักรยานยนต์นักเรียน': 'Motorbike Parking', 'เสาธง': 'Flagpole', 'พระพุทธรูปประจำโรงเรียน': "School's Buddha Image",
+    'สนามฟุตบอล + ลู่วิ่ง': 'Football Field & Track', 'สนามฟุตซอล': 'Futsal Court', 'สนามบาสเกตบอล': 'Basketball Court', 'สนามเซปักตะกร้อ': 'Sepak Takraw Court',
+    'ลานสเก็ตบอร์ด': 'Skate Park', 'ศาลาแห่งความฮักแพง พี่มีให้น้อง': 'Hug Phaeng Pavilion', 'ศาลารวมใจ 55 ปี เทาแดง 2561': '55th Anniversary Pavilion',
+    'ศูนย์ฝึกทักษะอาชีพโรงเรียนพิบูลมังสาหาร': 'Vocational Skills Centre', 'อาคารเรียน 10 ห้องเรียนพิเศษ AP Program': 'Building 10 (AP Program)',
+    'ห้องเรียนพิเศษ IEP Programme': 'IEP Programme', 'ห้องเรียนพิเศษ MIT ICT Department': 'MIT ICT Department', 'โดมระหว่างอาคารเรียน': 'Courtyard Dome' };
+  for (const p of list) if (p.b && p.b.th) LBL[p.b.th] = LBL[p.b.th] || p.en;
+  const tl = t => LANG === 'en' ? (LBL[t] || t.replace(/^อาคารเรียน (\d+)$/, 'Building $1').replace(/^อาคาร (\d+)$/, 'Building $1')) : t;
+  const tt = (k, vars = {}) => { let v = UI[k] ? UI[k][LANG === 'en' ? 1 : 0] : k; for (const [a, b] of Object.entries(vars)) v = v.replace('{' + a + '}', b); return v; };
+  const pn = p => LANG === 'en' ? p.en : p.n, zn = z => ZONES[z][LANG === 'en' ? 2 : 0];
+  function relabel() { for (const r of labelRecs) { labels.remove(r.s); r.s.material.map.dispose(); r.s.material.dispose(); r.s = makeLabel(tl(r.text), r.x, r.y, r.z); } }
+
+  // ---- highlight: pulsing outline box (buildings) or ring (spots)
+  const hlMat = new THREE.LineBasicMaterial({ color: '#ffd54a', transparent: true, depthTest: false });
+  const ringMat = new THREE.MeshBasicMaterial({ color: '#ffd54a', transparent: true, opacity: 0.6, depthTest: false, side: THREE.DoubleSide });
+  let hl = null;
+  function highlight(p) {
+    if (hl) { scene.remove(hl); hl.traverse(o => o.geometry && o.geometry.dispose()); hl = null; }
+    if (!p) return;
+    const y0 = heightAt(p.cx, p.cz);
+    if (p.len) {
+      let H = 10; if (p.b && p.b._g) { const bb = new THREE.Box3().setFromObject(p.b._g); H = Math.max(4, bb.max.y - y0); }
+      const e = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(p.len + 1.2, H + 0.6, p.wid + 1.2)), hlMat);
+      e.position.set(p.cx, y0 + (H + 0.6) / 2 - 0.3, p.cz); e.rotation.y = -(p.ang || 0); e.renderOrder = 20; hl = e;
+    } else {
+      const r = new THREE.Mesh(new THREE.RingGeometry(p.r * 0.92, p.r, 48).rotateX(-Math.PI / 2), ringMat);
+      r.position.set(p.cx, y0 + 0.3, p.cz); r.renderOrder = 20; hl = r;
+    }
+    scene.add(hl);
+  }
+  updaters.push(t => { const a = 0.45 + 0.45 * Math.sin(t * 4); hlMat.opacity = a; ringMat.opacity = a; });
+
+  // ---- camera flight to a place (preset view if there is one, else from the current viewing direction)
+  function flyPlace(p) {
+    if (player) { player.follow = false; player.refreshUI && player.refreshUI(); }
+    stopSpin();
+    if (p.v && VIEWS[p.v]) { fly(p.v); return; }
+    const R = p.len ? Math.max(p.len, p.wid) / 2 : p.r, dist = R * 2.1 + 22, y0 = heightAt(p.cx, p.cz);
+    let dx = camera.position.x - controls.target.x, dz = camera.position.z - controls.target.z; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l;
+    anim = { p0: camera.position.clone(), t0: controls.target.clone(), p1: new THREE.Vector3(p.cx + dx * dist, y0 + dist * 0.62, p.cz + dz * dist), t1: new THREE.Vector3(p.cx, y0 + 3, p.cz), k: 0 };
+  }
+
+  // ---- info card
+  let cur = null;
+  function fillCard(p) {
+    $('cardZone').textContent = zn(p.z); $('cardDot').style.background = ZONES[p.z][1]; $('cardTitle').textContent = pn(p);
+    $('cardDesc').textContent = LANG === 'en' ? p.ed : p.d; $('cardHl').textContent = ((LANG === 'en' ? p.eh : p.h) || []).join('  ·  ');
+    const ph = $('cardPh'); if (p.ph) { ph.src = assetUrl('photos/' + p.ph + '.jpg'); ph.alt = pn(p); ph.classList.add('on'); } else { ph.classList.remove('on'); ph.removeAttribute('src'); }
+    $('cardWalk').style.display = player && player.obj ? '' : 'none';
+  }
+  function select(p, opt = {}) {
+    cur = p; highlight(p); if (!opt.noFly) flyPlace(p);
+    document.querySelectorAll('#placeList .it').forEach(b => b.classList.toggle('on', b._p === p));
+    fillCard(p); $('card').classList.add('on'); syncMini();
+    if (opt.fromList && narrow()) showPlaces(false);
+    if (opt.walk && player && player.obj && player.walkTo) player.walkTo(p);
+  }
+  window.__selectPlace = select;
+  function closeCard() { $('card').classList.remove('on'); highlight(null); cur = null; document.querySelectorAll('#placeList .it').forEach(b => b.classList.remove('on')); syncMini(); }
+  function overview() { stopTour(); closeCard(); if (player) { player.follow = false; player.refreshUI && player.refreshUI(); } fly('ภาพรวม'); }
+  $('cardX').onclick = () => { stopTour(); closeCard(); };
+  $('cardOverview').onclick = overview; $('btnOverview').onclick = () => { overview(); if (narrow()) showPlaces(false); };
+  $('cardWalk').onclick = () => { if (!cur || !player || !player.obj || !player.walkTo) return; stopTour(); player.walkTo(cur); closeCard(); };
+  $('cardLink').onclick = () => {
+    if (!cur) return; const u = location.origin + location.pathname + '?p=' + cur.id;
+    const done = () => { const b = $('cardLink'), t = b.textContent; b.textContent = '✅ ' + tt('copied'); setTimeout(() => b.textContent = t, 1600); };
+    if (navigator.clipboard) navigator.clipboard.writeText(u).then(done, () => prompt('', u)); else prompt('', u);
+  };
+
+  // ---- list + search
+  const ls = $('placeList');
+  function buildList(q = '') {
+    ls.innerHTML = ''; const qq = q.trim().toLowerCase(); let shown = 0;
+    const hit = p => !qq || [p.n, p.en, p.k || '', p.d, p.ed].join(' ').toLowerCase().includes(qq);
+    ZONES.forEach((zz, zi) => {
+      const items = list.filter(p => p.z === zi && hit(p)); if (!items.length) return;
+      const h = document.createElement('div'); h.className = 'zn'; h.textContent = zn(zi); ls.appendChild(h);
+      for (const p of items) { shown++; const b = document.createElement('button'); b.className = 'it' + (p === cur ? ' on' : ''); b._p = p; b.innerHTML = `<i style="background:${zz[1]}"></i>`; b.append(pn(p)); b.onclick = () => select(p, { fromList: true, walk: !!qq }); ls.appendChild(b); }
+    });
+    if (!shown) { const d = document.createElement('div'); d.className = 'none'; d.textContent = tt('none'); ls.appendChild(d); }
+    return shown;
+  }
+  $('search').oninput = e => buildList(e.target.value);
+  $('search').onkeydown = e => { if (e.key === 'Enter') { const b = ls.querySelector('.it'); if (b) { e.target.blur(); select(b._p, { fromList: true, walk: true }); } } };
+
+  // ---- panels show/hide (collapsed by default on phones)
+  function showPlaces(on) { $('places').classList.toggle('off', !on); $('tabPlaces').classList.toggle('off', on); }
+  function showTime(on) { $('timep').classList.toggle('off', !on); $('tabTime').classList.toggle('off', on); }
+  window.__togglePlaces = () => { const on = $('places').classList.contains('off'); showPlaces(on); if (on && narrow()) $('card').classList.remove('on'); };
+  $('tabPlaces').onclick = () => { showPlaces(true); if (narrow()) { showTime(false); $('card').classList.remove('on'); } }; $('closePlaces').onclick = () => showPlaces(false);
+  $('tabTime').onclick = () => { showTime(true); if (narrow()) showPlaces(false); }; $('closeTime').onclick = () => showTime(false);
+  showPlaces(!narrow()); showTime(!narrow());
+
+  // ---- tap a building in 3D -> its card
+  const rc = new THREE.Raycaster(), ndc = new THREE.Vector2(); let down = null;
+  renderer.domElement.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY, performance.now()]; });
+  renderer.domElement.addEventListener('pointerup', e => {
+    if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6 || performance.now() - down[2] > 450) return;
+    ndc.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); rc.setFromCamera(ndc, camera);
+    for (const h of rc.intersectObject(world, true)) {
+      let o = h.object; while (o && !o.userData.bld) o = o.parent;
+      if (o) { const p = list.find(q => q.b === o.userData.bld); if (p) { stopTour(); select(p); return; } }
+      break;
+    }
+  });
+
+  // ---- floating labels, orbit and rain toggles
+  const tgL = $('tgLabels'), tgS = $('tgSpin'), tgR = $('tgRain');
+  const setTg = (b, key, on) => { b.classList.toggle('on', on); b.innerHTML = `${tt(key)} <b>${tt(on ? 'on' : 'off')}</b>`; };
+  tgL.onclick = () => { state.labels = !state.labels; labels.visible = state.labels; setTg(tgL, 'labels', state.labels); };
+  function stopSpin() { if (!state.spin) return; state.spin = false; controls.autoRotate = false; setTg(tgS, 'spin', false); }
+  tgS.onclick = () => {
+    if (state.spin) { stopSpin(); return; }
+    state.spin = true; setTg(tgS, 'spin', true);
+    if (player) { player.follow = false; player.refreshUI && player.refreshUI(); }
+    fly('ภาพรวม'); controls.autoRotate = true; controls.autoRotateSpeed = 0.8;
+  };
+  controls.addEventListener('start', () => { if (state.spin && !anim) stopSpin(); });
+
+  // ================= day / night
+  const moon = new THREE.DirectionalLight('#9fb4ff', 0); moon.position.set(120, 300, -160); scene.add(moon);
+  const hemi = scene.children.find(o => o.isHemisphereLight);
+  const C = c => new THREE.Color(c);
+  const SKY_N = C('#0b1430'), SKY_D = C('#cfe0ea'), SKY_T = C('#e9a37c'), SUN_W = C('#ffb46e'), SUN_D = C('#fff3e0');
+  const HEMI_S_N = C('#33466f'), HEMI_S_D = C('#eaf4ff'), HEMI_G_N = C('#1d2416'), HEMI_G_D = C('#5f6b45');
+  // night materials: lamps (warm emissive), glass (windows), facade window maps
+  const lampMats = new Set(), glassMats = new Set(), facadeMats = new Set();
+  world.traverse(o => {
+    if (!o.isMesh && !o.isInstancedMesh) return;
+    for (const m of [].concat(o.material)) {
+      if (!m || !m.emissive) continue;
+      if (m.map && m.map.userData && m.map.userData.emi) { facadeMats.add(m); continue; }
+      const e = m.emissive, c = m.color;
+      if (m.emissiveIntensity > 0 && e.r + e.g + e.b > 1.2 && e.r >= e.b && !(c && e.equals(c))) lampMats.add(m);
+      else if (m.isMeshPhongMaterial && c && c.b > c.r && c.r + c.g + c.b < 2.2) glassMats.add(m);
+    }
+  });
+  for (const m of lampMats) m.userData.e0 = m.emissiveIntensity;
+  for (const m of facadeMats) { m.emissiveMap = m.map.userData.emi; m.emissive = C('#ffcf7f'); m.emissiveIntensity = 0; m.needsUpdate = true; }
+  for (const m of glassMats) { m.userData.em0 = m.emissive.clone(); }
+  // light pools under street lights + glow halos (additive, cheap)
+  const glowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,230,170,1)'); gr.addColorStop(0.35, 'rgba(255,200,120,.45)'); gr.addColorStop(1, 'rgba(255,190,110,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
+  const lightsL = LAYOUT.lights || [];
+  const heads = lightsL.map(([x, z, a, y]) => [x + Math.cos(a) * 2.3, y + 7.8, z + Math.sin(a) * 2.3]);
+  const haloG = new THREE.BufferGeometry(); haloG.setAttribute('position', new THREE.Float32BufferAttribute(heads.flat(), 3));
+  const haloM = new THREE.PointsMaterial({ map: glowTex, size: 7, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 });
+  const halos = new THREE.Points(haloG, haloM); scene.add(halos);
+  const poolM = new THREE.MeshBasicMaterial({ map: glowTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 });
+  const pools = new THREE.InstancedMesh(new THREE.PlaneGeometry(14, 14).rotateX(-Math.PI / 2), poolM, Math.max(1, heads.length));
+  { const m4 = new THREE.Matrix4(); heads.forEach(([x, y, z], i) => { m4.makeTranslation(x, heightAt(x, z) + 0.12, z); pools.setMatrixAt(i, m4); }); }
+  scene.add(pools);
+  // a few real lights for the showpieces: school sign + fountain, hall forecourt, flagpole
+  const spots = [];
+  const addSpot = (x, z, h, dist, k) => { const l = new THREE.PointLight('#ffd9a0', 0, dist, 1.6); l.position.set(x, heightAt(x, z) + h, z); l.userData.k = k; scene.add(l); spots.push(l); };
+  addSpot(sg.x - Math.sin(sg.ang) * 6, sg.z + Math.cos(sg.ang) * 6, 4, 34, 60);
+  { const hb = BY('หอประชุมราษฎร์รังสรรค์'); if (hb) addSpot(hb.cx - Math.sin(hb.ang) * (hb.wid / 2 + 9), hb.cz + Math.cos(hb.ang) * (hb.wid / 2 + 9), 6, 40, 70); }
+  addSpot(fp.x, fp.z, 10, 30, 40);
+  const lerpC = (a, b, t) => a.clone().lerp(b, t);
+  const sstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  let hour = 10, rainK = 0, rainOn = false;
+  const SKY_R = C('#7f8a97');
+  function setTime(h) {
+    hour = h;
+    const ang = (h - 6) / 12 * Math.PI, el = Math.sin(ang);
+    const day = sstep(-0.12, 0.28, el), night = 1 - day, tw = Math.exp(-Math.pow(el / 0.16, 2)) * (Math.abs(h - 12) > 3 ? 1 : 0);
+    sun.position.set(Math.cos(ang) * 300, Math.max(0.08, el) * 360 + 20, 140);
+    sun.intensity = 2.2 * day * (1 - 0.7 * rainK); sun.color.copy(lerpC(SUN_W, SUN_D, sstep(0, 0.5, el)));
+    moon.intensity = 0.55 * night;
+    hemi.intensity = 0.22 + 0.63 * day; hemi.color.copy(lerpC(HEMI_S_N, HEMI_S_D, day)); hemi.groundColor.copy(lerpC(HEMI_G_N, HEMI_G_D, day));
+    const sky = lerpC(SKY_N, SKY_D, day).lerp(SKY_T, tw * 0.75 * (1 - rainK)).lerp(lerpC(C('#1a2130'), SKY_R, day), 0.65 * rainK);
+    scene.fog.near = 420 - 300 * rainK; scene.fog.far = 1100 - 700 * rainK;
+    scene.background.copy(sky); scene.fog.color.copy(sky); document.body.style.background = '#' + sky.getHexString();
+    renderer.toneMappingExposure = 1.05 - 0.15 * night;
+    const lit = sstep(0.25, 0.75, night);
+    for (const m of lampMats) m.emissiveIntensity = m.userData.e0 + lit * 2.4;
+    for (const m of facadeMats) m.emissiveIntensity = lit * 0.85;
+    for (const m of glassMats) m.emissive.copy(lerpC(m.userData.em0, C('#c98a3a'), lit * 0.75));
+    haloM.opacity = lit * 0.9; poolM.opacity = lit * 0.55; halos.visible = pools.visible = lit > 0.01;
+    for (const l of spots) l.intensity = lit * l.userData.k;
+    const hh = Math.floor(h) % 24, mm = Math.round((h - Math.floor(h)) * 60);
+    $('clk').textContent = `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')} น.`;
+    $('phase').textContent = tt(h < 5 || h >= 19.5 ? 'night' : h < 8 ? 'morning' : h < 16 ? 'day' : 'evening') + (rainK > 0.5 ? ' · ' + tt('raining') : '');
+    $('lightsOn').textContent = lit > 0.3 ? tt('lightsOn') : '';
+    $('tod').value = h;
+    document.querySelectorAll('#presets button').forEach(b => b.classList.toggle('on', Math.abs(+b.dataset.h - h) < 0.01));
+  }
+  $('tod').oninput = e => setTime(+e.target.value);
+  document.querySelectorAll('#presets button').forEach(b => b.onclick = () => setTime(+b.dataset.h));
+
+  // ================= rain: falling streaks around the view centre, darker sky, nearer fog
+  const RN = 3500, RBOX = [170, 70, 170];
+  const rainPos = new Float32Array(RN * 6), rainSeed = new Float32Array(RN * 3);
+  for (let i = 0; i < RN; i++) { rainSeed[i * 3] = Math.random() * RBOX[0] - RBOX[0] / 2; rainSeed[i * 3 + 1] = Math.random() * RBOX[1]; rainSeed[i * 3 + 2] = Math.random() * RBOX[2] - RBOX[2] / 2; }
+  const rainG = new THREE.BufferGeometry(); rainG.setAttribute('position', new THREE.BufferAttribute(rainPos, 3));
+  const rainM = new THREE.LineBasicMaterial({ color: '#c7d4e4', transparent: true, opacity: 0, depthWrite: false });
+  const rain = new THREE.LineSegments(rainG, rainM); rain.frustumCulled = false; rain.visible = false; scene.add(rain);
+  let lastT = 0;
+  updaters.push(t => {
+    const dt = Math.min(0.05, t - lastT || 0.016); lastT = t;
+    const goal = rainOn ? 1 : 0;
+    if (Math.abs(rainK - goal) > 0.001) { rainK += Math.sign(goal - rainK) * Math.min(Math.abs(goal - rainK), dt / 1.5); setTime(hour); }
+    rain.visible = rainK > 0.01; if (!rain.visible) return;
+    rainM.opacity = 0.55 * rainK;
+    const cx = controls.target.x, cz = controls.target.z, gy = heightAt(cx, cz);
+    for (let i = 0; i < RN; i++) {
+      let y = rainSeed[i * 3 + 1] - dt * 38; if (y < 0) y += RBOX[1]; rainSeed[i * 3 + 1] = y;
+      const x = cx + rainSeed[i * 3], z = cz + rainSeed[i * 3 + 2], o = i * 6;
+      rainPos[o] = x; rainPos[o + 1] = gy + y; rainPos[o + 2] = z; rainPos[o + 3] = x - 0.15; rainPos[o + 4] = gy + y + 1.1; rainPos[o + 5] = z;
+    }
+    rainG.attributes.position.needsUpdate = true;
+  });
+  tgR.onclick = () => { rainOn = !rainOn; setTg(tgR, 'rain', rainOn); };
+
+  // ================= minimap (north up, -z = north): campus, roads, buildings, character, camera view
+  const mini = $('mini'), mg = mini.getContext('2d'), MW = mini.width;
+  const B = LAYOUT.bound, bx0 = Math.min(...B.map(p => p[0])), bx1 = Math.max(...B.map(p => p[0])), bz0 = Math.min(...B.map(p => p[1])), bz1 = Math.max(...B.map(p => p[1]));
+  const span = Math.max(bx1 - bx0, bz1 - bz0) * 1.06, mcx = (bx0 + bx1) / 2, mcz = (bz0 + bz1) / 2;
+  const M = (x, z) => [(x - mcx) / span * MW + MW / 2, (z - mcz) / span * MW + MW / 2];
+  const bg = document.createElement('canvas'); bg.width = bg.height = MW; { const g = bg.getContext('2d');
+    g.fillStyle = '#1c2a22'; g.fillRect(0, 0, MW, MW);
+    const poly = (P, fill) => { g.beginPath(); P.forEach((p, i) => { const [x, y] = M(p[0], p[1]); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.closePath(); g.fillStyle = fill; g.fill(); };
+    poly(LAYOUT.campus, '#3f6b3a');
+    const t = LAYOUT.track; if (t) { g.fillStyle = '#b4503f'; const [x, y] = M(t.cx, t.cz); g.beginPath(); g.ellipse(x, y, 44 / span * MW, 86 / span * MW, 0, 0, 7); g.fill(); g.fillStyle = '#4f8f3e'; g.beginPath(); g.ellipse(x, y, 34 / span * MW, 72 / span * MW, 0, 0, 7); g.fill(); }
+    g.lineCap = 'round'; g.lineJoin = 'round';
+    for (const r of LAYOUT.roads || []) { g.strokeStyle = '#8c939c'; g.lineWidth = Math.max(2, (r.half || 3) * 2 / span * MW); g.beginPath(); r.pts.forEach((p, i) => { const [x, y] = M(p[0], p[1]); i ? g.lineTo(x, y) : g.moveTo(x, y); }); if (r.closed) g.closePath(); g.stroke(); }
+    for (const b of LAYOUT.buildings) { const c = Math.cos(b.ang), s2 = Math.sin(b.ang), hl2 = b.len / 2, hw = b.wid / 2;
+      poly([[-hl2, -hw], [hl2, -hw], [hl2, hw], [-hl2, hw]].map(([u, v]) => [b.cx + c * u - s2 * v, b.cz + s2 * u + c * v]), '#e9e2d4'); }
+  }
+  let miniDirty = true, miniT = 0;
+  function syncMini() { miniDirty = true; }
+  function drawMini() {
+    mg.drawImage(bg, 0, 0);
+    if (cur) { const [x, y] = M(cur.cx, cur.cz); mg.strokeStyle = '#ffd54a'; mg.lineWidth = 4; mg.beginPath(); mg.arc(x, y, 12, 0, 7); mg.stroke(); }
+    // camera view wedge
+    const [tx, ty] = M(controls.target.x, controls.target.z), a = Math.atan2(controls.target.z - camera.position.z, controls.target.x - camera.position.x);
+    const [cx, cy] = M(camera.position.x, camera.position.z);
+    mg.fillStyle = 'rgba(96,165,250,.28)'; mg.beginPath(); mg.moveTo(cx, cy); mg.arc(cx, cy, 60, a - 0.45, a + 0.45); mg.closePath(); mg.fill();
+    mg.fillStyle = '#60a5fa'; mg.beginPath(); mg.arc(tx, ty, 4, 0, 7); mg.fill();
+    if (player && player.obj) {   // character arrow
+      const [px, py] = M(player.x, player.z), fx = Math.sin(player.yaw), fz = Math.cos(player.yaw);
+      mg.save(); mg.translate(px, py); mg.rotate(Math.atan2(fz, fx));
+      mg.fillStyle = '#ef4444'; mg.strokeStyle = '#fff'; mg.lineWidth = 3; mg.beginPath(); mg.moveTo(16, 0); mg.lineTo(-10, -10); mg.lineTo(-5, 0); mg.lineTo(-10, 10); mg.closePath(); mg.stroke(); mg.fill(); mg.restore();
+    }
+    mg.fillStyle = 'rgba(15,22,38,.8)'; mg.beginPath(); mg.arc(MW - 24, 24, 17, 0, 7); mg.fill();
+    mg.fillStyle = '#fff'; mg.font = 'bold 22px sans-serif'; mg.textAlign = 'center'; mg.textBaseline = 'middle'; mg.fillText('N', MW - 24, 25);
+    mg.strokeStyle = 'rgba(255,255,255,.25)'; mg.lineWidth = 3; mg.strokeRect(1.5, 1.5, MW - 3, MW - 3);
+  }
+  updaters.push(t => { if (t - miniT > 0.1 || miniDirty) { miniT = t; miniDirty = false; drawMini(); }
+    mini.classList.toggle('off', !document.getElementById('pick').classList.contains('hide') || (narrow() && $('card').classList.contains('on'))); });
+  mini.addEventListener('click', e => {   // tap the minimap: look at that spot
+    const r = mini.getBoundingClientRect(), u = (e.clientX - r.left) / r.width * MW, v = (e.clientY - r.top) / r.height * MW;
+    const x = (u - MW / 2) / MW * span + mcx, z = (v - MW / 2) / MW * span + mcz, y = heightAt(x, z);
+    stopSpin(); if (player) { player.follow = false; player.refreshUI && player.refreshUI(); }
+    let dx = camera.position.x - controls.target.x, dz = camera.position.z - controls.target.z; const l = Math.hypot(dx, dz) || 1;
+    anim = { p0: camera.position.clone(), t0: controls.target.clone(), p1: new THREE.Vector3(x + dx / l * 70, y + 55, z + dz / l * 70), t1: new THREE.Vector3(x, y, z), k: 0 };
+  });
+
+  // ================= narrated tour (browser speech; falls back to timed captions when no voice)
+  const TOUR = list.filter(p => p.tour);
+  let tourOn = false, tourI = 0, tourTimer = 0;
+  const synth = window.speechSynthesis;
+  function speak(text, done) {
+    let fin = false; const finish = () => { if (fin) return; fin = true; clearTimeout(safety); done(); };
+    const safety = setTimeout(finish, 4000 + text.length * (LANG === 'en' ? 70 : 110));
+    if (!synth || typeof SpeechSynthesisUtterance === 'undefined') return;
+    try {
+      synth.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = LANG === 'en' ? 'en-US' : 'th-TH'; u.rate = LANG === 'en' ? 0.95 : 1.0;
+      const v = synth.getVoices().find(v => v.lang && v.lang.toLowerCase().startsWith(LANG === 'en' ? 'en' : 'th')); if (v) u.voice = v;
+      u.onend = () => setTimeout(finish, 900); u.onerror = () => {}; synth.speak(u);
+    } catch (e) {}
+  }
+  function tourStep() {
+    if (!tourOn) return;
+    if (tourI >= TOUR.length) { stopTour(); overview(); return; }
+    const p = TOUR[tourI]; select(p);
+    $('tourBar').innerHTML = `<span>${tt('tourNow', { i: tourI + 1, n: TOUR.length })}</span><button id="tourStop">${tt('stop')}</button>`; $('tourBar').classList.add('on');
+    $('tourStop').onclick = () => stopTour();
+    tourTimer = setTimeout(() => speak(pn(p) + '. ' + (LANG === 'en' ? p.ed : p.d), () => { tourI++; tourStep(); }), 2300);
+  }
+  function stopTour() { if (!tourOn) return; tourOn = false; clearTimeout(tourTimer); try { synth && synth.cancel(); } catch (e) {} $('tourBar').classList.remove('on'); $('btnTour').classList.remove('on'); $('btnTour').textContent = tt('tour'); }
+  $('btnTour').onclick = () => {
+    if (tourOn) { stopTour(); return; }
+    if (player && player.auto) { player.auto = false; player.refreshUI && player.refreshUI(); }
+    tourOn = true; tourI = 0; $('btnTour').classList.add('on'); $('btnTour').textContent = tt('tourStop');
+    if (narrow()) showPlaces(false);
+    tourStep();
+  };
+
+  // ================= apply language to everything on screen
+  function applyLang() {
+    const L1 = LANG === 'en';
+    document.documentElement.lang = L1 ? 'en' : 'th';
+    $('tabPlaces').textContent = tt('tabPlaces'); document.querySelector('#places h1').textContent = tt('h1');
+    $('placesSub').textContent = tt('sub', { n: list.length }); $('btnOverview').textContent = tt('overview');
+    $('btnTour').textContent = tt(tourOn ? 'tourStop' : 'tour'); $('btnLang').textContent = tt('lang'); $('search').placeholder = tt('search');
+    if (mode === 'albedo') $('info2').textContent = tt('foot');
+    $('tabTime').textContent = tt('tabTime'); document.querySelector('#timep .tt').textContent = tt('timeT');
+    document.querySelectorAll('#presets button').forEach((b, i) => b.textContent = UI.pre[L1 ? 1 : 0][i]);
+    setTg(tgL, 'labels', state.labels); setTg(tgS, 'spin', state.spin); setTg(tgR, 'rain', rainOn);
+    document.querySelector('#timep summary').textContent = tt('adv');
+    $('cardOverview').textContent = tt('cOverview'); $('cardWalk').textContent = tt('cWalk'); $('cardLink').textContent = tt('cLink');
+    const pk = $('pick'); pk.querySelector('.tag').textContent = tt('pickTag'); pk.querySelector('h2').textContent = tt('pickH');
+    if (!pk.dataset.scan) pk.querySelector('p').innerHTML = tt('pickP');
+    for (const k of ['boy', 'girl', 'teacher_m', 'teacher_f', 'parent_m', 'parent_f']) pk.querySelector(`[data-kind=${k}] .lbl`).textContent = tt(k);
+    for (const [r, k] of [['teacher', 'rTeacher'], ['parent', 'rParent'], ['student', 'rStudent']]) pk.querySelector(`.roles [data-role=${r}] .lbl`).textContent = tt(k);
+    pk.querySelector('.back').textContent = tt('back');
+    if (!/\d%$/.test(pk.querySelector('.wait').textContent)) pk.querySelector('.wait').textContent = tt('wait');
+    document.querySelectorAll('#play button').forEach(b => { if (!b.dataset.th) b.dataset.th = b.textContent; if (BAR[b.dataset.th]) b.textContent = L1 ? BAR[b.dataset.th] : b.dataset.th; });
+    buildList($('search').value); if (cur) fillCard(cur); relabel(); setTime(hour);
+    if (player && player.refreshUI) player.refreshUI();
+  }
+  $('btnLang').onclick = () => { LANG = LANG === 'en' ? 'th' : 'en'; try { localStorage.setItem('pmLang', LANG); } catch (e) {} stopTour(); applyLang(); };
+  if (player) {   // English hint text on top of the player's own refresh
+    const orig = player.refreshUI;
+    player.refreshUI = () => { orig(); const h = document.getElementById('hint'); if (h && player.obj) h.innerHTML = tt(player.auto ? 'hintAuto' : 'hintIdle'); };
+  }
+  setTime(10);
+  applyLang();
+  // ---- link / QR: ?p=<id> opens that place (again after the character has loaded)
+  { const id = new URLSearchParams(location.search).get('p') || (location.hash.match(/p=([\w-]+)/) || [])[1];
+    const p = id && list.find(q => q.id === id);
+    if (p) {
+      const pk = $('pick'); pk.dataset.scan = 1; pk.querySelector('p').innerHTML = '📍 ' + tt('scanned', { p: pn(p) }) + '<br>' + tt('pickP').split('<br>')[0];
+      showPlaces(false); setTimeout(() => select(p), 300);
+      window.__afterChar = () => { if (player) { player.follow = false; player.refreshUI(); } select(p); };
+    } }
 }
 
 addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });

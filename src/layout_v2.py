@@ -823,3 +823,51 @@ for _w in [w for w in WALKWAYS if w.get('kind') == 'roadside']:
         _side = 1 if _roadclear(dict(_w, cx=_w['cx'] + _nx * 0.3, cz=_w['cz'] + _nz * 0.3)) > _roadclear(dict(_w, cx=_w['cx'] - _nx * 0.3, cz=_w['cz'] - _nz * 0.3)) else -1
         _w['cx'] = round(_w['cx'] + _side * _nx * 0.15, 2); _w['cz'] = round(_w['cz'] + _side * _nz * 0.15, 2)
     _w['posts'] = _posts(_w, 4.0)
+
+# 2026-12-01: drop-off canopy squared up with the gate road (centred on it, roof axis along the road, no skew)
+_ra, _rb = (-36.2, 49.5), (-55.5, 112.0)
+for _pts, _rw in ROADS:
+    for _a, _b in zip(_pts, _pts[1:]):
+        if math.hypot(_a[0] - _ra[0], _a[1] - _ra[1]) < 1.0 and math.hypot(_b[0] - _rb[0], _b[1] - _rb[1]) < 1.0: _ra, _rb = _a, _b
+_ux, _uz = _rb[0] - _ra[0], _rb[1] - _ra[1]; _ul = math.hypot(_ux, _uz); _ux /= _ul; _uz /= _ul
+_t = (DROPOFF['cx'] - _ra[0]) * _ux + (DROPOFF['cz'] - _ra[1]) * _uz
+_ang = math.atan2(_uz, _ux)
+if abs(math.atan2(math.sin(_ang - DROPOFF['ang']), math.cos(_ang - DROPOFF['ang']))) > math.pi / 2: _ang -= math.pi   # keep the lettered front facing the gate
+DROPOFF.update(cx=round(_ra[0] + _ux * _t, 2), cz=round(_ra[1] + _uz * _t, 2), ang=round(math.atan2(math.sin(_ang), math.cos(_ang)), 4))
+
+# 2026-12-01 (2): guard booth and ศาลาแห่งความฮักแพง refitted to the teacher's red frames, squared with the gate road
+_rang = math.atan2(_uz, _ux) + math.pi / 2                     # across the gate road
+_rang = math.atan2(math.sin(_rang), math.cos(_rang))
+if abs(_rang - GUARD['ang']) > math.pi / 2: _rang -= math.pi
+_rang = math.atan2(math.sin(_rang), math.cos(_rang))
+GUARD.update(cx=-69.45, cz=99.52, len=5.9, wid=4.9, ang=round(_rang, 4))      # roof (len+1.6 x wid+1.6) = 7.5 x 6.5 m frame
+SALA.update(cx=-39.6, cz=109.64, len=8.3, wid=4.2, ang=round(_rang, 4))       # roof (len+2.8 x wid+2.8) = 11.1 x 7.0 m frame
+NO_TREES = list(NO_TREES) + [[(-64.0, 98.0), (-58.0, 98.0), (-58.0, 104.0), (-64.0, 104.0)], [(-51.5, 110.0), (-45.5, 110.0), (-45.5, 113.5), (-51.5, 113.5)]]   # keep the freed spots clear
+
+# 2026-12-01 (3): sports slab re-planned to the teacher's red frames: skate park enlarged to fill the west frame,
+# basketball and futsal centred in their frames, the old takraw court removed and two takraw courts in the east frames
+SPORT = [('skate', (-16.6, 88.3), 40.0, 35.5, 0.0),
+         ('basketball', (15.9, 108.4), 28.0, 15.0, math.pi / 2),
+         ('futsal', (43.1, 121.9), 40.0, 20.0, math.pi / 2),
+         ('takraw', (76.5, 122.5), 13.4, 6.1, math.pi / 2),
+         ('takraw', (65.7, 143.0), 13.4, 6.1, math.pi / 2)]
+# extend the slab's south-west corner just enough for the bigger skate park (stays clear of the gate road)
+COURT = [(-30.0, 60.0), (88.0, 116.0), (75.0, 158.0), (-26.0, 121.1), (-22.7, 112.7), (-45.6, 97.0)]
+
+# 2026-12-01 (4): อาคารเรียน 9 and อาคาร 10 (AP Program) refitted to the teacher's red frames and squared with road E
+for _b in BUILDINGS:
+    _n = _b.get('th', '')
+    if _n == 'อาคารเรียน 9': _b.update(cx=131.4, cz=56.3, len=45.5, wid=16.5, ang=1.777)
+    elif _n.startswith('อาคารเรียน 10'): _b.update(cx=143.5, cz=5.6, len=43.0, wid=16.5, ang=1.777)
+
+# 2026-12-01 (5): new อาคารคหกรรม (home economics) in the teacher's red frame, between หอประชุมพิบูลประชาสรรค์ and อาคาร 9
+BUILDINGS.append(dict(cx=136.2, cz=103.0, len=28.0, wid=16.0, ang=1.777, floors=2, fh=3.5, wall='#f3eee4', roof='#c8574a',
+                      type='gable', th='อาคารคหกรรม', en='Home Economics Building'))
+
+# 2026-12-01 (6): the old อาคารฝึกงาน becomes ศูนย์ซ่อมวัสดุอุปกรณ์ in the teacher's big frame; new ศาลาเจ้าพ่อไทรเงิน in the small frame
+for _b in BUILDINGS:
+    if _b.get('th') == 'อาคารฝึกงาน':
+        _b.update(cx=81.9, cz=-130.5, len=29.0, wid=17.5, ang=0.0, floors=1, fh=5.0, wall='#e9e6df', roof='#7d8590',
+                  th='ศูนย์ซ่อมวัสดุอุปกรณ์', en='Equipment Repair Centre')
+BUILDINGS.append(dict(cx=88.1, cz=-105.5, len=16.5, wid=11.5, ang=0.0, floors=1, fh=3.0, wall='#f6f2ea', roof='#b3262d',
+                      type='shrine', th='ศาลาเจ้าพ่อไทรเงิน', en='Chao Pho Sai Ngoen Shrine'))
