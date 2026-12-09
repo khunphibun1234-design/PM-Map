@@ -581,6 +581,7 @@ for i, ra in enumerate(ROADS3D):
                     JUNCTIONS.append([round(e[0], 2), round(e[1], 2), round(max(ra["half"] + ra["walk"], rb["half"] + rb["walk"]) + 1.0, 2)])
 print("junctions", len(JUNCTIONS))
 
+LIGHTS = [l for l in LIGHTS if not any(math.hypot(l[0] - fx_, l[1] - fz_) < 1.5 for fx_, fz_ in getattr(L, 'LIGHT_REMOVE', []))]   # lamps taken out for new paths
 layout_out = dict(
     version=2, world=L.WORLD, hmin=HMIN, hmax=HMAX, grid=NW,
     campus=L.CAMPUS, bound=BOUND, ring=[[round(x, 2), round(z, 2)] for x, z in RING],

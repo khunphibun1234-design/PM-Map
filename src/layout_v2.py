@@ -877,3 +877,47 @@ GRANDSTAND.update(len=100.0)
 NO_TREES = list(NO_TREES) + [[(_x - 4.5, _z - 4.5), (_x + 4.5, _z - 4.5), (_x + 4.5, _z + 4.5), (_x - 4.5, _z + 4.5)]
                              for _x in (TRACK['cx'] + TRACK['r_in'] + TRACK['lanes'] * TRACK['lane_w'] + 6, GRANDSTAND['cx'])
                              for _z in (TRACK['cz'] - 61, TRACK['cz'] + 61)]   # clear ground at the floodlight towers
+
+# 2026-12-02: อาคาร 4 นวรัช rebuilt from the teacher's photos (custom builder 'nawarat')
+for _b in BUILDINGS:
+    if _b.get('th') == 'อาคาร 4':
+        _b.update(type='nawarat', th='อาคาร 4 นวรัช', en='Building 4 (Nawarat)', floors=3, fh=3.5)
+for _b in BUILDINGS:
+    if _b.get('type') == 'nawarat':
+        _c, _s = math.cos(_b['ang']), math.sin(_b['ang'])
+        _w = lambda u, v: (_b['cx'] + _c * u - _s * v, _b['cz'] + _s * u + _c * v)
+        NO_TREES = list(NO_TREES) + [[_w(-18, 5.5), _w(18, 5.5), _w(18, 14.5), _w(-18, 14.5)],      # front lawn: path, MSP sign, frangipani
+                                     [_w(-3.2, -5.5), _w(3.2, -5.5), _w(3.2, -14.5), _w(-3.2, -14.5)]]   # rear covered walkway
+for _b in BUILDINGS:
+    if _b.get('type') == 'nawarat':
+        _c, _s = math.cos(_b['ang']), math.sin(_b['ang'])
+        _w = lambda u, v: (_b['cx'] + _c * u - _s * v, _b['cz'] + _s * u + _c * v)
+        NO_TREES = list(NO_TREES) + [[_w(-14.6, 5.5), _w(-10.0, 5.5), _w(-10.0, 22.5), _w(-14.6, 22.5)],    # entrance path to the road
+                                     [_w(-24.6, 5.5), _w(-18, 5.5), _w(-18, 14.5), _w(-24.6, 14.5)]]      # moved frangipani
+for _b in BUILDINGS:
+    if _b.get('type') == 'nawarat':
+        _c, _s = math.cos(_b['ang']), math.sin(_b['ang'])
+        _w = lambda u, v: (_b['cx'] + _c * u - _s * v, _b['cz'] + _s * u + _c * v)
+        NO_TREES = list(NO_TREES) + [[_w(19.5, 5.5), _w(24.1, 5.5), _w(24.1, 22.5), _w(19.5, 22.5)]]   # second entrance path under the covered bridge
+
+# 2026-12-02: no tree on the lawn at the end of โดมอเนกประสงค์ (beside the basketball court, by the road corner)
+NO_TREES = list(NO_TREES) + [[(-34.0, -91.5), (-25.5, -91.5), (-25.5, -83.5), (-34.0, -83.5)]]
+
+# 2026-12-10: อาคาร 3 (ม.2 + administration) rebuilt from the teacher's photo
+for _b in BUILDINGS:
+    if _b.get('th') == 'อาคาร 3':
+        _b.update(type='admin3', en='Building 3', floors=3, fh=3.5)
+
+# 2026-12-10: entrance path from the road through the hedge in front of the IEP building — keep it clear of trees
+for _b in BUILDINGS:
+    if _b.get('type') == 'iep' and 'IEP' in _b.get('th', ''):
+        _c, _s = math.cos(_b['ang']), math.sin(_b['ang'])
+        _w = lambda u, v: (_b['cx'] + _c * u - _s * v, _b['cz'] + _s * u + _c * v)
+        NO_TREES = list(NO_TREES) + [[_w(-7.5, 5.0), _w(2.0, 5.0), _w(2.0, 13.0), _w(-7.5, 13.0)]]
+# 2026-12-10: second entrance path to the IEP open hall: remove the street light and the two trees beside it
+LIGHT_REMOVE = [(5.3, 64.8)]
+for _b in BUILDINGS:
+    if _b.get('type') == 'iep' and 'IEP' in _b.get('th', ''):
+        _c, _s = math.cos(_b['ang']), math.sin(_b['ang'])
+        _w = lambda u, v: (_b['cx'] + _c * u - _s * v, _b['cz'] + _s * u + _c * v)
+        NO_TREES = list(NO_TREES) + [[_w(9.0, 5.0), _w(17.0, 5.0), _w(17.0, 13.0), _w(9.0, 13.0)]]

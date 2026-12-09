@@ -150,7 +150,7 @@
 <body>
 <div id="loading">กำลังสร้างแมพ…</div>
 <div class="hud">
-  <h1>โรงเรียนพิบูลมังสาหาร · School 3D Map v10.2</h1>
+  <h1>โรงเรียนพิบูลมังสาหาร · School 3D Map v10.3</h1>
   <p id="info">เขตโรงเรียน + ถนนรอบ · Heightmap 1025² (16-bit) · ลากเพื่อหมุน, บีบ/สกรอลล์เพื่อซูม</p>
   <div class="legend" id="legend"></div>
 </div>
@@ -222,6 +222,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 const ALBEDO = "data:image/jpeg;base64,__ALBEDO__";
 const SPLAT = "data:image/png;base64,__SPLAT__";
 const LOGO = "data:image/png;base64,__LOGO__";
+const PAO_LOGO = "data:image/png;base64,__PAO_LOGO__";   // องค์การบริหารส่วนจังหวัดอุบลราชธานี
 const ASSETS = "assets/";   // characters, Buddha model and photos load from here on demand
 const INLINE = __INLINE_ASSETS__;   // single-file build (Claude artifact): the same files as data: URLs
 const B64 = __B64__;   // Claude artifact build: models are stored as base64 text files (*.glb.txt)
@@ -875,6 +876,269 @@ function buildShrine(b) {
   addLabel(b.th, b.cx, b.y + 13, b.cz);
   return g;
 }
+// อาคาร 4 นวรัช — three-storey classroom block behind the flagpole (from the teacher's photos, 2026-12-02):
+// salmon frame with an open corridor on the flagpole side, white lower wall band, steel-framed windows,
+// low grey metal roof with a scalloped (arched) fascia, blue "อาคาร 4 นวรัช" letters on the top beam,
+// central stair hall with a red/white-kerbed path, the MSP programme sign on the left lawn,
+// a white-column covered walkway at the rear entrance, and two frangipani trees in front
+// stair geometry of อาคาร 4 (local metres, relative to each stair-hall centre): flight A goes back up the right half to a
+// half landing, flight B comes forward up the left half to the next floor; shared with the walking code (N4)
+const N4_STAIR = { n: 6, vA0: 2.15, vA1: 0.15, vL: -1.35, ua: 0.85, ub: -0.85, w: 1.5 };
+function buildNawarat(b) {
+  const g = new THREE.Group(); g.position.set(b.cx, b.y - 0.3, b.cz); g.rotation.y = -b.ang; world.add(g);
+  const L = b.len, W = b.wid, FH = b.fh || 3.5, NF = b.floors || 3, PL = 0.4, TOP = PL + NF * FH, FZ = W / 2, CD = 2.6;
+  const salmon = lam('#e2a08b'), salmonD = lam('#c9826e'), white = lam('#f1eee8'), conc = lam('#c9c5bd'), dark = lam('#2c3136'), soffit = lam('#efe4da');
+  const box = (w, h, d, m, x, y, z, cast = true) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); o.castShadow = cast; o.receiveShadow = true; g.add(o); return o; };
+  const tex = (w, h, draw, rx = 1, ry = 1) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = 4; return t; };
+  const NB = Math.round(L / 4.5), sp = L / NB;
+  const EX = -12.3, EX2 = 21.8;                                                  // EX2: second entrance under the covered bridge to อาคาร 6
+  const EX_ = 0;                                                               // front stair entrance (left of the flagpole, as marked by the teacher)
+  box(L + 1.0, PL, W + 1.0, conc, 0, PL / 2, 0);                                   // plinth
+  // classroom wall bay: salmon frame, white lower band, steel window band with dark glass
+  const bay = (rear) => tex(256, 224, (x, w, h) => {
+    x.fillStyle = '#e8b19f'; x.fillRect(0, 0, w, h);
+    x.fillStyle = '#f3f0ea'; x.fillRect(0, h - 58, w, 58);                         // white lower band
+    x.fillStyle = '#c9826e'; x.fillRect(0, 0, 12, h); x.fillRect(w - 12, 0, 12, h); x.fillRect(0, 0, w, 14);
+    x.fillStyle = '#4a4440'; x.fillRect(22, 40, w - 44, 112);                      // window frame
+    for (let i = 0; i < 5; i++) { x.fillStyle = i % 2 ? '#3d4a55' : '#4d5d6a'; x.fillRect(28 + i * 41.6, 46, 36, 100); x.fillStyle = 'rgba(255,255,255,.14)'; x.fillRect(30 + i * 41.6, 48, 10, 96); }
+    x.strokeStyle = '#2d2926'; x.lineWidth = 3; x.beginPath(); x.moveTo(22, 96); x.lineTo(w - 22, 96); x.stroke();
+    if (!rear && Math.random() < 0.25) { x.fillStyle = '#f7f3e8'; x.fillRect(150, 18, 54, 18); x.fillStyle = '#7a2e22'; x.fillRect(152, 20, 50, 14); }   // small room plates
+  }, NB, NF);
+  // classroom core, split on the ground floor at the main (left) entrance so the stair hall is a real opening
+  const HW = 1.8, CZc = -CD / 2, CDp = W - CD;                                       // hall half-width, core centre z, core depth
+  const coreMats = (len) => { const f = bay(false), r = bay(true); f.repeat.set(Math.max(1, Math.round(NB * len / L)), NF); r.repeat.copy(f.repeat);
+    return [salmonD, salmonD, salmon, salmon, new THREE.MeshLambertMaterial({ map: f }), new THREE.MeshLambertMaterial({ map: r })]; };
+  const coreSeg = (x0, x1, y0, h, nf) => { const len = x1 - x0; const m = coreMats(len); m[4].map.repeat.set(Math.max(1, Math.round(NB * len / L)), nf); m[5].map.repeat.copy(m[4].map.repeat);
+    const o = new THREE.Mesh(new THREE.BoxGeometry(len, h, CDp), m); o.position.set((x0 + x1) / 2, y0 + h / 2, CZc); o.castShadow = o.receiveShadow = true; g.add(o); };
+  coreSeg(-L / 2, EX - HW, PL, NF * FH, NF); coreSeg(EX + HW, EX2 - HW, PL, NF * FH, NF); coreSeg(EX2 + HW, L / 2, PL, NF * FH, NF);
+  { const zf = FZ - CD, zb = -FZ + 0.2, cream = lam('#efe6dc'), creamD = lam('#e2d6c8'), floorM = lam('#8f8d86');
+    box(2 * HW, 0.06, zf - zb, floorM, EX, PL + 0.03, (zf + zb) / 2, false);                      // hall floor
+    box(2 * HW, 0.2, zf - zb, cream, EX, TOP - 0.1, (zf + zb) / 2, false);                         // stairwell ceiling (open to the roof)
+    box(2 * HW, NF * FH, 0.2, cream, EX, PL + NF * FH / 2, zb, false);                             // back wall
+    for (const sx of [-1, 1]) box(0.15, NF * FH, zf - zb, creamD, EX + sx * (HW - 0.07), PL + NF * FH / 2, (zf + zb) / 2, false);   // side walls
+    box(2 * HW + 0.3, FH - 2.95, 0.35, salmon, EX, PL + 2.95 + (FH - 2.95) / 2, zf, false);       // lintel
+    box(2 * HW, 0.42, 0.35, lam('#6b7175'), EX, PL + 2.75, zf + 0.05, false);                     // roller-shutter housing
+    box(0.9, 0.06, 0.12, lam('#f4f6f7', { emissive: '#ffffff', emissiveIntensity: 0.25 }), EX, PL + FH - 0.25, zf - 1.2, false);   // fluorescent tube
+    // MSP learning-centre glass door on the left, with its blue poster and banner
+    const posT = tex(256, 384, (x, w, h) => {
+      const gr = x.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#2f6fb8'); gr.addColorStop(1, '#a9d4f2'); x.fillStyle = gr; x.fillRect(0, 0, w, h);
+      x.fillStyle = '#ffffff'; x.beginPath(); x.arc(w / 2, 70, 44, 0, 7); x.fill(); x.strokeStyle = '#2f7a55'; x.lineWidth = 4; x.stroke();
+      x.fillStyle = '#2f7a55'; x.font = 'bold 26px serif'; x.textAlign = 'center'; x.fillText('MSP', w / 2, 80);
+      x.fillStyle = '#ffffff'; x.font = 'bold 20px "IBM Plex Sans Thai", sans-serif'; x.fillText('วิทยาศาสตร์สุขภาพ', w / 2, 150); x.fillText('และการแพทย์', w / 2, 176);
+      x.font = 'bold 24px sans-serif'; x.fillText('WELCOME', w / 2, 214);
+      for (let i = 0; i < 6; i++) { x.fillStyle = '#ffffff'; x.fillRect(18 + i * 38, 268, 30, 90); x.fillStyle = '#f2c9a8'; x.beginPath(); x.arc(33 + i * 38, 258, 12, 0, 7); x.fill(); }
+      x.strokeStyle = '#1d2b3a'; x.lineWidth = 6; x.strokeRect(3, 3, w - 6, h - 6); x.beginPath(); x.moveTo(w / 2, 0); x.lineTo(w / 2, h); x.stroke(); });
+    const door = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 2.45), new THREE.MeshLambertMaterial({ map: posT })); door.position.set(EX - HW + 0.95, PL + 1.25, zf - 0.55); g.add(door);
+    box(0.12, 2.6, 1.2, creamD, EX - HW + 1.75, PL + 1.3, zf - 0.6, false);                     // partition between door and stair hall
+    const banT = tex(512, 128, (x, w, h) => { x.fillStyle = '#23306b'; x.fillRect(0, 0, w, h); x.fillStyle = '#ffe9a0'; x.font = 'bold 30px "IBM Plex Sans Thai", sans-serif'; x.textAlign = 'center';
+      x.fillText('ศูนย์การเรียนรู้วิทยาศาสตร์สุขภาพและการแพทย์', w / 2, 52, w - 20); x.fillStyle = '#fff'; x.font = 'bold 22px sans-serif'; x.fillText('MEDICAL AND HEALTH SCIENCE LEARNING CENTER', w / 2, 96, w - 20); });
+    const ban = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 0.5), new THREE.MeshLambertMaterial({ map: banT })); ban.position.set(EX - HW + 0.95, PL + 2.72, zf - 0.53); g.add(ban);
+    box(1.4, 0.03, 0.9, lam('#3f9a46'), EX - HW + 0.95, PL + 0.07, zf - 0.1, false);              // green door mat
+    const ext = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.5, 10), lam('#c62828')); ext.position.set(EX - HW + 1.85, PL + 0.6, zf - 1.0); g.add(ext);
+    // sink on a steel stand outside to the right, blue pipe
+    box(0.6, 0.08, 0.45, lam('#b9c0c4'), EX + HW + 0.9, PL + 0.85, zf + 0.35, false);
+    for (const dx of [-0.25, 0.25]) for (const dz of [-0.18, 0.18]) box(0.04, 0.85, 0.04, lam('#7d858a'), EX + HW + 0.9 + dx, PL + 0.42, zf + 0.35 + dz, false);
+    box(0.06, 0.06, 1.6, lam('#2f7fc1'), EX + HW + 0.75, PL + 0.08, zf + 1.1, false); }
+  // right-hand stair hall (EX2, under the bridge to อาคาร 6): mint-green upper / grey lower walls, straight red flight,
+  // stone-clad back wall, glass doors with the blue "นวรัช" plate and the audio-visual room sign, folding steel gates
+  { const ex = EX2, zf = FZ - CD, zb = -FZ + 0.2, mint = lam('#86c7a9'), grey = lam('#7f8a96'), floorM = lam('#8c8f88');
+    box(2 * HW, 0.06, zf - zb, floorM, ex, PL + 0.03, (zf + zb) / 2, false);
+    box(2 * HW, 0.2, zf - zb, lam('#ece6dc'), ex, TOP - 0.1, (zf + zb) / 2, false);
+    for (const sx of [-1, 1]) {                                                       // two-tone side walls
+      box(0.15, 1.6, zf - zb, grey, ex + sx * (HW - 0.07), PL + 0.8, (zf + zb) / 2, false);
+      box(0.15, NF * FH - 1.6, zf - zb, mint, ex + sx * (HW - 0.07), PL + 1.6 + (NF * FH - 1.6) / 2, (zf + zb) / 2, false);
+    }
+    const stoneT = tex(128, 128, (x, w, h) => { x.fillStyle = '#d8c3a8'; x.fillRect(0, 0, w, h); for (let r = 0; r < 8; r++) for (let c = 0; c < 4; c++) { x.fillStyle = ['#e2cfb5', '#cdb595', '#d6bfa1'][(r + c) % 3]; x.fillRect(c * 32 + (r % 2) * 16 - 16, r * 16, 30, 14); } }, 2, 2);
+    const back = new THREE.Mesh(new THREE.BoxGeometry(2 * HW, NF * FH, 0.2), new THREE.MeshLambertMaterial({ map: stoneT })); back.position.set(ex, PL + NF * FH / 2, zb); g.add(back);
+    box(2 * HW + 0.3, FH - 2.95, 0.35, salmon, ex, PL + 2.95 + (FH - 2.95) / 2, zf, false);   // lintel
+    box(2 * HW, 0.3, 0.3, lam('#6f7a84'), ex, PL + 2.8, zf - 1.4, false);              // grey beam across the hall
+    // left wall: grey steel door and a framed notice board (blue/gold frame)
+    box(0.05, 2.1, 1.0, lam('#8d969e'), ex - HW + 0.18, PL + 1.05, zf - 0.9, false);
+    const nbT = tex(160, 256, (x, w, h) => { x.fillStyle = '#d63a3a'; x.fillRect(0, 0, w, h); x.fillStyle = '#7cc3ea'; x.fillRect(6, 6, w - 12, h - 12); x.strokeStyle = '#e0b53c'; x.lineWidth = 6; x.strokeRect(18, 20, w - 36, h - 40);
+      x.fillStyle = '#f7f3e8'; x.fillRect(26, 120, w - 52, 100); x.fillStyle = '#334'; for (let i = 0; i < 6; i++) x.fillRect(36, 132 + i * 14, w - 72, 4); x.fillStyle = '#2c4f8e'; x.fillRect(56, 40, 48, 64); });
+    const nb = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 1.6), new THREE.MeshLambertMaterial({ map: nbT })); nb.rotation.y = Math.PI / 2; nb.position.set(ex - HW + 0.17, PL + 1.75, zf - 2.0); g.add(nb);
+    // right wall: glass double door, blue "นวรัช" plate, green room sign, notices; small louvred door at the back
+    const gd = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 2.2), new THREE.MeshLambertMaterial({ color: '#2a2f35' })); gd.rotation.y = -Math.PI / 2; gd.position.set(ex + HW - 0.16, PL + 1.1, zf - 2.6); g.add(gd);
+    box(0.04, 2.25, 0.06, lam('#a7adb2'), ex + HW - 0.17, PL + 1.12, zf - 2.6, false);
+    const plate = (txt, bg, fg, w, h, z, y) => { const t = tex(256, 72, (x, cw, chh) => { x.fillStyle = bg; x.fillRect(0, 0, cw, chh); x.fillStyle = fg; x.font = 'bold 40px "IBM Plex Sans Thai", "Loma", sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(txt, cw / 2, chh / 2 + 3, cw - 16); });
+      const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshLambertMaterial({ map: t })); p.rotation.y = -Math.PI / 2; p.position.set(ex + HW - 0.15, y, z); g.add(p); };
+    plate('นวรัช', '#2f72b8', '#ffffff', 0.9, 0.26, zf - 2.6, PL + 2.5);
+    plate('ห้องโสตทัศนศึกษา', '#2f7d3a', '#ffffff', 0.8, 0.2, zf - 1.3, PL + 2.0);
+    for (let i = 0; i < 4; i++) { const pp = new THREE.Mesh(new THREE.PlaneGeometry(0.21, 0.3), lam('#f4f1ea')); pp.rotation.y = -Math.PI / 2; pp.position.set(ex + HW - 0.15, PL + 1.2 + (i % 2) * 0.4, zf - 1.55 - Math.floor(i / 2) * 0.28); g.add(pp); }
+    const lv = tex(64, 128, (x, w, h) => { x.fillStyle = '#f3efe6'; x.fillRect(0, 0, w, h); x.fillStyle = '#cfc8bb'; for (let i = 6; i < h; i += 8) x.fillRect(4, i, w - 8, 3); x.fillStyle = '#c0392b'; x.fillRect(4, 66, w - 8, 4); });
+    const ld = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 1.6), new THREE.MeshLambertMaterial({ map: lv })); ld.position.set(ex + 0.95, PL + 0.8, zb + 0.12); g.add(ld);
+    // folding steel gates pushed open against both jambs
+    const gateT = tex(64, 128, (x, w, h) => { x.fillStyle = '#b9c0c4'; x.fillRect(0, 0, w, h); x.fillStyle = '#8e969b'; for (let i = 0; i < w; i += 6) x.fillRect(i, 0, 2, h); });
+    for (const sx of [-1, 1]) { const gt = new THREE.Mesh(new THREE.BoxGeometry(0.35, 2.75, 0.12), new THREE.MeshLambertMaterial({ map: gateT })); gt.position.set(ex + sx * (HW - 0.3), PL + 1.38, zf - 0.05); gt.castShadow = true; g.add(gt); }
+  }
+  // open corridor on the front: columns, floor slabs, white parapet with a salmon rail
+  const colZ = FZ - 0.25;
+  for (let i = 0; i <= NB; i++) box(0.5, NF * FH + 0.4, 0.5, salmon, -L / 2 + i * sp, PL + (NF * FH + 0.4) / 2, colZ);
+  for (let f = 1; f <= NF; f++) {
+    const y = PL + f * FH;
+    box(L + 0.4, 0.3, CD + 0.3, soffit, 0, y - 0.15, FZ - CD / 2);                // slab
+    box(L + 0.4, 0.45, 0.25, salmonD, 0, y - 0.1, FZ - 0.1);                       // edge beam
+    if (f < NF) { box(L, 0.85, 0.12, white, 0, y + 0.45, FZ - 0.12); box(L + 0.2, 0.1, 0.25, salmon, 0, y + 0.92, FZ - 0.12); }   // parapet + rail
+  }
+  // low grey metal gable roof with a scalloped fascia along both long sides
+  const RL = L + 2.4, RW = W + 2.8, RH = 1.5;
+  const roofM = new THREE.MeshLambertMaterial({ map: tex(64, 64, (x, w, h) => { x.fillStyle = '#c3c8cc'; x.fillRect(0, 0, w, h); x.fillStyle = '#aab0b5'; for (let i = 0; i < 8; i++) x.fillRect(i * 8, 0, 3, h); }, 30, 6), side: THREE.DoubleSide });
+  const rf = new THREE.Mesh(roofGeo(RL, RW, RH, RL), roofM); rf.position.set(0, TOP + 0.35, 0); rf.castShadow = true; g.add(rf);
+  const fasT = tex(512, 96, (x, w, h) => {                                          // corrugated fascia, arched bottom edge (transparent cut-outs)
+    x.fillStyle = '#d9dde0'; x.fillRect(0, 0, w, h); x.fillStyle = '#c4c9cd'; for (let i = 0; i < w; i += 8) x.fillRect(i, 0, 3, h);
+    x.globalCompositeOperation = 'destination-out';
+    for (let k = 0; k < 4; k++) { x.beginPath(); x.ellipse(k * 128 + 64, h, 52, 46, 0, Math.PI, 2 * Math.PI); x.fill(); }
+  }, Math.round(RL / 12), 1);
+  const fasM = new THREE.MeshLambertMaterial({ map: fasT, transparent: true, alphaTest: 0.5, side: THREE.DoubleSide });
+  for (const sz of [-1, 1]) { const fp = new THREE.Mesh(new THREE.PlaneGeometry(RL, 1.15), fasM); fp.position.set(0, TOP + 0.35 - 0.5, sz * RW / 2); g.add(fp); }
+  // building name on the top beam, centred: blue letters with a white outline
+  const nameT = tex(1024, 160, (x, w, h) => {
+    x.clearRect(0, 0, w, h); x.font = 'bold 118px "IBM Plex Sans Thai", "Loma", sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.lineJoin = 'round'; x.lineWidth = 16; x.strokeStyle = '#ffffff'; x.strokeText('อาคาร 4 นวรัช', w / 2, h / 2 + 6, w - 30);
+    x.fillStyle = '#2440a8'; x.fillText('อาคาร 4 นวรัช', w / 2, h / 2 + 6, w - 30); });
+  const nm = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 1.12), new THREE.MeshLambertMaterial({ map: nameT, transparent: true, alphaTest: 0.1 }));
+  nm.position.set(0, TOP - 0.55, FZ + 0.06); g.add(nm);
+  box(8.0, 1.3, 0.2, salmon, 0, TOP - 0.55, FZ - 0.06, false);                     // beam panel behind the letters
+  // central stair hall (front and rear doors), stairs inside, blue "4" beside the door
+  for (const [sz, ex] of [[-1, 0]]) {   // rear door only (both front entrances are open stair halls above)
+    const zf = sz > 0 ? FZ - CD : -FZ;
+    box(3.2, 2.9, 0.1, dark, ex, PL + 1.45, zf + sz * 0.02, false);
+    for (let k = 0; k < 7; k++) box(1.6, 0.18, 0.3, lam('#a2574b'), ex - 0.6, PL + 0.09 + k * 0.18, zf - sz * (0.4 + k * 0.3), false);
+  }
+  // switchback stairs in both halls, one pair of flights per storey (the character can climb them: see N4 in the walking code)
+  for (const ex of [EX, EX2]) {
+    const zf = FZ - CD, S4 = N4_STAIR, stepM = lam(ex === EX ? '#b5624f' : '#b8695a'), railM = lam(ex === EX ? '#d4607a' : '#7a5232'), slabM = lam('#cfc8bd');
+    for (let fl = 0; fl < NF - 1; fl++) {
+      const y0 = PL + fl * FH, half = FH / 2, n = S4.n, rise = half / n, run = (S4.vA0 - S4.vA1) / n;
+      for (let k = 0; k < n; k++) {
+        box(S4.w, 0.18, run + 0.02, stepM, ex + S4.ua, y0 + rise * (k + 1) - 0.09, S4.vA0 - (k + 0.5) * run, false);          // flight A (up, going back)
+        box(S4.w, 0.18, run + 0.02, stepM, ex + S4.ub, y0 + half + rise * (k + 1) - 0.09, S4.vA1 + (k + 0.5) * run, false);   // flight B (up, coming forward)
+        box(S4.w, 0.03, 0.05, white, ex + S4.ua, y0 + rise * (k + 1) + 0.01, S4.vA0 - k * run - 0.03, false);
+        box(S4.w, 0.03, 0.05, white, ex + S4.ub, y0 + half + rise * (k + 1) + 0.01, S4.vA1 + (k + 1) * run - 0.03, false);
+      }
+      box(2 * HW - 0.3, 0.2, S4.vA1 - S4.vL, slabM, ex, y0 + half - 0.1, (S4.vA1 + S4.vL) / 2, false);                      // half landing at the back
+      box(2 * HW - 0.3, 0.2, zf - S4.vA0 + 0.05, slabM, ex, y0 + FH - 0.1, (zf + S4.vA0) / 2, false);                      // floor landing at the front
+      box(0.12, half, S4.vA0 - S4.vA1, lam('#9aa0a6'), ex, y0 + half / 2 + half / 2, (S4.vA0 + S4.vA1) / 2, false);        // centre wall between the flights
+      for (const [u, y1, y2] of [[S4.ua, y0, y0 + half], [S4.ub, y0 + half, y0 + FH]]) {
+        const r = box(0.06, 0.06, (S4.vA0 - S4.vA1) * 1.12, railM, ex + u + (u > 0 ? 1 : -1) * (S4.w / 2 + 0.02), (y1 + y2) / 2 + 0.95, (S4.vA0 + S4.vA1) / 2, false);
+        r.rotation.x = (u === S4.ua ? 1 : -1) * Math.atan2(half, S4.vA0 - S4.vA1); }
+    }
+  }
+  const fourT = tex(64, 96, (x, w, h) => { x.clearRect(0, 0, w, h); x.font = 'bold 84px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#e0453a'; x.fillText('4', w / 2, h / 2 + 4); });
+  const four = new THREE.Mesh(new THREE.PlaneGeometry(0.45, 0.65), new THREE.MeshLambertMaterial({ map: fourT, transparent: true, alphaTest: 0.2 }));
+  four.position.set(EX - HW - 0.35, PL + 1.7, FZ - CD + 0.08); g.add(four);
+  // entrance path from the road up to the stair hall, red/white kerbs (2026-12-02: from the road, left of the flagpole)
+  const PZ0 = FZ - CD, PZ1 = FZ + 16.5, kR = lam('#b3262d');
+  box(2.6, 0.08, PZ1 - PZ0, lam('#9b9a95'), EX, PL / 2 + 0.04, (PZ0 + PZ1) / 2, false);
+  for (const ex of [EX, EX2]) {
+    const kx = ex === EX ? 1.4 : 1.15;                                            // narrower between the bridge posts
+    if (ex !== EX) box(2.2, 0.08, PZ1 - PZ0, lam('#9b9a95'), ex, PL / 2 + 0.04, (PZ0 + PZ1) / 2, false);
+    for (const sx of [-1, 1]) for (let z = FZ; z < PZ1 - 0.1; z += 0.6) box(0.18, 0.22, 0.58, (Math.round((z - FZ) / 0.6) % 2) ? kR : white, ex + sx * kx, PL / 2 + 0.11, z + 0.3, false);
+  }
+  // MSP programme sign on the left lawn (as seen from the flagpole)
+  { const sx = EX - 5.6, sz = FZ + 3.6, s = new THREE.Group(); s.position.set(sx, PL / 2, sz); s.rotation.y = 0.12; g.add(s);
+    const sb = (w, h, d, m, x, y, z) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); o.castShadow = true; s.add(o); return o; };
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(1.25, 0.32, 8, 32, Math.PI * 1.5), white); ring.position.set(-2.3, 1.45, 0); ring.rotation.z = Math.PI * 0.25; s.add(ring);
+    const ringG = new THREE.Mesh(new THREE.TorusGeometry(1.25, 0.18, 8, 16, Math.PI * 0.5), lam('#2f6b57')); ringG.position.set(-2.3, 1.45, 0.05); ringG.rotation.z = -Math.PI * 0.75; s.add(ringG);
+    sb(4.4, 1.9, 0.35, white, 0.4, 1.4, 0); sb(0.4, 0.5, 0.4, white, 0.4, 0.25, 0); sb(2.2, 0.35, 0.8, lam('#a7a199'), 0.4, 0.17, 0.3);
+    const panT = tex(512, 192, (x, w, h) => { x.fillStyle = '#2b2522'; x.fillRect(0, 0, w, h); x.fillStyle = '#efe3c6'; x.textAlign = 'center'; x.textBaseline = 'middle';
+      x.font = 'bold 34px "IBM Plex Sans Thai", "Loma", sans-serif'; x.fillText('โครงการห้องเรียนพิเศษ', w / 2, 46, w - 30); x.fillText('วิทยาศาสตร์สุขภาพและการแพทย์', w / 2, 98, w - 30);
+      x.font = 'bold 26px sans-serif'; x.fillText('(Medical and Health Science Program)', w / 2, 150, w - 30); });
+    const pan = new THREE.Mesh(new THREE.PlaneGeometry(3.7, 1.35), new THREE.MeshLambertMaterial({ map: panT })); pan.position.set(0.4, 1.4, 0.18); s.add(pan);
+    const mspT = tex(512, 192, (x, w, h) => { x.clearRect(0, 0, w, h); x.font = 'bold 170px Arial, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#ffffff'; x.fillText('MSP', w / 2, h / 2 + 8); });
+    const msp = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 1.2), new THREE.MeshLambertMaterial({ map: mspT, transparent: true, alphaTest: 0.3, side: THREE.DoubleSide })); msp.position.set(0.9, 2.95, 0.05); s.add(msp);
+    const logoT = tex(256, 256, (x, w, h) => { x.fillStyle = '#ffffff'; x.beginPath(); x.arc(128, 128, 124, 0, 7); x.fill(); x.strokeStyle = '#3f8a5f'; x.lineWidth = 4; x.beginPath(); x.arc(128, 128, 116, 0, 7); x.stroke(); x.beginPath(); x.arc(128, 128, 88, 0, 7); x.stroke();
+      x.lineWidth = 9; x.strokeStyle = '#9aa0a3'; x.beginPath(); x.moveTo(78, 70); x.lineTo(80, 150); x.lineTo(128, 196); x.stroke(); x.strokeStyle = '#b3362f'; x.beginPath(); x.moveTo(178, 70); x.lineTo(176, 150); x.lineTo(128, 196); x.stroke();
+      x.fillStyle = '#2f7a55'; x.font = 'bold 30px serif'; x.textAlign = 'center'; x.fillText('MSP', 128, 168); x.fillRect(125, 72, 6, 70); });
+    const lg = new THREE.Mesh(new THREE.CircleGeometry(0.95, 32), new THREE.MeshLambertMaterial({ map: logoT })); lg.position.set(-2.3, 1.45, 0.36); s.add(lg); }
+  // rear entrance: covered walkway with white square columns (flat concrete canopy)
+  { const z0 = -FZ, z1 = -FZ - 7;
+    for (let k = 0; k <= 2; k++) for (const sx of [-1.7, 1.7]) box(0.45, 3.0, 0.45, white, sx, PL + 1.5, z0 - 0.6 - k * (z0 - z1 - 1.2) / 2);
+    box(4.0, 0.3, z0 - z1 + 0.4, white, 0, PL + 3.1, (z0 + z1) / 2); box(3.8, 0.12, z0 - z1, soffit, 0, PL + 2.95, (z0 + z1) / 2, false);
+    box(2.6, 0.08, z0 - z1, lam('#9b9a95'), 0, PL / 2 + 0.04, (z0 + z1) / 2, false); }
+  // frangipani (ลีลาวดี) trees in front: grey branching trunks, light crowns with white flowers
+  const bark = lam('#8a8580'), leafM = new THREE.MeshLambertMaterial({ color: '#7fa14e', flatShading: true }), flowerM = lam('#fbf8ee');
+  for (const tx of [-L / 2 + 1.5, L * 0.3]) {
+    const tg = new THREE.Group(); tg.position.set(tx, PL / 2, FZ + 5.5); g.add(tg);
+    const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.3, 2.2, 7), bark); tr.position.y = 1.1; tr.castShadow = true; tg.add(tr);
+    for (let k = 0; k < 5; k++) { const a = k / 5 * Math.PI * 2, br = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.14, 2.6, 6), bark);
+      br.position.set(Math.cos(a) * 0.7, 3.0, Math.sin(a) * 0.7); br.rotation.set(Math.sin(a) * 0.5, 0, -Math.cos(a) * 0.5); tg.add(br);
+      const cr = new THREE.Mesh(new THREE.IcosahedronGeometry(1.2, 0), leafM); cr.scale.set(1.3, 0.55, 1.3); cr.position.set(Math.cos(a) * 1.6, 4.2, Math.sin(a) * 1.6); cr.castShadow = true; tg.add(cr);
+      for (let j = 0; j < 4; j++) { const fl = new THREE.Mesh(new THREE.SphereGeometry(0.13, 6, 4), flowerM); fl.position.set(Math.cos(a) * 1.6 + Math.cos(j * 1.7) * 1.0, 4.55, Math.sin(a) * 1.6 + Math.sin(j * 1.7) * 1.0); tg.add(fl); } }
+  }
+  addLabel(b.th, b.cx, b.y + TOP + 6, b.cz);
+  return g;
+}
+// อาคาร 3 — three-storey classroom/admin building (from the teacher's photo, 2026-12-10): yellow walls, deep brown
+// corrugated roof with exposed rafters, open corridor along the road side on the upper floors (rooms flush at the corner end),
+// ground-floor administration front: stone-clad pillars, brick-tile panels, red wainscot, carved door frames, a pink
+// scalloped awning, a red corner room with the school emblem and "พ.ม.", and a blue mosaic corner column
+function buildAdmin3(b) {
+  const g = new THREE.Group(); g.position.set(b.cx, b.y - 0.3, b.cz); g.rotation.y = -b.ang + Math.PI; world.add(g);   // local +z = road side
+  const L = b.len, W = b.wid, FH = b.fh || 3.5, NF = b.floors || 3, PL = 0.35, TOP = PL + NF * FH, FZ = W / 2, CD = 2.4, XC = -L / 2;   // XC: corner end
+  const yel = lam('#f0cf6a'), yelD = lam('#e3b94f'), ochre = lam('#d79a3c'), red = lam('#b5443b'), redD = lam('#9c3a33'), stone = lam('#e8ddd0'), soffit = lam('#f4e7c4'), brownR = lam('#6e4a35');
+  const box = (w, h, d, m, x, y, z, cast = true) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); o.castShadow = cast; o.receiveShadow = true; g.add(o); return o; };
+  const tex = (w, h, draw, rx = 1, ry = 1) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = 4; return t; };
+  const NB = Math.round(L / 4.2), sp = L / NB, CORN = Math.round(NB * 0.33);         // bays; the corner third has rooms flush with the front
+  box(L + 1.0, PL, W + 1.0, lam('#c9c2b6'), 0, PL / 2, 0);
+  // upper-floor classroom wall: yellow with steel windows (top hoppers)
+  const bayT = tex(256, 224, (x, w, h) => { x.fillStyle = '#f2d374'; x.fillRect(0, 0, w, h); x.fillStyle = '#e0b84f'; x.fillRect(0, 0, 10, h); x.fillRect(w - 10, 0, 10, h);
+    x.fillStyle = '#f7f5ef'; x.fillRect(24, 34, w - 48, 22); x.fillStyle = '#3b4148'; x.fillRect(24, 58, w - 48, 104);
+    for (let i = 0; i < 4; i++) { x.fillStyle = i % 2 ? '#2f3a44' : '#45525e'; x.fillRect(30 + i * 50, 62, 44, 96); x.fillStyle = 'rgba(255,255,255,.12)'; x.fillRect(32 + i * 50, 64, 10, 92); } }, NB, NF - 1);
+  const rearT = tex(256, 224, (x, w, h) => { x.fillStyle = '#f2d374'; x.fillRect(0, 0, w, h); x.fillStyle = '#e0b84f'; x.fillRect(0, 0, 10, h); x.fillStyle = '#4a5560'; x.fillRect(30, 50, w - 60, 100); }, NB, NF);
+  // core (upper floors), set back behind the corridor except at the corner third
+  const xs = XC + CORN * sp;
+  { const m = [yelD, yelD, yel, yel, new THREE.MeshLambertMaterial({ map: bayT }), new THREE.MeshLambertMaterial({ map: rearT })];
+    const o = new THREE.Mesh(new THREE.BoxGeometry(L, (NF - 1) * FH, W - CD), m); o.position.set(0, PL + FH + (NF - 1) * FH / 2, -CD / 2); o.castShadow = o.receiveShadow = true; g.add(o);
+    const t2 = bayT.clone(); t2.needsUpdate = true; t2.repeat.set(CORN, NF - 1);
+    const o2 = new THREE.Mesh(new THREE.BoxGeometry(xs - XC, (NF - 1) * FH, CD), [yelD, yelD, yel, yel, new THREE.MeshLambertMaterial({ map: t2 }), yel]);
+    o2.position.set((XC + xs) / 2, PL + FH + (NF - 1) * FH / 2, FZ - CD / 2); o2.castShadow = true; g.add(o2); }
+  // open corridor on the road side (floors 2-3) beyond the corner rooms: ochre columns, slabs, yellow parapet
+  for (let i = CORN; i <= NB; i++) box(0.4, (NF - 1) * FH, 0.4, yelD, XC + i * sp, PL + FH + (NF - 1) * FH / 2, FZ - 0.2);
+  for (let f = 1; f <= NF; f++) { const y = PL + f * FH;
+    box(L - (xs - XC), 0.28, CD, soffit, (xs + L / 2) / 2, y - 0.14, FZ - CD / 2);
+    if (f < NF) box(L - (xs - XC), 0.9, 0.12, yel, (xs + L / 2) / 2, y + 0.45, FZ - 0.1); }
+  // small brown pent roofs over the corner windows (between floors)
+  for (let f = 2; f < NF; f++) { const pr = box(xs - XC + 0.4, 0.08, 1.4, brownR, (XC + xs) / 2, PL + f * FH + 0.05, FZ + 0.6); pr.rotation.x = 0.25; }
+  // ground floor: administration rooms behind a decorated front
+  const gfT = tex(512, 256, (x, w, h) => {
+    x.fillStyle = '#d7b062'; x.fillRect(0, 0, w, h);
+    for (let r = 0; r < 12; r++) for (let c = 0; c < 16; c++) { x.fillStyle = (r + c) % 3 ? '#c99d54' : '#d9b26b'; x.fillRect(c * 32 + (r % 2) * 16 - 16, r * 16, 30, 14); }   // brick-tile cladding
+    x.fillStyle = '#b5443b'; x.fillRect(0, h - 70, w, 70); x.fillStyle = 'rgba(0,0,0,.12)'; for (let i = 0; i < 4; i++) x.fillRect(0, h - 66 + i * 16, w, 3);      // red wainscot
+    for (const ox of [60, 300]) { x.fillStyle = '#222'; x.fillRect(ox, 50, 150, h - 120); x.strokeStyle = '#e9e2d4'; x.lineWidth = 6; x.strokeRect(ox, 50, 150, h - 120);
+      x.fillStyle = '#e9e2d4'; for (let k = 0; k < 6; k++) { x.beginPath(); x.arc(ox + 15 + k * 24, 60, 9, 0, Math.PI); x.fill(); } }                                  // carved door frames
+    x.fillStyle = '#cfe3ee'; for (let k = 0; k < 4; k++) x.fillRect(240, 70 + k * 30, 18, 24); });
+  const gL = xs - XC - 4.2;
+  { const gm = new THREE.Mesh(new THREE.PlaneGeometry(L - 4.2, FH - 0.2), new THREE.MeshLambertMaterial({ map: (() => { gfT.repeat.set(Math.round((L - 4.2) / 8), 1); return gfT; })() }));
+    gm.position.set(XC + 4.2 + (L - 4.2) / 2, PL + (FH - 0.2) / 2, FZ + 0.01); g.add(gm);
+    const gb = new THREE.Mesh(new THREE.BoxGeometry(L, FH, W - 0.1), [yelD, yelD, yel, yel, yel, yel]); gb.position.set(0, PL + FH / 2, -0.05); g.add(gb); }
+  for (let i = 1; i < NB; i++) if (i * sp > 4.2) box(0.75, FH - 0.2, 0.55, stone, XC + i * sp, PL + (FH - 0.2) / 2, FZ + 0.25);   // stone-clad pillars
+  // pink scalloped awning along the ground-floor front
+  const awT = tex(256, 64, (x, w, h) => { x.fillStyle = '#d98a8a'; x.fillRect(0, 0, w, h); x.fillStyle = '#c56f6f'; for (let i = 0; i < w; i += 8) x.fillRect(i, 0, 3, h);
+    x.globalCompositeOperation = 'destination-out'; for (let k = 0; k < 8; k++) { x.beginPath(); x.arc(k * 32 + 16, h + 6, 14, Math.PI, 2 * Math.PI); x.fill(); } }, Math.round(L / 4), 1);
+  { const aw = new THREE.Mesh(new THREE.PlaneGeometry(L - 2, 1.0), new THREE.MeshLambertMaterial({ map: awT, transparent: true, alphaTest: 0.4, side: THREE.DoubleSide }));
+    aw.position.set(1, PL + FH - 0.25, FZ + 1.55); aw.rotation.x = -0.55; g.add(aw);
+    const fr = new THREE.Mesh(new THREE.PlaneGeometry(L - 2, 0.55), new THREE.MeshLambertMaterial({ map: awT, transparent: true, alphaTest: 0.4, side: THREE.DoubleSide })); fr.position.set(1, PL + FH - 0.95, FZ + 1.98); g.add(fr); }
+  // red corner room with the school emblem and "พ.ม.", blue mosaic corner column, tiled steps
+  box(4.2, FH - 0.2, 0.25, red, XC + 2.1, PL + (FH - 0.2) / 2, FZ - 0.4);
+  { const lt = new THREE.TextureLoader().load(LOGO); lt.colorSpace = THREE.SRGBColorSpace;
+    const pan = tex(256, 160, (x, w, h) => { x.fillStyle = '#f3ead6'; x.fillRect(0, 0, w, h); x.fillStyle = '#b5443b'; x.fillRect(0, h - 26, w, 26); x.fillStyle = '#5a3a1a'; x.font = 'bold 26px "IBM Plex Sans Thai", "Loma", sans-serif'; x.textAlign = 'right'; x.fillText('พ.ม.', w - 12, 30); });
+    const p = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 2.0), new THREE.MeshLambertMaterial({ map: pan })); p.position.set(XC + 2.1, PL + 2.0, FZ - 0.26); g.add(p);
+    const lg = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 1.3), new THREE.MeshLambertMaterial({ map: lt, transparent: true, alphaTest: 0.08 })); lg.position.set(XC + 2.1, PL + 2.0, FZ - 0.24); g.add(lg); }
+  const mosT = tex(64, 256, (x, w, h) => { for (let r = 0; r < 64; r++) for (let c = 0; c < 16; c++) { x.fillStyle = ['#2f63b8', '#4a86d6', '#1d4592', '#7aa8e6', '#d6e3f5'][(r * 7 + c * 3) % 5]; x.fillRect(c * 4, r * 4, 4, 4); } });
+  { const mc = new THREE.Mesh(new THREE.BoxGeometry(0.8, FH + 0.4, 0.8), [redD, redD, redD, redD, new THREE.MeshLambertMaterial({ map: mosT }), redD]); mc.position.set(XC - 0.4, PL + (FH + 0.4) / 2, FZ + 1.6); mc.castShadow = true; g.add(mc); }
+  for (let k = 0; k < 3; k++) box(4.6, 0.15, 0.4, lam('#c0745a'), XC + 2.1, PL - 0.1 - k * 0.0 + 0.075, FZ + 0.5 + k * 0.4, false);
+  box(4.6, 0.12, 2.6, lam('#c98a6e'), XC + 2.1, PL + 0.06, FZ + 1.2, false);
+  // deep brown corrugated roof with a wide overhang and exposed rafters
+  const RL = L + 3.0, RW = W + 4.6;
+  const roofM = new THREE.MeshLambertMaterial({ map: tex(64, 64, (x, w, h) => { x.fillStyle = '#7a4f3a'; x.fillRect(0, 0, w, h); x.fillStyle = '#653f2e'; for (let i = 0; i < 8; i++) x.fillRect(i * 8, 0, 3, h); }, 30, 6), side: THREE.DoubleSide });
+  const rf = new THREE.Mesh(roofGeo(RL, RW, 1.9, RL), roofM); rf.position.set(0, TOP + 0.35, 0); rf.castShadow = true; g.add(rf);
+  for (let i = 0; i <= NB; i++) for (const sz of [-1, 1]) { const r = box(0.12, 0.18, 2.2, brownR, XC + i * sp, TOP + 0.2, sz * (FZ + 0.9), false); r.rotation.x = sz * 0.36; }
+  addLabel(b.th, b.cx, b.y + TOP + 6, b.cz);
+  return g;
+}
 function buildToilet(b) {
   const g = new THREE.Group(); g.position.set(b.cx, b.y - 0.3, b.cz); g.rotation.y = -b.ang; world.add(g);
   const L = b.len, W = b.wid, PL = 0.3, H = b.fh || 3.4, fz = -W / 2;
@@ -1152,8 +1416,14 @@ function buildIEP(b) {
   const HZ = FZ + 2.3;
   box(L + 1, 0.06, 4.0, grass, 0, 0.03, FZ + 2.4);
   if (!ICT) {
-    box(30, 0.45, 0.35, conc, -9.5, 0.22, HZ + 0.75);                                                     // curb wall
-    box(30, 0.95, 1.2, hedgeM, -9.5, 0.47, HZ);
+    // hedge and curb wall with a gap for the entrance path from the road (2026-12-10)
+    const GP0 = -5.4, GP1 = -2.4, PZ1 = HZ + 5.6;
+    for (const [a0, a1] of [[-24.5, GP0], [GP1, 5.5]]) { box(a1 - a0, 0.45, 0.35, conc, (a0 + a1) / 2, 0.22, HZ + 0.75); box(a1 - a0, 0.95, 1.2, hedgeM, (a0 + a1) / 2, 0.47, HZ); }
+    box(GP1 - GP0, 0.08, PZ1 - FZ, lam('#9b9a95'), (GP0 + GP1) / 2, 0.04, (FZ + PZ1) / 2);                  // concrete path
+    { const Q0 = 11.4, Q1 = 15.0;                                                                          // second path to the open hall (lamp and trees removed)
+      box(Q1 - Q0, 0.08, PZ1 - FZ, lam('#9b9a95'), (Q0 + Q1) / 2, 0.04, (FZ + PZ1) / 2);
+      for (const sx of [Q0, Q1]) for (let z = FZ + 0.6; z < PZ1 - 0.1; z += 0.6) box(0.16, 0.2, 0.58, (Math.round((z - FZ) / 0.6) % 2) ? lam('#b3262d') : lam('#f1eee8'), sx, 0.1, z + 0.3); }
+    for (const sx of [GP0, GP1]) for (let z = FZ + 0.6; z < PZ1 - 0.1; z += 0.6) box(0.18, 0.22, 0.58, (Math.round((z - FZ) / 0.6) % 2) ? lam('#b3262d') : lam('#f1eee8'), sx, 0.11, z + 0.3);
     const lt = tex(2048, 128, (x, w, h) => { x.clearRect(0, 0, w, h); x.font = 'bold 104px "Arial Black", Arial, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
       x.fillStyle = '#ffffff'; x.fillText('Welcome to Phibunmangsahan School', w / 2, h / 2 + 4, w - 24); });   // smaller letters (2026-12-01)
     for (const [dz, c] of [[0, '#ffffff'], [-0.08, '#a9a9a9']]) {
@@ -1173,7 +1443,7 @@ function buildIEP(b) {
         if (lotus) { x.fillStyle = '#c9b27a'; x.beginPath(); x.ellipse(px + pw * 0.38, 190, 26, 11, 0.4, 0, 7); x.ellipse(px + pw * 0.64, 188, 26, 11, -0.4, 0, 7); x.fill(); } };
       pan(170, 120, false); pan(380, 280, true); pan(740, 110, false);
     });
-    const WZ = FZ + 2.0, WLX = -10.5;
+    const WZ = FZ + 2.0, WLX = 15.0;   // feature wall moved to the far end of the front (2026-12-10)
     const rw = box(11, 2.3, 0.6, [lam('#5b5148'), lam('#5b5148'), lam('#6d6156'), lam('#5b5148'), new THREE.MeshLambertMaterial({ map: rel }), lam('#4a423b')], WLX, 1.15 + 0.3, WZ);
     box(11.6, 0.35, 1.3, lam('#8a7f73'), WLX, 0.17, WZ + 0.2);
     const sg = tex(512, 128, (x, w, h) => { x.fillStyle = '#ffffff'; x.fillRect(0, 0, w, h); x.fillStyle = '#2f3f8c'; x.fillRect(5, 5, w - 10, h - 10);
@@ -1186,7 +1456,7 @@ function buildIEP(b) {
     box(L - 14, 0.5, 0.35, conc, -5, 0.25, FZ + 3.9);                                                                // retaining kerb
     // frangipani trees (grey forked trunks, rounded crowns, white flowers) and a Norfolk pine at the tower
     const bark = lam('#a9a59a'), leaf = lam('#5f8f45'), flw = lam('#fbf8ee');
-    for (const [px, pz] of [[-19, FZ + 2.4], [-2.5, FZ + 2.6], [5.5, FZ + 2.4], [11.5, FZ + 2.6]]) {
+    for (const [px, pz] of [[-19, FZ + 2.4], [-2.5, FZ + 2.6], [5.5, FZ + 2.4], [-10.0, FZ + 2.6]]) {
       for (const [dx, dz] of [[-0.9, 0.2], [0.8, -0.2], [0.1, 0.7]]) { const br = box(0.18, 3.2, 0.18, bark, px + dx / 2, 1.6, pz + dz / 2); br.rotation.z = -S * dx * 0.35; br.rotation.x = dz * 0.35;
         const cr = new THREE.Mesh(new THREE.IcosahedronGeometry(1.15, 0), leaf); cr.position.set(S * (px + dx * 1.3), 3.4, pz + dz * 1.3); cr.scale.y = 0.6; cr.castShadow = true; g.add(cr);
         for (let f = 0; f < 4; f++) { const fl = new THREE.Mesh(new THREE.SphereGeometry(0.13, 5, 4), flw); fl.position.set(S * (px + dx * 1.3) + Math.cos(f * 1.7) * 0.8, 3.75, pz + dz * 1.3 + Math.sin(f * 1.7) * 0.8); g.add(fl); } }
@@ -1197,7 +1467,7 @@ function buildIEP(b) {
   }
   if (!ICT) {
   const trunk = lam('#8a7a62'), frond = lam('#3d7a34', { side: THREE.DoubleSide });
-  for (const [px, pz, ph] of [[-6.5, HZ + 0.2, 10], [-3.0, FZ + 1.6, 7.5], [6.0, HZ - 0.3, 9], [24.0, FZ + 2.2, 8]]) {
+  for (const [px, pz, ph] of [[-6.5, HZ + 0.2, 10], [0.6, FZ + 1.6, 7.5], [6.0, HZ - 0.3, 9], [24.0, FZ + 2.2, 8]]) {
     const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.24, ph, 8), trunk); tr.position.set(S * px, ph / 2, pz); tr.castShadow = true; g.add(tr);
     for (let k = 0; k < 9; k++) { const a = k / 9 * Math.PI * 2;
       const fr = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 3.4), frond); fr.position.set(S * px + Math.cos(a) * 1.4, ph - 0.4, pz + Math.sin(a) * 1.4);
@@ -1444,6 +1714,8 @@ function building(b) {
   if (b.type === 'library') return buildLibrary(b);
   if (b.type === 'toilet') return buildToilet(b);
   if (b.type === 'shrine') return buildShrine(b);
+  if (b.type === 'nawarat') return buildNawarat(b);
+  if (b.type === 'admin3') return buildAdmin3(b);
   const w = b.len, d = b.wid, cx = b.cx, cz = b.cz;
   const y0 = b.y - 0.3;
   const alongX = true, L = w, S = d;
@@ -1542,20 +1814,61 @@ function building(b) {
     const vnet = new THREE.Mesh(new THREE.PlaneGeometry(10.4, 1.0, 20, 4), new THREE.MeshLambertMaterial({ color: '#111111', wireframe: true })); vnet.position.set(VB.x, FL + 1.93, VB.z); g.add(vnet);
     const vtape = new THREE.Mesh(new THREE.BoxGeometry(10.4, 0.07, 0.03), white); vtape.position.set(VB.x, FL + 2.43, VB.z); g.add(vtape);
     // morning-assembly stage on the east side (local -z), facing west towards the students
-    const SL = 18, SD = 7.2, SH = 1.2, sz0 = -FD / 2 + 0.3;          // stage spans local z from sz0 to sz0 + SD
-    const stage = new THREE.Mesh(new THREE.BoxGeometry(SL, SH, SD), [lam('#6e2328'), lam('#6e2328'), lam('#8b5a3c'), lam('#6e2328'), lam('#6e2328'), lam('#6e2328')]);
-    stage.position.set(0, FL + SH / 2, sz0 + SD / 2); g.add(stage);
-    const apron = new THREE.Mesh(new THREE.PlaneGeometry(SL, SH), lam('#d6b04a')); apron.position.set(0, FL + SH / 2, sz0 + SD + 0.01); g.add(apron);
-    // side stairs at both ends of the stage (front steps removed 2026-12-01)
-    for (const sxs of [-1, 1]) for (let k = 0; k < 4; k++) { const h = SH * (4 - k) / 5; const st = new THREE.Mesh(new THREE.BoxGeometry(0.4, h, 2.2), lam('#8b5a3c')); st.position.set(sxs * (SL / 2 + 0.2 + k * 0.4), FL + h / 2, sz0 + 2.4); g.add(st); }
-    const back = new THREE.Mesh(new THREE.BoxGeometry(SL, 5.0, 0.3), lam('#7a1f22')); back.position.set(0, FL + SH + 2.5, sz0 + 0.15); g.add(back);
+    const SL = 18, SD = 7.2, SH = 0.75, sz0 = -FD / 2 + 0.3;          // stage spans local z from sz0 to sz0 + SD (low stage with a white skirt, 2026-12-02)
+    const skirt = lam('#f3f3ef'), deck = lam('#59625b', { emissive: '#0c0f0d' });
+    const stage = new THREE.Mesh(new THREE.BoxGeometry(SL, SH, SD), [skirt, skirt, deck, skirt, skirt, skirt]);
+    stage.position.set(0, FL + SH / 2, sz0 + SD / 2); stage.castShadow = stage.receiveShadow = true; g.add(stage);
+    { const fc = document.createElement('canvas'); fc.width = 512; fc.height = 32; const x = fc.getContext('2d'); x.fillStyle = '#f5f5f1'; x.fillRect(0, 0, 512, 32);
+      for (let i = 0; i < 512; i += 9) { x.fillStyle = 'rgba(0,0,0,0.06)'; x.fillRect(i, 0, 3, 32); }   // cloth folds
+      const t = new THREE.CanvasTexture(fc); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; t.repeat.set(4, 1);
+      const ap = new THREE.Mesh(new THREE.PlaneGeometry(SL, SH), new THREE.MeshLambertMaterial({ map: t })); ap.position.set(0, FL + SH / 2, sz0 + SD + 0.01); g.add(ap); }
+    // side stairs at both ends of the stage
+    for (const sxs of [-1, 1]) for (let k = 0; k < 3; k++) { const h = SH * (3 - k) / 4; const st = new THREE.Mesh(new THREE.BoxGeometry(0.4, h, 2.2), lam('#59625b')); st.position.set(sxs * (SL / 2 + 0.2 + k * 0.4), FL + h / 2, sz0 + 2.4); g.add(st); }
+    // vinyl banners hung behind the stage: school logo | main banner (name, vision, motto, 62 years) | provincial administration logo
     const lt = new THREE.TextureLoader().load(LOGO); lt.colorSpace = THREE.SRGBColorSpace;
-    const lg = new THREE.Mesh(new THREE.PlaneGeometry(3.0, 3.0), new THREE.MeshLambertMaterial({ map: lt, transparent: true, alphaTest: 0.08, emissive: '#222222' }));
-    lg.position.set(0, FL + SH + 3.3, sz0 + 0.32); g.add(lg);
-    const ttl = makeTextPlane('โรงเรียนพิบูลมังสาหาร', 11, 0.9, '#7a1f22', '#ffe08a'); ttl.position.set(0, FL + SH + 1.1, sz0 + 0.32); g.add(ttl);
-    const fcv = document.createElement('canvas'); fcv.width = 60; fcv.height = 40; const fc = fcv.getContext('2d');
-    [['#a51931', 0, 1], ['#f4f5f8', 1, 1], ['#2d2a4a', 2, 2], ['#f4f5f8', 4, 1], ['#a51931', 5, 1]].forEach(([c, a2, n]) => { fc.fillStyle = c; fc.fillRect(0, a2 * 40 / 6, 60, n * 40 / 6 + 0.5); });
-    const flT = new THREE.CanvasTexture(fcv); flT.colorSpace = THREE.SRGBColorSpace;
+    const bTex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
+    const sky = (x, w, h) => { const gr = x.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#8fd3f0'); gr.addColorStop(1, '#d9f1fb'); x.fillStyle = gr; x.fillRect(0, 0, w, h);
+      x.fillStyle = 'rgba(255,255,255,.5)'; for (let i = 0; i < 6; i++) { x.beginPath(); x.ellipse(Math.random() * w, h * (0.6 + Math.random() * 0.4), 60, 18, 0, 0, 7); x.fill(); } };
+    const main = bTex(1600, 460, (x, w, h) => {
+      const gr = x.createLinearGradient(0, 0, w, h); gr.addColorStop(0, '#f6e9a6'); gr.addColorStop(0.45, '#bfe6d8'); gr.addColorStop(0.75, '#c6b8ec'); gr.addColorStop(1, '#d86fc4'); x.fillStyle = gr; x.fillRect(0, 0, w, h);
+      // fan of activity photos on the left (coloured panels) and the 62-years emblem
+      const cols = ['#c0392b', '#2e86c1', '#27ae60', '#8e44ad', '#d35400'];
+      for (let i = 0; i < 5; i++) { x.save(); x.translate(300, 300); x.rotate(-2.2 + i * 0.5); x.fillStyle = '#fff'; x.fillRect(80, -60, 250, 120); x.fillStyle = cols[i]; x.fillRect(86, -54, 238, 108);
+        x.fillStyle = 'rgba(255,255,255,.35)'; for (let j = 0; j < 5; j++) { x.beginPath(); x.arc(120 + j * 42, 10, 12, 0, 7); x.fill(); x.fillRect(110 + j * 42, 22, 20, 30); } x.restore(); }
+      x.fillStyle = '#fff'; x.beginPath(); x.arc(300, 330, 92, 0, 7); x.fill(); x.fillStyle = '#b71c1c'; x.font = 'bold 74px "IBM Plex Sans Thai", "Loma", sans-serif'; x.textAlign = 'center'; x.fillText('๖๒', 300, 342);
+      x.font = 'bold 20px "IBM Plex Sans Thai", "Loma", sans-serif'; x.fillText('๖๒ ปี โรงเรียนพิบูลมังสาหาร', 300, 382, 170);
+      // text block
+      const cx = 1030; x.textAlign = 'center';
+      x.fillStyle = '#a3141c'; x.font = 'bold 84px "IBM Plex Sans Thai", "Loma", sans-serif'; x.fillText('โรงเรียนพิบูลมังสาหาร', cx, 96);
+      x.fillRect(cx - 330, 116, 660, 6); x.font = 'bold 56px Georgia, serif'; x.fillText('Phibunmangsahan School', cx, 182);
+      x.fillStyle = '#1d3f8f'; x.font = 'bold 30px "IBM Plex Sans Thai", "Loma", sans-serif'; x.fillText('วิสัยทัศน์', cx, 236);
+      x.font = 'bold 34px "IBM Plex Sans Thai", "Loma", sans-serif'; x.fillText('“โรงเรียนพิบูลมังสาหาร เป็นโรงเรียนคุณภาพชั้นนำ', cx, 282, 900);
+      x.fillText('ขององค์กรปกครองส่วนท้องถิ่น ระดับมาตรฐานสากล”', cx, 324, 900);
+      x.font = 'bold 30px "IBM Plex Sans Thai", "Loma", sans-serif'; x.fillText('คำขวัญ', cx, 370);
+      x.font = 'bold 34px "IBM Plex Sans Thai", "Loma", sans-serif'; x.fillText('“ความรู้ดี มีจรรยา พลานามัยสมบูรณ์ เกื้อกูลสังคม”', cx, 414, 900);
+      // lotus flourishes at the corners
+      x.fillStyle = 'rgba(255,255,255,.55)'; for (const [px, py] of [[1520, 400], [1560, 60], [60, 40]]) for (let k = 0; k < 5; k++) { x.beginPath(); x.ellipse(px + Math.cos(k * 1.26) * 22, py + Math.sin(k * 1.26) * 22, 16, 9, k * 1.26, 0, 7); x.fill(); } });
+    const sideA = bTex(400, 400, (x, w, h) => { sky(x, w, h); x.fillStyle = '#fff'; x.beginPath(); x.arc(w / 2, h / 2, 150, 0, 7); x.fill(); });
+    const sideB = bTex(400, 400, (x, w, h) => { sky(x, w, h); });
+    const BY = FL + SH + 3.9, BZ = sz0 + 0.25;
+    const mb = new THREE.Mesh(new THREE.PlaneGeometry(11.2, 3.2), new THREE.MeshLambertMaterial({ map: main, side: THREE.DoubleSide })); mb.position.set(0, BY, BZ); g.add(mb);
+    for (const [sx, t] of [[-7.6, sideA], [7.6, sideB]]) { const sb = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 2.9), new THREE.MeshLambertMaterial({ map: t, side: THREE.DoubleSide })); sb.position.set(sx, BY + 0.1, BZ); g.add(sb); }
+    const lg = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 2.3), new THREE.MeshLambertMaterial({ map: lt, transparent: true, alphaTest: 0.08 })); lg.position.set(-7.6, BY + 0.1, BZ + 0.02); g.add(lg);
+    { const pt = new THREE.TextureLoader().load(PAO_LOGO); pt.colorSpace = THREE.SRGBColorSpace; pt.anisotropy = 4;
+      const pl = new THREE.Mesh(new THREE.PlaneGeometry(2.5, 2.5), new THREE.MeshLambertMaterial({ map: pt, transparent: true, alphaTest: 0.08 })); pl.position.set(7.6, BY + 0.1, BZ + 0.02); g.add(pl); }
+    const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, SL + 0.6, 6), lam('#4c5a4e')); pipe.rotation.z = Math.PI / 2; pipe.position.set(0, BY + 1.75, BZ - 0.05); g.add(pipe);   // hanging bar
+    // two big LED screens hung between the columns of the stage-side row, one bay clear of each end of the stage (2026-12-02)
+    { const cx = i => -L / 2 + 0.5 + i * (L - 1) / ncol, zc = -(S / 2 + 0.5);
+      let i0 = 0; while (i0 <= ncol && cx(i0) < SL / 2) i0++;                       // first column past the stage edge
+      for (const sg of [-1, 1]) {
+        const xa = sg * cx(i0 + 1), xb = sg * cx(i0 + 2); if (Math.abs(xb) > L / 2) continue;
+        const mx = (xa + xb) / 2, w = Math.abs(xb - xa) - 0.7, h = w * 0.58, y = FL + wallH - 0.6 - h / 2;
+        const fr = new THREE.Mesh(new THREE.BoxGeometry(w + 0.3, h + 0.3, 0.35), lam('#1c1f22')); fr.position.set(mx, y, zc + 0.45); fr.castShadow = true; g.add(fr);
+        const scr = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshLambertMaterial({ color: '#1a1d20', emissive: '#06080a' })); scr.position.set(mx, y, zc + 0.64); g.add(scr);
+        const bar = new THREE.Mesh(new THREE.BoxGeometry(w + 1.0, 0.18, 0.5), lam('#24282b')); bar.position.set(mx, y - h / 2 - 0.25, zc + 0.5); g.add(bar);   // bottom ledge
+        for (const ex of [xa, xb]) { const st = new THREE.Mesh(new THREE.BoxGeometry(0.12, h + 1.2, 0.12), lam('#2b3134')); st.position.set(ex - Math.sign(ex - mx) * 0.3, y, zc + 0.35); g.add(st); }
+      } }
+    for (const [dx, dy] of [[0, 0.55], [0, 1.6], [1.0, 0.55]]) { const sp = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.05, 0.8), lam('#1b1d20')); sp.position.set(-SL / 2 - 2.2 + dx, FL + dy, sz0 + SD - 1.0); sp.castShadow = true; g.add(sp); }
     // (flags, lectern with mic and speakers removed 2026-12-01)
     const r = S / 2 + 1, rise = 7;
     const cyl = new THREE.CylinderGeometry(r, r, L + 2, 40, 1, true, -Math.PI / 2, Math.PI);
@@ -3020,6 +3333,12 @@ function buildWalkLoop(LY) {
       { const nC = Math.round(D / 4), z0 = -D / 2 + 0.1, z1 = -D / 2 + 0.4 + 2 * (D - 0.8) / nC + 0.3; addLocal(b, -(W / 2 + 1.45), (z0 + z1) / 2, 2.9, z1 - z0, 0.25); }   // music room
       continue;
     }
+    if (b.type === 'nawarat') {   // rooms only: the two stair halls and the front corridor stay open (see n4 below)
+      const FZ = b.wid / 2, zf = FZ - 2.6, HW = 1.8, cuts = [-b.len / 2, -12.3 - HW, -12.3 + HW, 21.8 - HW, 21.8 + HW, b.len / 2];
+      for (let i = 0; i < cuts.length; i += 2) addLocal(b, (cuts[i] + cuts[i + 1]) / 2, (zf - FZ) / 2, cuts[i + 1] - cuts[i], zf + FZ, 0.2);
+      for (const ex of [-12.3, 21.8]) addLocal(b, ex, (-FZ + N4_STAIR.vL) / 2, 2 * HW, N4_STAIR.vL + FZ, 0.1);   // behind the half landings
+      continue;
+    }
     addBox(b);
   }
   for (const sh of (LAYOUT.sheds || [])) addBox(sh, 0.2);
@@ -3031,15 +3350,73 @@ function buildWalkLoop(LY) {
   const inPoly = (x, z) => { let ins = false; for (let i = 0, j = B.length - 1; i < B.length; j = i++) { const [xi, zi] = B[i], [xj, zj] = B[j]; if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) ins = !ins; } return ins; };
   const segDist = (x, z, ax, az, bx, bz) => { const ex = bx - ax, ez = bz - az, l2 = ex * ex + ez * ez; const t = Math.max(0, Math.min(1, ((x - ax) * ex + (z - az) * ez) / l2)); return Math.hypot(x - ax - ex * t, z - az - ez * t); };
   function blocked(x, z) {
+    if (n4) { const r = n4.block(x, z); if (r !== undefined) return r; }
     if (B.length && !inPoly(x, z)) return true;
     for (const [x0, z0, ux, uz, len] of fenceRuns) if (segDist(x, z, x0, z0, x0 + ux * len, z0 + uz * len) < 0.55) return true;
     for (const b of boxes) { const dx = x - b.cx, dz = z - b.cz; if (Math.abs(dx * b.ca + dz * b.sa) < b.hl && Math.abs(-dx * b.sa + dz * b.ca) < b.hw) return true; }
     for (const [tx, tz, r] of trees) if (Math.abs(x - tx) < 1.2 && Math.abs(z - tz) < 1.2 && Math.hypot(x - tx, z - tz) < r + 0.3) return true;
     return false;
   }
+  // ---- อาคาร 4 นวรัช: the character can climb the two switchback stairwells and walk the upper corridors.
+  //      State: P.floor (storey the character stands on), P.sf (storey whose flights it is on), P.n4part (zone).
+  const N4 = LAYOUT.buildings.find(o => o.type === 'nawarat');
+  const n4 = N4 ? (() => {
+    const ca = Math.cos(N4.ang), sa = Math.sin(N4.ang), L = N4.len, FZ = N4.wid / 2, CD = 2.6, FH = N4.fh || 3.5, NF = N4.floors || 3,
+      PL = 0.4, HW = 1.8, base = N4.y - 0.3, S = N4_STAIR, zf = FZ - CD, HALLS = [-12.3, 21.8], EX = HALLS[0];
+    const loc = (x, z) => { const dx = x - N4.cx, dz = z - N4.cz; return [dx * ca + dz * sa, -dx * sa + dz * ca]; };
+    const lev = f => base + PL + f * FH;
+    const classify = (u, v) => {
+      for (const ex of HALLS) { const du = u - ex;
+        if (Math.abs(du) < HW - 0.2 && v <= zf && v >= S.vL + 0.05) {
+          if (v >= S.vA0) return { ex, du, part: 'front' };
+          if (v >= S.vA1) return { ex, du, part: du > 0.12 ? 'A' : du < -0.12 ? 'B' : 'wall' };
+          return { ex, du, part: 'land' }; } }
+      if (Math.abs(u) < L / 2 - 0.3 && v > zf && v < FZ - 0.3) return { part: 'corr' };
+      return null;
+    };
+    const allowed = { A: ['A', 'land', 'front'], land: ['land', 'A', 'B'], B: ['B', 'land', 'front'], front: ['front', 'corr', 'A', 'B'], corr: ['corr', 'front'] };
+    return {
+      block(x, z) {   // true/false when this building decides, undefined to fall through to the normal obstacles
+        const [u, v] = loc(x, z), c = classify(u, v), p = P.n4part, onStairs = p === 'A' || p === 'B' || p === 'land';
+        if (!onStairs && P.floor === 0) {
+          if (!c || c.part === 'corr') return undefined;
+          if (c.part === 'front') return c.ex === EX && c.du < 0;      // MSP door side of the left hall is a room
+          if (c.part === 'A') return false;
+          return true;
+        }
+        if (!c || c.part === 'wall') return true;
+        const from = p || 'corr';
+        if (!(allowed[from] || []).includes(c.part)) return true;
+        if ((from === 'front' || from === 'corr') && ((c.part === 'B' && P.floor === 0) || (c.part === 'A' && P.floor >= NF - 1))) return true;
+        return false;
+      },
+      commit(x, z) {
+        const [u, v] = loc(x, z), c = classify(u, v), prev = P.n4part, now = c ? c.part : null;
+        if (now !== prev) {
+          if ((prev === 'front' || prev === 'corr' || prev === null) && now === 'A') P.sf = P.floor;
+          if ((prev === 'front' || prev === 'corr') && now === 'B') P.sf = P.floor - 1;
+          if (prev === 'B' && now === 'front') P.floor = P.sf + 1;
+          if (prev === 'A' && now === 'front') P.floor = P.sf;
+        }
+        P.n4part = now; if (!c) P.floor = 0;
+      },
+      y(x, z) {
+        const [u, v] = loc(x, z), c = classify(u, v); if (!c) return null;
+        const p = c.part, half = FH / 2;
+        if (p === 'corr' || p === 'front' || p === 'wall') return P.floor > 0 ? lev(P.floor) : (p === 'front' ? lev(0) + 0.06 : null);
+        const y0 = lev(P.sf);
+        if (p === 'A') return y0 + (S.vA0 - v) / (S.vA0 - S.vA1) * half;
+        if (p === 'land') return y0 + half;
+        return y0 + half + (v - S.vA1) / (S.vA0 - S.vA1) * half;
+      },
+      reset() { P.floor = 0; P.sf = 0; P.n4part = null; },
+    };
+  })() : null;
+  P.floor = 0; P.sf = 0; P.n4part = null;
   const dome = LAYOUT.buildings.find(b => b.type === 'barrel');
   const halls = LAYOUT.buildings.filter(b => b.type === 'hall1f');
   function groundY(x, z) {
+    if (n4) { const y4 = n4.y(x, z); if (y4 != null) return y4; }
     let y = heightAt(x, z);
     for (const h of halls) {   // hall floor/plinth/portico stand 1 m above the ground; steps ramp down at the front
       const dx = x - h.cx, dz = z - h.cz, lx = dx * Math.cos(h.ang) + dz * Math.sin(h.ang), lz = -dx * Math.sin(h.ang) + dz * Math.cos(h.ang);
@@ -3245,8 +3622,10 @@ function buildWalkLoop(LY) {
         if (!blocked(nx, nz)) { P.x = nx; P.z = nz; moving = true; }
         else if (!blocked(nx, P.z)) { P.x = nx; moving = true; }
         else if (!blocked(P.x, nz)) { P.z = nz; moving = true; }
+        if (n4) n4.commit(P.x, P.z);
       }
     }
+    if (P.auto && n4 && (P.floor || P.n4part)) n4.reset();
     // facing
     let targetYaw = P.yaw;
     if (moving) targetYaw = Math.atan2(dirx, dirz);
@@ -3325,7 +3704,19 @@ function buildWalkLoop(LY) {
     { id: 'courts', z: 1, n: 'ลานกีฬา', en: 'Sports Courts', v: 'ลานกีฬา', at: [30, 105, 30], k: 'court futsal basketball บาส ฟุตซอล ตะกร้อ',
       d: 'ลานกีฬากลางแจ้ง มีสนามฟุตซอล บาสเกตบอล และเซปักตะกร้อ', h: ['ฟุตซอล', 'บาสเกตบอล', 'เซปักตะกร้อ'],
       ed: 'Outdoor courts for futsal, basketball and sepak takraw.', eh: ['Futsal', 'Basketball', 'Sepak takraw'] },
-    ...[1, 2, 3, 4, 5, 6].map(i => ({ id: 'b' + i, z: 2, n: 'อาคาร ' + i, en: 'Building ' + i, th: 'อาคาร ' + i, k: 'building ' + i, tour: i === 4 ? 1 : 0,
+    { id: 'b4', z: 2, n: 'อาคาร 4 นวรัช', en: 'Building 4 (Nawarat)', th: 'อาคาร 4', ph: 'b4', tour: 1, v: 'อาคาร 4 นวรัช',
+      k: 'building 4 nawarat msp math คณิตศาสตร์ ม.5 medical health science การแพทย์ เสาธง',
+      d: 'อาคารเรียน 3 ชั้นหลังเสาธง เป็นอาคารเรียนของนักเรียนชั้นมัธยมศึกษาปีที่ 5 เป็นที่เรียนของห้องเรียนพิเศษ MSP (วิทยาศาสตร์สุขภาพและการแพทย์) ม.4–6 และเป็นที่ตั้งกลุ่มสาระการเรียนรู้คณิตศาสตร์',
+      h: ['นักเรียน ม.5', 'ห้องเรียนพิเศษ MSP ม.4–6', 'กลุ่มสาระคณิตศาสตร์'],
+      ed: 'A three-storey classroom building behind the flagpole: home of the Mathayom 5 (Grade 11) classes, the MSP Medical and Health Science Program (M.4–6) and the Mathematics Department.',
+      eh: ['Mathayom 5 classes', 'MSP programme (M.4–6)', 'Mathematics Department'] },
+    { id: 'b3', z: 2, n: 'อาคาร 3', en: 'Building 3', th: 'อาคาร 3', tour: 0, ph: 'b3',
+      k: 'building 3 admin office director ผู้อำนวยการ ผอ. กิจการนักเรียน บริหารทั่วไป การเงิน แผนงาน ม.2',
+      d: 'อาคารเรียน 3 ชั้น เป็นอาคารเรียนของนักเรียนชั้นมัธยมศึกษาปีที่ 2 ชั้นล่างเป็นห้องผู้อำนวยการโรงเรียน ห้องบริหารงานกิจการนักเรียน ห้องบริหารงานทั่วไป ห้องฝ่ายอำนวยการและการเงิน และห้องแผนงานโรงเรียน',
+      h: ['นักเรียน ม.2', 'ห้องผู้อำนวยการโรงเรียน', 'ห้องบริหารงานกิจการนักเรียน', 'ห้องบริหารงานทั่วไป', 'ห้องฝ่ายอำนวยการและการเงิน', 'ห้องแผนงานโรงเรียน'],
+      ed: 'A three-storey building for the Mathayom 2 (Grade 8) classes. The ground floor holds the school administration: the Director’s office, Student Affairs, General Administration, Administration & Finance, and School Planning.',
+      eh: ['Mathayom 2 classes', 'Director’s office', 'Student Affairs', 'General Administration', 'Administration & Finance', 'School Planning'] },
+    ...[1, 2, 5, 6].map(i => ({ id: 'b' + i, z: 2, n: 'อาคาร ' + i, en: 'Building ' + i, th: 'อาคาร ' + i, k: 'building ' + i, tour: 0,
       d: `อาคาร ${i} อาคารเรียนของโรงเรียน`, h: ['ห้องเรียน'], ed: `Building ${i}, a classroom building.`, eh: ['Classrooms'] })),
     { id: 'practice', z: 2, n: 'ศูนย์ซ่อมวัสดุอุปกรณ์', en: 'Equipment Repair Centre', th: 'ศูนย์ซ่อมวัสดุอุปกรณ์', k: 'repair equipment ซ่อม วัสดุ อุปกรณ์',
       d: 'ศูนย์ซ่อมบำรุงวัสดุและอุปกรณ์ของโรงเรียน', h: ['ซ่อมบำรุง', 'วัสดุอุปกรณ์'], ed: "The school's centre for repairing materials and equipment.", eh: ['Repairs', 'Equipment'] },
@@ -3401,7 +3792,7 @@ function buildWalkLoop(LY) {
     hintAuto: ['<b>เดินชมโรงเรียน</b><br>แตะจอยสติ๊กเพื่อหยุดและควบคุมเอง · ลากจอเพื่อหมุนกล้อง', '<b>Walking</b><br>Touch the joystick to stop and take control · drag to turn the camera'],
   };
   const BAR = { 'กล้องตามตัวละคร': 'Follow camera', 'เดินชมโรงเรียน': 'School tour', 'วิ่ง': 'Run', 'เชียร์': 'Cheer', 'สถานที่': 'Places' };
-  const LBL = { 'ศูนย์ซ่อมวัสดุอุปกรณ์': 'Equipment Repair Centre', 'ศาลาเจ้าพ่อไทรเงิน': 'Chao Pho Sai Ngoen Shrine', 'อาคารคหกรรม': 'Home Economics Building', 'อัฒจันทร์': 'Grandstand', 'น้ำพุหน้าป้ายโรงเรียน': 'Fountain & School Sign', 'ป้อมยาม': 'Guard House', 'โดมจุดรับ-ส่งนักเรียน': 'Student Drop-off',
+  const LBL = { 'อาคาร 4 นวรัช': 'Building 4 (Nawarat)', 'ศูนย์ซ่อมวัสดุอุปกรณ์': 'Equipment Repair Centre', 'ศาลาเจ้าพ่อไทรเงิน': 'Chao Pho Sai Ngoen Shrine', 'อาคารคหกรรม': 'Home Economics Building', 'อัฒจันทร์': 'Grandstand', 'น้ำพุหน้าป้ายโรงเรียน': 'Fountain & School Sign', 'ป้อมยาม': 'Guard House', 'โดมจุดรับ-ส่งนักเรียน': 'Student Drop-off',
     'จอ LED หน้าโรงเรียน': 'LED Notice Board', 'โรงจอดรถจักรยานยนต์นักเรียน': 'Motorbike Parking', 'เสาธง': 'Flagpole', 'พระพุทธรูปประจำโรงเรียน': "School's Buddha Image",
     'สนามฟุตบอล + ลู่วิ่ง': 'Football Field & Track', 'สนามฟุตซอล': 'Futsal Court', 'สนามบาสเกตบอล': 'Basketball Court', 'สนามเซปักตะกร้อ': 'Sepak Takraw Court',
     'ลานสเก็ตบอร์ด': 'Skate Park', 'ศาลาแห่งความฮักแพง พี่มีให้น้อง': 'Hug Phaeng Pavilion', 'ศาลารวมใจ 55 ปี เทาแดง 2561': '55th Anniversary Pavilion',
