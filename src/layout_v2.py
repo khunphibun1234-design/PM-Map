@@ -921,3 +921,17 @@ for _b in BUILDINGS:
         _c, _s = math.cos(_b['ang']), math.sin(_b['ang'])
         _w = lambda u, v: (_b['cx'] + _c * u - _s * v, _b['cz'] + _s * u + _c * v)
         NO_TREES = list(NO_TREES) + [[_w(9.0, 5.0), _w(17.0, 5.0), _w(17.0, 13.0), _w(9.0, 13.0)]]
+
+# 2026-12-10: ICT building — entrance path from the road, and no trees in front of the stone feature wall
+for _b in BUILDINGS:
+    if _b.get('type') == 'ict':
+        _c, _s = math.cos(_b['ang']), math.sin(_b['ang'])
+        _w = lambda u, v: (_b['cx'] + _c * u - _s * v, _b['cz'] + _s * u + _c * v)
+        NO_TREES = list(NO_TREES) + [[_w(3.9, 5.0), _w(8.7, 5.0), _w(8.7, 13.0), _w(3.9, 13.0)],
+                                     [_w(-19.0, 5.0), _w(-10.5, 5.0), _w(-10.5, 13.0), _w(-19.0, 13.0)]]
+
+# 2026-12-10: อาคาร 9 and อาคาร 10 rebuilt in the same style as อาคาร 7/8 (pink block, open ground floor you can walk under)
+for _b in BUILDINGS:
+    _n = _b.get('th', '')
+    if _n == 'อาคารเรียน 9': _b.update(type='pilotis', panel=9, floors=4, fh=3.6, wid=12.0)
+    elif _n.startswith('อาคารเรียน 10'): _b.update(type='pilotis', panel=10, floors=4, fh=3.6, wid=12.0)
