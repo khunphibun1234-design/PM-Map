@@ -122,6 +122,9 @@
   #card .bt{display:flex;gap:8px;margin-top:10px}
   #card .bt button{background:#2563eb;color:#fff;border:0;border-radius:10px;padding:7px 12px;font-weight:600}
   #card .bt button.g{background:#243049}
+  #warpFx{position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(circle at 50% 55%,rgba(255,255,255,.95),rgba(196,150,255,.55) 35%,rgba(147,51,234,0) 70%)}
+  #warpFx.on{animation:warp .7s ease-out}
+  @keyframes warp{0%{opacity:1}100%{opacity:0}}
   #card .x{position:absolute;right:8px;top:6px;background:transparent;border:0;color:#9aa6ba;font-size:18px}
   #hint{right:auto;left:50%;transform:translateX(-50%);top:12px;max-width:min(340px,calc(100vw - 150px));z-index:15}
   @media (max-width:700px){#hint{top:60px;max-width:calc(100vw - 24px)}}
@@ -178,8 +181,8 @@
   <button class="tg" id="tgRain">🌧️ ฝนตก <b>ปิด</b></button>
   <details><summary>โหมดแผนที่ (ขั้นสูง)</summary><div class="row" id="modes"></div></details>
 </div>
-<div id="card"><button class="x" id="cardX">✕</button><img id="cardPh" alt=""><div class="zn"><i id="cardDot"></i><span id="cardZone"></span></div><h3 id="cardTitle"></h3><p id="cardDesc"></p><div class="hl" id="cardHl"></div>
-  <div class="bt"><button id="cardOverview">🧭 ภาพรวม</button><button class="g" id="cardWalk">🚶 ให้ตัวละครเดินไป</button><button class="g" id="cardLink">🔗 ลิงก์</button></div><div id="tourBar"></div></div>
+<div id="warpFx"></div><div id="card"><button class="x" id="cardX">✕</button><img id="cardPh" alt=""><div class="zn"><i id="cardDot"></i><span id="cardZone"></span></div><h3 id="cardTitle"></h3><p id="cardDesc"></p><div class="hl" id="cardHl"></div>
+  <div class="bt"><button id="cardOverview">🧭 ภาพรวม</button><button id="cardWarp" style="background:#9333ea">✨ วาร์ปไปเลย</button><button class="g" id="cardWalk">🚶 ให้ตัวละครเดินไป</button><button class="g" id="cardLink">🔗 ลิงก์</button></div><div id="tourBar"></div></div>
 <canvas id="mini" width="320" height="320"></canvas>
 <div id="joy"><div id="knob"></div></div>
 <div id="hint"></div>
@@ -3766,7 +3769,7 @@ function buildWalkLoop(LY) {
   }
   if (sw) {   // detour up the stair of หอประชุมศรีวนาลัย, through the glass doors and down the aisle to face the stage
     const r = sw.route(); let k = 3, bd = 1e9; route.forEach((q, i) => { if (i < 3) return; const d = Math.hypot(q.x - r.out.x, q.z - r.out.z); if (d < bd) { bd = d; k = i; } });
-    const join = { x: route[k].x, z: route[k].z }, pth = r.path, last = pth[pth.length - 1], back = pth.slice(0, -1).reverse();
+    const join = { x: route[k].x, z: route[k].z }, pth = r.path.map((q, i) => i > 0 ? { ...q, up: true } : q), last = pth[pth.length - 1], back = pth.slice(0, -1).reverse();
     route.splice(k + 1, 0, r.out, ...pth.slice(0, -1), { ...last, stop: { look: r.look, t: 4.5, cheer: true } }, ...back, r.out, join);
   }
   { const h = LAYOUT.buildings.find(o => o.type === 'hall1f');
@@ -3812,6 +3815,22 @@ function buildWalkLoop(LY) {
     const stand = Math.max(0, dl - ((pl.len ? Math.max(pl.len, pl.wid) / 2 : pl.r || 4) + 3));
     const r = [{ x: P.x, z: P.z }, ...pick.map(q => ({ x: q.x, z: q.z })), { x: end.x + dx / dl * stand, z: end.z + dz / dl * stand, stop: { look: [pl.cx, pl.cz], t: 1.5 } }];
     r.oneShot = true; route = r; seg = 0; segT = 0; pause = 0; P.tourDone = false; P.auto = true; P.follow = true; snapCamera(); P.refreshUI();
+  };
+  // ---- warp: jump straight to a place (kids asked for it), landing on the walk path in front of it
+  P.warpTo = (pl) => {
+    if (!P.obj) return;
+    let best = null, bd = 1e9; for (const q of tourRoute) { if (q.up) continue; const d = Math.hypot(q.x - pl.cx, q.z - pl.cz); if (d < bd) { bd = d; best = q; } }
+    if (n4) n4.reset(); if (sw) sw.reset();
+    const dx = pl.cx - best.x, dz = pl.cz - best.z, dl = Math.hypot(dx, dz) || 1, R0 = (pl.len ? Math.max(pl.len, pl.wid) / 2 : pl.r || 4) + 3;
+    let tx = best.x, tz = best.z;
+    for (let k = Math.max(0, dl - R0); k > 0; k -= 0.5) { const x = best.x + dx / dl * k, z = best.z + dz / dl * k; if (!blocked(x, z)) { tx = x; tz = z; break; } }
+    P.auto = false; route = tourRoute; P.tourDone = false; pause = 0;
+    P.x = tx; P.z = tz; P.yaw = Math.atan2(pl.cx - tx, pl.cz - tz); P.lookAt = [pl.cx, pl.cz]; P.follow = true;
+    const y = groundY(P.x, P.z); P.obj.position.set(P.x, y, P.z); P.obj.rotation.y = P.yaw;
+    const fx = Math.sin(P.yaw), fz = Math.cos(P.yaw); camera.position.set(P.x - fx * 9, y + 5, P.z - fz * 9); controls.target.set(P.x, y + 1.2, P.z);
+    const fl = document.getElementById('warpFx'); if (fl) { fl.classList.remove('on'); void fl.offsetWidth; fl.classList.add('on'); }
+    if (P.actions.cheer) { P.cheering = 2.2; play('cheer', 0.2); }
+    P.refreshUI();
   };
   // ---- input
   const keys = {};
@@ -4100,7 +4119,7 @@ function buildWalkLoop(LY) {
     pre: [['🌅 เช้า', '☀️ กลางวัน', '🌇 เย็น', '🌙 กลางคืน'], ['🌅 Morning', '☀️ Day', '🌇 Evening', '🌙 Night']],
     labels: ['👁️ ป้ายชื่ออาคารลอย', '👁️ Floating labels'], spin: ['🔄 หมุนชมรอบโรงเรียน', '🔄 Orbit the school'], rain: ['🌧️ ฝนตก', '🌧️ Rain'],
     on: ['เปิด', 'On'], off: ['ปิด', 'Off'], adv: ['โหมดแผนที่ (ขั้นสูง)', 'Map modes (advanced)'],
-    cOverview: ['🧭 ภาพรวม', '🧭 Overview'], cWalk: ['🚶 ให้ตัวละครเดินไป', '🚶 Walk there'], cLink: ['🔗 ลิงก์', '🔗 Link'], copied: ['คัดลอกลิงก์แล้ว', 'Link copied'],
+    cOverview: ['🧭 ภาพรวม', '🧭 Overview'], cWalk: ['🚶 ให้ตัวละครเดินไป', '🚶 Walk there'], cWarp: ['✨ วาร์ปไปเลย', '✨ Warp there'], cLink: ['🔗 ลิงก์', '🔗 Link'], copied: ['คัดลอกลิงก์แล้ว', 'Link copied'],
     tourNow: ['🔊 กำลังบรรยาย {i}/{n}', '🔊 Narrating {i}/{n}'], stop: ['หยุด', 'Stop'],
     pickTag: ['โรงเรียนพิบูลมังสาหาร', 'Phibunmangsahan School'], pickH: ['เลือกตัวละครของคุณ', 'Choose your character'],
     pickP: ['คุณคือใคร? เลือก ครู ผู้ปกครอง หรือนักเรียน<br>แล้วเดินชมโรงเรียนแบบ 3 มิติได้เลย', 'Who are you? Pick teacher, parent or student,<br>then explore the school in 3D.'],
@@ -4161,7 +4180,7 @@ function buildWalkLoop(LY) {
     $('cardZone').textContent = zn(p.z); $('cardDot').style.background = ZONES[p.z][1]; $('cardTitle').textContent = pn(p);
     $('cardDesc').textContent = LANG === 'en' ? p.ed : p.d; $('cardHl').textContent = ((LANG === 'en' ? p.eh : p.h) || []).join('  ·  ');
     const ph = $('cardPh'); if (p.ph) { ph.src = assetUrl('photos/' + p.ph + '.jpg'); ph.alt = pn(p); ph.classList.add('on'); } else { ph.classList.remove('on'); ph.removeAttribute('src'); }
-    $('cardWalk').style.display = player && player.obj ? '' : 'none';
+    $('cardWalk').style.display = $('cardWarp').style.display = player && player.obj ? '' : 'none';
   }
   function select(p, opt = {}) {
     cur = p; highlight(p); if (!opt.noFly) flyPlace(p);
@@ -4170,11 +4189,12 @@ function buildWalkLoop(LY) {
     if (opt.fromList && narrow()) showPlaces(false);
     if (opt.walk && player && player.obj && player.walkTo) player.walkTo(p);
   }
-  window.__selectPlace = select;
+  window.__selectPlace = select; window.__places = PLACES;
   function closeCard() { $('card').classList.remove('on'); highlight(null); cur = null; document.querySelectorAll('#placeList .it').forEach(b => b.classList.remove('on')); syncMini(); }
   function overview() { stopTour(); closeCard(); if (player) { player.follow = false; player.refreshUI && player.refreshUI(); } fly('ภาพรวม'); }
   $('cardX').onclick = () => { stopTour(); closeCard(); };
   $('cardOverview').onclick = overview; $('btnOverview').onclick = () => { overview(); if (narrow()) showPlaces(false); };
+  $('cardWarp').onclick = () => { if (!cur || !player || !player.obj || !player.warpTo) return; stopTour(); player.warpTo(cur); closeCard(); };
   $('cardWalk').onclick = () => { if (!cur || !player || !player.obj || !player.walkTo) return; stopTour(); player.walkTo(cur); closeCard(); };
   $('cardLink').onclick = () => {
     if (!cur) return; const u = location.origin + location.pathname + '?p=' + cur.id;
@@ -4414,7 +4434,7 @@ function buildWalkLoop(LY) {
     document.querySelectorAll('#presets button').forEach((b, i) => b.textContent = UI.pre[L1 ? 1 : 0][i]);
     setTg(tgL, 'labels', state.labels); setTg(tgS, 'spin', state.spin); setTg(tgR, 'rain', rainOn);
     document.querySelector('#timep summary').textContent = tt('adv');
-    $('cardOverview').textContent = tt('cOverview'); $('cardWalk').textContent = tt('cWalk'); $('cardLink').textContent = tt('cLink');
+    $('cardOverview').textContent = tt('cOverview'); $('cardWalk').textContent = tt('cWalk'); $('cardWarp').textContent = tt('cWarp'); $('cardLink').textContent = tt('cLink');
     const pk = $('pick'); pk.querySelector('.tag').textContent = tt('pickTag'); pk.querySelector('h2').textContent = tt('pickH');
     if (!pk.dataset.scan) pk.querySelector('p').innerHTML = tt('pickP');
     for (const k of ['boy', 'girl', 'teacher_m', 'teacher_f', 'parent_m', 'parent_f']) pk.querySelector(`[data-kind=${k}] .lbl`).textContent = tt(k);
