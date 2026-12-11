@@ -1542,9 +1542,13 @@ function buildHall1F(b) {
 // strips; west wing with stacked windows and projecting slabs; low annex with vents; hedge + WELCOME letters
 function buildIEP(b) {
   const g = new THREE.Group(); g.position.set(b.cx, b.y - 0.3, b.cz); g.rotation.y = -b.ang; world.add(g);
+  // (2026-12-11) อาคาร 10 light/dark blue, อาคาร 9 light/dark green (same design, colours swapped)
+  const PALS = { 10: { '#f2a7b5': '#a9d3f0', '#f4adb9': '#acd6f2', '#cf5f63': '#2f6fa8', '#b54a51': '#245a8c', '#c8663f': '#2b67a0', '#e9c3b8': '#d4e8f6', '#f0b29b': '#b9ddf4', '#e39e88': '#97c4e6' },
+                 9: { '#f2a7b5': '#b3e2a5', '#f4adb9': '#b8e5aa', '#cf5f63': '#3f8f4a', '#b54a51': '#2f7339', '#c8663f': '#36803f', '#e9c3b8': '#d9efd1', '#f0b29b': '#c4e9b7', '#e39e88': '#a3d593' } };
+  const C = h => (b.type === 'pilotis' && PALS[b.panel] && PALS[b.panel][h]) || h;
   const S = b.mirror ? -1 : 1, ICT = b.sign === 'ICT', PLAIN = b.type === 'pilotis', fx = a => S < 0 ? [a[1], a[0], ...a.slice(2)] : a;   // mirror: tower at the east end
   const L = b.len, W = b.wid, FH = b.fh || 3.6, NF = b.floors || 4, PL = 0.45, TOP = PL + NF * FH, FZ = W / 2;
-  const pink = lam('#f2a7b5'), rose = lam('#cf5f63'), roseD = lam('#b54a51'), orange = lam('#c8663f'), soffit = lam('#e9c3b8'),
+  const pink = lam(C('#f2a7b5')), rose = lam(C('#cf5f63')), roseD = lam(C('#b54a51')), orange = lam(C('#c8663f')), soffit = lam(C('#e9c3b8')),
         conc = lam('#cbc6bd'), dark = lam('#3a3236'), hedgeM = lam('#3f6b35'), grass = lam('#5f8f3e');
   const box = (w, h, d, m, x, y, z) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), Array.isArray(m) ? fx(m) : m); o.position.set(S * x, y, z); o.castShadow = o.receiveShadow = true; g.add(o); return o; };
   const tex = (w, h, draw, rx = 1, ry = 1) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
@@ -1555,13 +1559,13 @@ function buildIEP(b) {
 
   // ---- corridor block: rooms core (upper 3 floors), corridor on the road side ----
   const corr = tex(256, 192, (x, w, h) => {                          // one bay of the corridor wall (peach, window band, room no.)
-    x.fillStyle = '#f0b29b'; x.fillRect(0, 0, w, h); x.fillStyle = '#e39e88'; x.fillRect(0, h - 26, w, 26);
+    x.fillStyle = C('#f0b29b'); x.fillRect(0, 0, w, h); x.fillStyle = C('#e39e88'); x.fillRect(0, h - 26, w, 26);
     x.fillStyle = '#5a4a4a'; x.fillRect(22, 58, 212, 74); x.fillStyle = '#7d93a0'; for (let i = 0; i < 6; i++) x.fillRect(28 + i * 35, 64, 30, 62);
     x.strokeStyle = '#3b3033'; x.lineWidth = 2; for (let i = 0; i < 6; i++) { x.beginPath(); x.moveTo(28 + i * 35, 64); x.lineTo(58 + i * 35, 126); x.moveTo(58 + i * 35, 64); x.lineTo(28 + i * 35, 126); x.stroke(); }
     x.fillStyle = '#fff'; x.fillRect(200, 30, 30, 18); x.fillStyle = '#333'; x.font = 'bold 13px sans-serif'; x.fillText((ICT ? '6' : PLAIN ? String(b.panel) : '7') + (20 + Math.floor(Math.random() * 9)), 202, 44);
   }, Math.round(ML / 4.5), NF - 1);
   const rear = tex(256, 192, (x, w, h) => {
-    x.fillStyle = '#f2a7b5'; x.fillRect(0, 0, w, h); x.fillStyle = '#cf5f63'; x.fillRect(0, h - 20, w, 20); x.fillRect(0, 0, 14, h); x.fillRect(w - 14, 0, 14, h);
+    x.fillStyle = C('#f2a7b5'); x.fillRect(0, 0, w, h); x.fillStyle = C('#cf5f63'); x.fillRect(0, h - 20, w, 20); x.fillRect(0, 0, 14, h); x.fillRect(w - 14, 0, 14, h);
     x.fillStyle = '#eef0f0'; x.fillRect(40, 50, 176, 92); x.fillStyle = '#8fa6b3'; for (let i = 0; i < 4; i++) x.fillRect(46 + i * 43, 56, 37, 80);
   }, Math.round(ML / 4.5), NF - 1);
   const CZ0 = -FZ + 0.2, CZ1 = 1.4;                                  // rooms from rear wall to corridor wall
@@ -1606,19 +1610,19 @@ function buildIEP(b) {
   // ---- stair tower with the "IEP Programme" panel ----
   const TW = TX1 - TX0, TH = TOP + 1.4, TCX = (TX0 + TX1) / 2;
   const panel = tex(512, 1024, (x, w, h) => {
-    x.fillStyle = '#f4adb9'; x.fillRect(0, 0, w, h);
+    x.fillStyle = C('#f4adb9'); x.fillRect(0, 0, w, h);
     x.strokeStyle = 'rgba(190,110,120,0.35)'; x.lineWidth = 2; for (let y = 8; y < h; y += 13) { x.beginPath(); x.moveTo(70, y); x.lineTo(w - 70, y); x.stroke(); }
     for (const gx of [8, w - 62]) { x.fillStyle = '#b9c3c8'; x.fillRect(gx, 0, 54, h);                  // glass-block strips
       x.strokeStyle = '#8e9aa0'; x.lineWidth = 1.5; for (let y = 0; y < h; y += 14) { x.beginPath(); x.moveTo(gx, y); x.lineTo(gx + 54, y); x.stroke(); }
       for (let k = 0; k < 4; k++) { x.beginPath(); x.moveTo(gx + k * 14, 0); x.lineTo(gx + k * 14, h); x.stroke(); }
-      x.fillStyle = '#f4adb9'; for (let f = 1; f < 5; f++) x.fillRect(gx, f * h / 4.5 - 10, 54, 22); }
-    x.fillStyle = '#c8663f'; x.fillRect(62, h - 90, w - 124, 90);                                     // orange base band
+      x.fillStyle = C('#f4adb9'); for (let f = 1; f < 5; f++) x.fillRect(gx, f * h / 4.5 - 10, 54, 22); }
+    x.fillStyle = C('#c8663f'); x.fillRect(62, h - 90, w - 124, 90);                                     // orange base band
     const grd = x.createLinearGradient(0, 150, 0, 260); grd.addColorStop(0, '#d7e3f2'); grd.addColorStop(0.5, '#6f8fc9'); grd.addColorStop(1, '#bccbe2');
     x.save(); x.translate(w / 2, 250); x.transform(1, 0, -0.22, 1, 0, 0);
     x.font = '900 150px Impact, "Arial Black", sans-serif'; x.textAlign = 'center'; x.fillStyle = '#4e5f80'; const big = ICT ? 'ICT' : PLAIN ? String(b.panel) : 'IEP'; x.fillText(big, 5, 5); x.fillStyle = grd; x.fillText(big, 0, 0); x.restore();
     const sub = ICT ? 'DEPARTMENT' : PLAIN ? 'BUILDING' : 'Programme'; x.font = `bold ${ICT ? 54 : 62}px Arial, sans-serif`; x.textAlign = 'center'; x.fillStyle = '#56657e'; x.fillText(sub, w / 2 + 3, 333); x.fillStyle = '#c3cede'; x.fillText(sub, w / 2, 330);
   });
-  const lines = tex(128, 128, (x, w, h) => { x.fillStyle = '#f4adb9'; x.fillRect(0, 0, w, h); x.strokeStyle = 'rgba(190,110,120,0.3)'; for (let y = 4; y < h; y += 8) { x.beginPath(); x.moveTo(0, y); x.lineTo(w, y); x.stroke(); } }, 3, 8);
+  const lines = tex(128, 128, (x, w, h) => { x.fillStyle = C('#f4adb9'); x.fillRect(0, 0, w, h); x.strokeStyle = 'rgba(190,110,120,0.3)'; for (let y = 4; y < h; y += 8) { x.beginPath(); x.moveTo(0, y); x.lineTo(w, y); x.stroke(); } }, 3, 8);
   const lm = new THREE.MeshLambertMaterial({ map: lines });
   const tower = new THREE.Mesh(new THREE.BoxGeometry(TW - 2.4, TH, W - 0.4), fx([lm, lm, rose, pink, new THREE.MeshLambertMaterial({ map: panel }), pink]));
   tower.position.set(S * TCX, TH / 2, 0); tower.castShadow = tower.receiveShadow = true; g.add(tower);
@@ -1628,7 +1632,7 @@ function buildIEP(b) {
   // ---- west wing: stacked windows on the front and west faces, projecting slabs ----
   const WX0 = -L / 2, WX1 = TX0, WD0 = -FZ + 0.4, WD1 = 2.4, WW = WX1 - WX0, WCX = (WX0 + WX1) / 2;
   const win = tex(256, 192, (x, w, h) => {
-    x.fillStyle = '#f2a7b5'; x.fillRect(0, 0, w, h); x.fillStyle = '#cf5f63'; x.fillRect(0, 0, 20, h); x.fillRect(w - 20, 0, 20, h);
+    x.fillStyle = C('#f2a7b5'); x.fillRect(0, 0, w, h); x.fillStyle = C('#cf5f63'); x.fillRect(0, 0, 20, h); x.fillRect(w - 20, 0, 20, h);
     x.fillStyle = '#f6f4ef'; x.fillRect(46, 40, 164, 104); x.fillStyle = '#9fb3bf'; for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) x.fillRect(52 + i * 39, 46 + j * 48, 34, 44);
     x.fillStyle = 'rgba(255,255,255,0.75)'; x.fillRect(52, 94, 152, 44);                                  // curtains
   }, 1, NF - 1);
