@@ -286,6 +286,7 @@ const raw = Uint8Array.from(atob(HEIGHT_B64), c => c.charCodeAt(0));
 const h16 = new Uint16Array(raw.buffer);
 const heights = new Float32Array(G * G);
 for (let i = 0; i < G * G; i++) heights[i] = LAYOUT.hmin + (h16[i] / 65535) * (LAYOUT.hmax - LAYOUT.hmin);
+const WALK_SURF = [];   // road / sidewalk ribbons the character stands on (feet were sinking where a ribbon spans a dip)
 function heightAt(x, z) {
   const fx = (x + HALF) / W * (G - 1), fz = (z + HALF) / W * (G - 1);
   const x0 = Math.max(0, Math.min(G - 2, Math.floor(fx))), z0 = Math.max(0, Math.min(G - 2, Math.floor(fz)));
@@ -3091,10 +3092,10 @@ for (const w of LAYOUT.walkways || []) {
   const kerbs = [], marks = [];      // [x, z, ang, len, wid, kind]
   R.forEach((r, ri) => {
     const D = dense(r, 1.0), h = r.half;
-    ribbon(D, -h, h, 0.1 + ri * 0.003, asphaltM, 6);   // tiny per-road lift so crossing roads don't flicker
+    WALK_SURF.push(ribbon(D, -h, h, 0.1 + ri * 0.003, asphaltM, 6));   // tiny per-road lift so crossing roads don't flicker
     if (r.walk > 0) for (const sd of [-1, 1]) {
       const o0 = sd > 0 ? h + 0.15 : -h - r.walk, o1 = sd > 0 ? h + r.walk : -h - 0.15;
-      ribbon(D, o0, o1, 0.1, paveM, 2, (x, z) => nearJ(x, z, -0.5) || !insideBound(x, z));
+      WALK_SURF.push(ribbon(D, o0, o1, 0.1, paveM, 2, (x, z) => nearJ(x, z, -0.5) || !insideBound(x, z)));
     }
     // kerb blocks along both edges (alternating red / white), every 0.6 m
     if (r.walk > 0 || r.marks !== 'none') {
@@ -3744,7 +3745,20 @@ function buildWalkLoop(LY) {
       const dx = x - pb.cx, dz = z - pb.cz, ca = Math.cos(pb.ang), sa = Math.sin(pb.ang), lx = dx * ca + dz * sa, lz = -dx * sa + dz * ca;
       if (Math.abs(lx) < pb.len / 2 + 0.6 && Math.abs(lz - 0.2) < pb.wid / 2 + 0.7) return Math.max(y, pb.y - 0.3 + 0.45); }
     if (dome) { const dx = x - dome.cx, dz = z - dome.cz, ca = Math.cos(dome.ang), sa = Math.sin(dome.ang); if (Math.abs(dx * ca + dz * sa) < dome.len / 2 - 0.5 && Math.abs(-dx * sa + dz * ca) < dome.wid / 2 + 1) y = dome.y - 0.3 + 0.45; }
-    return y;
+    return Math.max(y, surfY(x, z, y));
+  }
+  // top of the road / sidewalk ribbon under (x, z), if any (ray straight down, only through ribbons whose box contains the point)
+  const downRay = new THREE.Raycaster(), rayO = new THREE.Vector3(), rayD = new THREE.Vector3(0, -1, 0);
+  function surfY(x, z, y0) {
+    let best = -1e9;
+    for (const m of WALK_SURF) {
+      const bb = m.geometry.boundingBox || (m.geometry.computeBoundingBox && m.geometry.computeBoundingBox(), m.geometry.boundingBox);
+      if (bb && bb.min && (x < bb.min.x || x > bb.max.x || z < bb.min.z || z > bb.max.z)) continue;
+      rayO.set(x, y0 + 5, z); downRay.set(rayO, rayD); downRay.far = 7;
+      const h = downRay.intersectObject ? downRay.intersectObject(m, false) : [];
+      if (h && h.length && h[0].point && h[0].point.y > best) best = h[0].point.y;
+    }
+    return best;
   }
   // ---- school tour route (walks on the left side of the roads, Thai traffic side) with stops
   // start spot: on the sidewalk in front of the fountain, facing the school sign
