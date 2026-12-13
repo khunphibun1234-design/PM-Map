@@ -47,6 +47,10 @@
   #loading{position:fixed;inset:0;display:grid;place-items:center;font-size:14px;color:#4a5260}
   #joy{position:fixed;left:18px;bottom:calc(var(--barH,170px) + 18px);width:118px;height:118px;border-radius:50%;background:rgba(255,255,255,.28);border:2px solid rgba(255,255,255,.75);backdrop-filter:blur(4px);touch-action:none;display:none;z-index:5}
   #joy.on{display:block}
+  #carBtn{position:fixed;left:150px;bottom:calc(var(--barH,170px) + 46px);display:none;z-index:6;border:0;border-radius:999px;padding:12px 18px;font:700 17px system-ui,sans-serif;color:#fff;background:#e0362c;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+  #carBtn.on{display:block}
+  #carSpd{position:fixed;left:150px;bottom:calc(var(--barH,170px) + 104px);display:none;z-index:6;padding:6px 12px;border-radius:10px;background:rgba(20,28,40,.8);color:#fff;font:700 15px system-ui,sans-serif}
+  #carSpd.on{display:block}
   #knob{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:rgba(20,24,31,.78);box-shadow:0 4px 12px rgba(0,0,0,.3)}
   #hint{position:fixed;right:12px;top:12px;max-width:min(300px,calc(100vw - 24px));background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:12px;color:#4a5260;display:none;line-height:1.45;box-shadow:0 6px 24px rgba(0,0,0,.12)}
   #hint.on{display:block}
@@ -192,7 +196,7 @@
 <div id="warpFx"></div><div id="card"><button class="x" id="cardX">✕</button><img id="cardPh" alt=""><div class="zn"><i id="cardDot"></i><span id="cardZone"></span></div><h3 id="cardTitle"></h3><p id="cardDesc"></p><div class="hl" id="cardHl"></div>
   <div class="bt"><button id="cardOverview">🧭 ภาพรวม</button><button id="cardWarp" style="background:#9333ea">✨ วาร์ปไปเลย</button><button class="g" id="cardWalk">🚶 ให้ตัวละครเดินไป</button><button class="g" id="cardLink">🔗 ลิงก์</button></div><div id="tourBar"></div></div>
 <canvas id="mini" width="320" height="320"></canvas>
-<div id="joy"><div id="knob"></div></div>
+<div id="joy"><div id="knob"></div></div><button id="carBtn"></button><div id="carSpd"></div>
 <div id="hint"></div>
 <div id="pick"><div class="card">
   <span class="tag">โรงเรียนพิบูลมังสาหาร</span>
@@ -3592,6 +3596,7 @@ function buildWalkLoop(LY) {
   function blocked(x, z) {
     if (n4) { const r = n4.block(x, z); if (r !== undefined) return r; }
     if (sw) { const r = sw.block(x, z); if (r !== undefined) return r; }
+    if (P.carBlock && P.carBlock(x, z)) return true;
     if (B.length && !inPoly(x, z)) return true;
     for (const [x0, z0, ux, uz, len] of fenceRuns) if (segDist(x, z, x0, z0, x0 + ux * len, z0 + uz * len) < 0.55) return true;
     for (const b of boxes) { const dx = x - b.cx, dz = z - b.cz; if (Math.abs(dx * b.ca + dz * b.sa) < b.hl && Math.abs(-dx * b.sa + dz * b.ca) < b.hw) return true; }
@@ -3845,6 +3850,7 @@ function buildWalkLoop(LY) {
   // ---- warp: jump straight to a place (kids asked for it), landing on the walk path in front of it
   P.warpTo = (pl) => {
     if (!P.obj) return;
+    if (P.car && P.exitCar) P.exitCar();
     let best = null, bd = 1e9; for (const q of tourRoute) { if (q.up) continue; const d = Math.hypot(q.x - pl.cx, q.z - pl.cz); if (d < bd) { bd = d; best = q; } }
     if (n4) n4.reset(); if (sw) sw.reset();
     const dx = pl.cx - best.x, dz = pl.cz - best.z, dl = Math.hypot(dx, dz) || 1, R0 = (pl.len ? Math.max(pl.len, pl.wid) / 2 : pl.r || 4) + 3;
@@ -3947,9 +3953,108 @@ function buildWalkLoop(LY) {
   // ---- per-frame update
   const clock = new THREE.Clock();
   let lastT = new THREE.Vector3();
+  // ---- drivable cars (2026-12-13): parked inside the school; walk up, press "ขึ้นรถ", drive on the school roads only
+  const DRIVE = (() => {
+    const RD = (LAYOUT.roads || []).filter(r => r.marks !== 'ring');   // the outer ring road (public traffic) is off limits
+    const segs = []; for (const r of RD) { const p = r.pts; for (let i = 0; i < p.length - 1; i++) segs.push([p[i][0], p[i][1], p[i + 1][0], p[i + 1][1], r.half]); if (r.closed) segs.push([p[p.length - 1][0], p[p.length - 1][1], p[0][0], p[0][1], r.half]); }
+    const onRoad = (x, z, m = 0.55) => { for (const [ax, az, bx, bz, h] of segs) if (segDist(x, z, ax, az, bx, bz) < h - m) return true; return false; };
+    const KIND = { sedan: { len: 4.5, wid: 1.85, col: '#c8ccd0' }, suv: { len: 4.7, wid: 1.9, col: '#2c4a7a' }, truck: { len: 5.3, wid: 1.9, col: '#f4f4f4' }, bus: { len: 7.2, wid: 2.3, col: '#d9a520' } };
+    // parking spots on the kerb side of school roads: [road index in LAYOUT.roads, segment, t, side, kind]
+    const SPOTS = [[2, 6, 0.62, 1, 'sedan'], [2, 6, 0.8, 1, 'suv'], [6, 0, 0.18, -1, 'truck'], [1, 6, 0.35, 1, 'bus']];
+    const cars = [];
+    for (const [ri, si, t, side, kind] of SPOTS) {
+      const r = (LAYOUT.roads || [])[ri]; if (!r || !r.pts[si + 1]) continue;
+      const [ax, az] = r.pts[si], [bx, bz] = r.pts[si + 1], L = Math.hypot(bx - ax, bz - az), dx = (bx - ax) / L, dz = (bz - az) / L, o = side * (r.half - KIND[kind].wid / 2 - 0.35);
+      const c = { kind, len: KIND[kind].len, wid: KIND[kind].wid, x: ax + dx * L * t - dz * o, z: az + dz * L * t + dx * o, yaw: Math.atan2(dx, dz), v: 0, g: new THREE.Group() };
+      const bx0 = new THREE.Mesh(new THREE.BoxGeometry(c.len, 1.0, c.wid).translate(0, 0.8, 0), lam(KIND[kind].col));
+      const cab = new THREE.Mesh(new THREE.BoxGeometry(c.len * 0.55, 0.75, c.wid * 0.9).translate(-0.2, 1.65, 0), lam('#2a3138')); c.box = [bx0, cab]; c.g.add(bx0, cab);
+      world.add(c.g); cars.push(c);
+    }
+    const place = c => { c.g.position.set(c.x, groundY(c.x, c.z), c.z); c.g.rotation.y = c.yaw - Math.PI / 2; };   // model front is +x
+    cars.forEach(place);
+    (async () => {   // swap the block stand-ins for the real car models once they are downloaded
+      await new Promise(ok => setTimeout(ok, 3500));
+      for (const kind of Object.keys(KIND)) {
+        try {
+          const mine = cars.filter(c => c.kind === kind); if (!mine.length) continue;
+          const buf = await assetBuf('car_' + kind + '.glb'); const gltf = await new Promise((ok, no) => new GLTFLoader().parse(buf, '', ok, no));
+          let src = null; gltf.scene.traverse(o => { if (o.isMesh && !src) src = o; }); if (!src) continue;
+          const geo = src.geometry.clone(); geo.computeBoundingBox(); const bb = geo.boundingBox, k = KIND[kind].len / (bb.max.x - bb.min.x);
+          geo.translate(-(bb.min.x + bb.max.x) / 2, -bb.min.y, -(bb.min.z + bb.max.z) / 2).rotateY(Math.PI).scale(k, k, k * 0.86);
+          for (const c of mine) { const m = new THREE.Mesh(geo, src.material); m.castShadow = true; c.box.forEach(b => c.g.remove(b)); c.g.add(m); }
+        } catch (e) { console.warn('drive car', kind, e); }
+      }
+    })();
+    const hits = (c, x, z, yaw) => {   // would the car body at (x, z, yaw) leave the road or hit something?
+      const fx = Math.sin(yaw), fz = Math.cos(yaw), rx = -fz, rz = fx;
+      if (!onRoad(x, z, 0.5)) return true;                       // the centre stays on the asphalt
+      for (const a of [-0.45, 0, 0.45]) for (const b of [-1, 1]) {
+        const px = x + fx * c.len * a + rx * b * c.wid * 0.4, pz = z + fz * c.len * a + rz * b * c.wid * 0.4;
+        if (!onRoad(px, pz, -0.8)) return true;   // corners may brush the kerb / sidewalk edge
+        for (const o of cars) { if (o === c) continue; const dx = px - o.x, dz = pz - o.z, u = dx * Math.sin(o.yaw) + dz * Math.cos(o.yaw), v = -dx * Math.cos(o.yaw) + dz * Math.sin(o.yaw);
+          if (Math.abs(u) < o.len / 2 + 0.3 && Math.abs(v) < o.wid / 2 + 0.3) return true; }
+      }
+      return false;
+    };
+    P.carBlock = (x, z) => {   // parked cars are solid for walkers
+      for (const c of cars) { if (c === P.car) continue; const dx = x - c.x, dz = z - c.z, u = dx * Math.sin(c.yaw) + dz * Math.cos(c.yaw), v = -dx * Math.cos(c.yaw) + dz * Math.sin(c.yaw);
+        if (Math.abs(u) < c.len / 2 + 0.25 && Math.abs(v) < c.wid / 2 + 0.25) return true; }
+      return false;
+    };
+    const near = () => { let best = null, bd = 1e9; for (const c of cars) { const d = Math.hypot(P.x - c.x, P.z - c.z) - c.len / 2; if (d < bd) { bd = d; best = c; } } return bd < 2.6 ? best : null; };
+    const btn = document.getElementById('carBtn'), spd = document.getElementById('carSpd'), isEn = () => { try { return localStorage.getItem('pmLang') === 'en'; } catch (e) { return false; } };
+    const enter = c => { P.car = c; c.v = 0; P.obj.visible = false; P.follow = true; P.auto = false; P.refreshUI(); };
+    const exit = () => {
+      const c = P.car; if (!c) return; c.v = 0; P.car = null;
+      const fx = Math.sin(c.yaw), fz = Math.cos(c.yaw), rx = -fz, rz = fx;
+      for (const [a, b] of [[0, 1], [0, -1], [-1, 0], [1, 0]]) {   // driver side (right-hand drive) first, then the other side, behind, in front
+        const x = c.x + rx * b * (c.wid / 2 + 0.9) + fx * a * (c.len / 2 + 1.0), z = c.z + rz * b * (c.wid / 2 + 0.9) + fz * a * (c.len / 2 + 1.0);
+        if (!blocked(x, z)) { P.x = x; P.z = z; break; }
+      }
+      P.yaw = c.yaw; P.obj.visible = true; spd.classList.remove('on'); P.refreshUI();
+    };
+    btn.onclick = () => { if (!P.obj) return; if (P.car) exit(); else { const c = near(); if (c) enter(c); } };
+    let lastNear = null;
+    P.exitCar = exit;
+    return {
+      exit, cars, onRoad, hits, btn,
+      ui() {   // show the enter / leave button when it makes sense
+        const c = P.obj && !P.auto ? (P.car || near()) : null;
+        if (c !== lastNear || btn.dataset.in !== String(!!P.car)) { lastNear = c; btn.dataset.in = String(!!P.car);
+          btn.textContent = P.car ? (isEn() ? '🚶 Get out' : '🚶 ลงรถ') : (isEn() ? '🚗 Get in' : '🚗 ขึ้นรถ'); }
+        btn.classList.toggle('on', !!c);
+      },
+      drive(dt) {
+        const c = P.car;
+        let ix = jx, iy = jy;
+        if (keys['a'] || keys['arrowleft']) ix -= 1; if (keys['d'] || keys['arrowright']) ix += 1;
+        if (keys['w'] || keys['arrowup']) iy += 1; if (keys['s'] || keys['arrowdown']) iy -= 1;
+        ix = Math.max(-1, Math.min(1, ix)); iy = Math.max(-1, Math.min(1, iy));
+        const VMAX = c.kind === 'bus' ? 5.5 : 7.0, VREV = -2.5;                  // school zone: about 20-25 km/h
+        const want = iy > 0.1 ? iy * VMAX : iy < -0.1 ? (c.v > 0.3 ? 0 : -iy * VREV) : 0;
+        const acc = (want === 0 || Math.sign(want) !== Math.sign(c.v)) && Math.abs(c.v) > 0.05 ? 6.0 : 2.4;
+        c.v += Math.max(-acc * dt, Math.min(acc * dt, want - c.v));
+        const turn = -ix * Math.min(1, Math.abs(c.v) / 2.5) * (c.v >= 0 ? 1 : -1) * (c.kind === 'bus' ? 0.55 : 0.8);
+        const ny = c.yaw + turn * dt, nx = c.x + Math.sin(ny) * c.v * dt, nz = c.z + Math.cos(ny) * c.v * dt;
+        if (!hits(c, nx, nz, ny)) { c.x = nx; c.z = nz; c.yaw = ny; }
+        else if (!hits(c, c.x, c.z, ny)) { c.yaw = ny; c.v *= 0.3; }
+        else c.v = 0;
+        place(c);
+        P.x = c.x; P.z = c.z; P.yaw = c.yaw;
+        spd.textContent = Math.round(Math.abs(c.v) * 3.6) + (isEn() ? ' km/h' : ' กม./ชม.'); spd.classList.add('on');
+        const y = c.g.position.y, tgt = new THREE.Vector3(c.x, y + 1.6, c.z);
+        if (!anim) { camera.position.add(tgt.clone().sub(controls.target)); controls.target.copy(tgt);
+          if (performance.now() > userOrbit) camera.position.lerp(new THREE.Vector3(c.x - Math.sin(c.yaw) * (c.len + 8), y + 5.5, c.z - Math.cos(c.yaw) * (c.len + 8)), Math.min(1, dt * 1.5)); }
+      },
+    };
+  })();
+  window.__drive = DRIVE;
   updaters.push(() => {
     const dt = Math.min(0.05, clock.getDelta());
     if (!P.obj) return;
+    if (P.car && P.auto) DRIVE.exit();
+    DRIVE.ui();
+    if (P.car) { DRIVE.drive(dt); return; }
     let moving = false, speed = 0, dirx = 0, dirz = 0;
     if (P.cheering > 0) {
       P.cheering -= dt;
