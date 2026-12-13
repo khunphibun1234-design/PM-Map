@@ -51,7 +51,16 @@
   #carBtn.on{display:block}
   #carSpd{position:fixed;left:150px;bottom:calc(var(--barH,170px) + 104px);display:none;z-index:6;padding:6px 12px;border-radius:10px;background:rgba(20,28,40,.8);color:#fff;font:700 15px system-ui,sans-serif}
   #carSpd.on{display:block}
-  #online{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 12px);display:none;z-index:7;padding:6px 12px;border-radius:999px;background:rgba(15,23,42,.82);color:#fff;font:700 13px system-ui,sans-serif;pointer-events:none}
+  #online{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 12px);display:none;z-index:7;padding:7px 14px;border-radius:999px;border:0;background:rgba(15,23,42,.82);color:#fff;font:700 13px system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+  #netPanel{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 52px);display:none;z-index:30;width:min(320px,90vw);padding:16px;border-radius:16px;background:#fff;color:#1e293b;box-shadow:0 10px 30px rgba(0,0,0,.35);font:15px system-ui,sans-serif}
+  #netPanel.on{display:flex;flex-direction:column;gap:10px}
+  #netPanel .row{display:flex;gap:8px;align-items:center}
+  #netPanel input[type=checkbox]{width:22px;height:22px}
+  #netPanel #netRoom{display:block;width:100%;margin-top:4px;padding:9px 12px;border-radius:10px;border:2px solid #cbd5e1;font:600 16px system-ui,sans-serif;box-sizing:border-box}
+  #netPanel small{color:#64748b;line-height:1.4}
+  #netPanel .btns{display:flex;gap:8px;justify-content:flex-end}
+  #netPanel .btns button{border:0;border-radius:10px;padding:9px 16px;font:700 15px system-ui,sans-serif;background:#e2e8f0}
+  #netPanel #netOk{background:#2563eb;color:#fff}
   #online.on{display:block}
   #emo{position:fixed;left:14px;bottom:calc(var(--barH,170px) + 146px);display:none;z-index:6;gap:6px;flex-direction:column}
   #emo.on{display:flex}
@@ -202,7 +211,7 @@
 <div id="warpFx"></div><div id="card"><button class="x" id="cardX">✕</button><img id="cardPh" alt=""><div class="zn"><i id="cardDot"></i><span id="cardZone"></span></div><h3 id="cardTitle"></h3><p id="cardDesc"></p><div class="hl" id="cardHl"></div>
   <div class="bt"><button id="cardOverview">🧭 ภาพรวม</button><button id="cardWarp" style="background:#9333ea">✨ วาร์ปไปเลย</button><button class="g" id="cardWalk">🚶 ให้ตัวละครเดินไป</button><button class="g" id="cardLink">🔗 ลิงก์</button></div><div id="tourBar"></div></div>
 <canvas id="mini" width="320" height="320"></canvas>
-<div id="joy"><div id="knob"></div></div><button id="carBtn"></button><div id="carSpd"></div><div id="online"></div><div id="emo"><button data-e="👋">👋</button><button data-e="😄">😄</button><button data-e="👍">👍</button><button data-e="❤️">❤️</button><button data-e="🎉">🎉</button></div>
+<div id="joy"><div id="knob"></div></div><button id="carBtn"></button><div id="carSpd"></div><button id="online"></button><div id="netPanel"><b>👥 เล่นออนไลน์</b><label class="row"><input type="checkbox" id="netOn"> ให้คนอื่นเห็นฉัน และฉันเห็นคนอื่น</label><label>รหัสห้อง (ไม่บังคับ)<input id="netRoom" maxlength="10" placeholder="เช่น ม2-3" autocomplete="off"></label><small>ใส่รหัสเดียวกัน = เห็นกันเฉพาะในห้อง · เว้นว่าง = ทั้งโรงเรียน<br>อย่าใช้ชื่อจริงนามสกุลเป็นชื่อเล่นนะ</small><div class="btns"><button id="netX">ยกเลิก</button><button id="netOk">ตกลง</button></div></div><div id="emo"><button data-e="👋">👋</button><button data-e="😄">😄</button><button data-e="👍">👍</button><button data-e="❤️">❤️</button><button data-e="🎉">🎉</button></div>
 <div id="hint"></div>
 <div id="pick"><div class="card">
   <span class="tag">โรงเรียนพิบูลมังสาหาร</span>
@@ -4067,7 +4076,7 @@ function buildWalkLoop(LY) {
     const KINDS = ['boy', 'girl', 'teacher_m', 'teacher_f', 'parent_m', 'parent_f'], ROLE = { boy: 'นักเรียน', girl: 'นักเรียน', teacher_m: 'คุณครู', teacher_f: 'คุณครู', parent_m: 'ผู้ปกครอง', parent_f: 'ผู้ปกครอง' };
     const me = Math.random().toString(36).slice(2, 10), others = new Map(), MAXSHOW = 15;
     const badge = document.getElementById('online'), emoBar = document.getElementById('emo');
-    let ch = null, started = false, last = { t: 0, x: 0, z: 0, r: 0, a: -1, c: '' }, lastEmo = 0, SkU = null;
+    let ch = null, sbc = null, connecting = false, last = { t: 0, x: 0, z: 0, r: 0, a: -1, c: '' }, lastEmo = 0, SkU = null;
     const gltfCache = {};
     const loadKind = (k) => gltfCache[k] || (gltfCache[k] = (async () => {
       if (!SkU) SkU = await import('three/addons/utils/SkeletonUtils.js');
@@ -4104,13 +4113,27 @@ function buildWalkLoop(LY) {
       Object.assign(o, { tx: p.x, tz: p.z, ty: p.y, tr: p.r, a: p.a | 0, c: typeof p.c === 'string' ? p.c.slice(0, 8) : '', seen: performance.now() });
       if (o.x === undefined) { o.x = p.x; o.z = p.z; o.y = p.y; o.r = p.r; }
     };
-    const refreshBadge = () => { const n = others.size + 1; badge.textContent = `🟢 ออนไลน์ ${n} คน`; badge.classList.add('on'); };
+    // settings: online on/off + optional room code (only people with the same code see each other)
+    const cleanRoom = s => String(s || '').replace(/[^\u0E00-\u0E7Fa-zA-Z0-9-]/g, '').slice(0, 10);
+    const getS = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } }, setS = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+    let enabled = getS('pmOnline', '1') === '1', room = cleanRoom(getS('pmRoom', ''));
+    const refreshBadge = () => {
+      badge.classList.add('on');
+      if (!enabled) { badge.textContent = '⚪ ออฟไลน์ · แตะเพื่อตั้งค่า'; return; }
+      if (!ch) { badge.textContent = connecting ? '🟡 กำลังเชื่อมต่อ…' : '⚪ ออฟไลน์'; return; }
+      badge.textContent = `🟢 ${room ? 'ห้อง ' + room : 'ทั้งโรงเรียน'} · ${others.size + 1} คน`;
+    };
+    const stop = async () => {
+      const c = ch; ch = null; for (const id of [...others.keys()]) drop(id);
+      try { if (c) { await c.untrack(); await c.unsubscribe(); } if (sbc && c) sbc.removeChannel(c); } catch (e) {}
+      emoBar.classList.remove('on'); refreshBadge();
+    };
     const start = async () => {
-      if (started) return; started = true;
+      if (ch || connecting || !enabled) return; connecting = true; refreshBadge();
       try {
         const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
-        const sb = createClient(SB_URL, SB_KEY, { realtime: { params: { eventsPerSecond: 10 } } });
-        ch = sb.channel('pm-map-world', { config: { broadcast: { self: false }, presence: { key: me } } });
+        sbc = sbc || createClient(SB_URL, SB_KEY, { realtime: { params: { eventsPerSecond: 10 } } });
+        const c = sbc.channel(room ? 'pm-map-room-' + Array.from(new TextEncoder().encode(room.toLowerCase()), b => b.toString(16).padStart(2, '0')).join('') : 'pm-map-world', { config: { broadcast: { self: false }, presence: { key: me } } }); ch = c;
         ch.on('broadcast', { event: 'p' }, ({ payload }) => onPos(payload));
         ch.on('broadcast', { event: 'e' }, ({ payload }) => { const o = payload && others.get(payload.i); if (o && o.obj && EMO.includes(payload.e)) showEmo(o, payload.e); });
         ch.on('presence', { event: 'sync' }, () => {
@@ -4120,10 +4143,20 @@ function buildWalkLoop(LY) {
           for (const id of [...others.keys()]) if (!st[id]) drop(id);
           refreshBadge();
         });
-        ch.subscribe(async (s) => { if (s === 'SUBSCRIBED') { await ch.track({ k: P.kind, n: clean(localStorage.getItem('pmNick') || '') }); refreshBadge(); last.t = 0; } });
+        c.subscribe(async (s) => { if (s === 'SUBSCRIBED' && ch === c) { await c.track({ k: P.kind, n: clean(getS('pmNick', '')) }); refreshBadge(); last.t = 0; } });
         emoBar.classList.add('on');
-      } catch (e) { console.warn('online off', e); badge.textContent = '⚪ ออฟไลน์'; badge.classList.add('on'); }
+      } catch (e) { console.warn('online off', e); ch = null; }
+      connecting = false; refreshBadge();
     };
+    // the badge opens a small panel: online switch + room code
+    const panel = document.getElementById('netPanel'), sw0 = document.getElementById('netOn'), rin = document.getElementById('netRoom');
+    badge.onclick = () => { sw0.checked = enabled; rin.value = room; panel.classList.toggle('on'); };
+    document.getElementById('netOk').onclick = async () => {
+      const en = sw0.checked, rm = cleanRoom(rin.value); panel.classList.remove('on');
+      const changed = en !== enabled || rm !== room; enabled = en; room = rm; setS('pmOnline', en ? '1' : '0'); setS('pmRoom', rm);
+      if (changed) { await stop(); if (enabled) start(); } refreshBadge();
+    };
+    document.getElementById('netX').onclick = () => panel.classList.remove('on');
     emoBar.querySelectorAll('[data-e]').forEach(b => b.onclick = () => {
       const e = b.dataset.e, now = performance.now(); if (!EMO.includes(e) || now - lastEmo < 1200 || !P.obj) return; lastEmo = now;
       mine.obj = P.car ? P.car.g : P.obj; showEmo(mine, e); if (ch) ch.send({ type: 'broadcast', event: 'e', payload: { i: me, e } });
@@ -4131,7 +4164,7 @@ function buildWalkLoop(LY) {
     window.__others = () => [...others.values()].filter(o => o.x !== undefined);
     return {
       tick(dt) {
-        if (!P.obj) return; if (!started) start();
+        if (!P.obj) return; if (enabled && !ch && !connecting && !this.tried) { this.tried = true; start(); }
         const now = performance.now();
         // send my position: twice a second while moving, every 5 s when standing still
         const a = P.car ? 1 : P.cheering > 0 ? 3 : P.current === P.actions.run ? 2 : P.current === P.actions.walk ? 1 : 0, cK = P.car ? P.car.kind : '';
