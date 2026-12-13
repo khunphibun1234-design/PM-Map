@@ -64,6 +64,9 @@
   #online.on{display:block}
   #emo{position:fixed;left:14px;bottom:calc(var(--barH,170px) + 146px);display:none;z-index:6;gap:6px;flex-direction:column}
   #emo.on{display:flex}
+  body.net #hint{top:calc(env(safe-area-inset-top,0px) + 54px)}
+  #online{z-index:16}
+  @media (max-height:560px){ #emo{flex-direction:row;left:150px;bottom:calc(var(--barH,120px) + 12px)} #emo button{width:38px;height:38px;font-size:19px} #carBtn{left:auto;right:180px} #carSpd{left:auto;right:180px} }
   #emo button{width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.88);font-size:22px;box-shadow:0 3px 10px rgba(0,0,0,.25)}
   #pick .nick{display:block;margin:10px auto 4px;width:min(260px,90%);padding:10px 14px;border-radius:12px;border:2px solid #cbd5e1;font:600 16px system-ui,sans-serif;text-align:center}
   #knob{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:rgba(20,24,31,.78);box-shadow:0 4px 12px rgba(0,0,0,.3)}
@@ -4099,12 +4102,27 @@ function buildWalkLoop(LY) {
         const cw = clip('Walking_Woman', 'Walking', 'walking_2_inplace'), cr = clip('Running') || cw, cc = clip('Motivational_Cheer', 'Long_Breathe_and_Look_Around', 'Hand_on_Hip_Gesture'), ci = clip('Short_Breathe_and_Look_Around', 'Idle_02', 'Idle_3', 'Talk_with_Left_Hand_on_Hip');
         const acts = [ci ? mixer.clipAction(lock(ci)) : null, mixer.clipAction(lock(cw)), mixer.clipAction(lock(cr)), cc ? mixer.clipAction(lock(cc)) : null];
         const tag = nameTag(o.n || ROLE[o.k] || 'ผู้มาเยือน'); tag.position.set(0, 2.15, 0); obj.add(tag);
-        const car = new THREE.Group(); car.add(new THREE.Mesh(new THREE.BoxGeometry(4.4, 1.0, 1.85).translate(0, 0.8, 0), lam('#7c3aed')), new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.75, 1.7).translate(-0.2, 1.65, 0), lam('#2a3138')));
+        const car = new THREE.Group(); car.body = new THREE.Group(); car.add(car.body);
         const ctag = nameTag(o.n || ROLE[o.k] || 'ผู้มาเยือน'); ctag.position.set(0, 3.1, 0); car.add(ctag); car.visible = false; world.add(car);
         Object.assign(o, { obj, mixer, acts, cur: null, car, tag });
         obj.position.set(o.x, o.y, o.z); scene.add(obj);
       } catch (e) { console.warn('online avatar', e); }
       o.building = false;
+    };
+    // remote players' cars: the same real car models as the parked ones (sedan / SUV / pickup / bus)
+    const CARLEN = { sedan: 4.5, suv: 4.7, truck: 5.3, bus: 7.2 }, carCache = {};
+    const carModel = (k) => carCache[k] || (carCache[k] = (async () => {
+      const buf = await assetBuf('car_' + k + '.glb'); const gltf = await new Promise((ok, no) => new GLTFLoader().parse(buf, '', ok, no));
+      let src = null; gltf.scene.traverse(m => { if (m.isMesh && !src) src = m; }); if (!src) throw new Error('no mesh');
+      const geo = src.geometry.clone(); geo.computeBoundingBox(); const bb = geo.boundingBox, s = CARLEN[k] / (bb.max.x - bb.min.x);
+      geo.translate(-(bb.min.x + bb.max.x) / 2, -bb.min.y, -(bb.min.z + bb.max.z) / 2).rotateY(Math.PI).scale(s, s, s * 0.86);
+      return { geo, mat: src.material };
+    })());
+    const setCar = (o, k) => {
+      o.carKind = k; o.car.body.clear();
+      const L = CARLEN[k] || 4.5;   // quick stand-in while the model loads (first time only)
+      const ph = new THREE.Group(); ph.add(new THREE.Mesh(new THREE.BoxGeometry(L, 1.0, 1.85).translate(0, 0.8, 0), lam('#9aa3ab')), new THREE.Mesh(new THREE.BoxGeometry(L * 0.55, 0.75, 1.7).translate(-0.2, 1.65, 0), lam('#2a3138'))); o.car.body.add(ph);
+      carModel(CARLEN[k] ? k : 'sedan').then(({ geo, mat }) => { if (o.carKind !== k) return; o.car.body.clear(); const m = new THREE.Mesh(geo, mat); m.castShadow = true; o.car.body.add(m); }).catch(e => console.warn('remote car', e));
     };
     const drop = (id) => { const o = others.get(id); if (!o) return; if (o.obj) scene.remove(o.obj); if (o.car) world.remove(o.car); others.delete(id); };
     const onPos = (p) => {
@@ -4118,7 +4136,7 @@ function buildWalkLoop(LY) {
     const getS = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } }, setS = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
     let enabled = getS('pmOnline', '1') === '1', room = cleanRoom(getS('pmRoom', ''));
     const refreshBadge = () => {
-      badge.classList.add('on');
+      badge.classList.add('on'); document.body.classList.add('net');
       if (!enabled) { badge.textContent = '⚪ ออฟไลน์ · แตะเพื่อตั้งค่า'; return; }
       if (!ch) { badge.textContent = connecting ? '🟡 กำลังเชื่อมต่อ…' : '⚪ ออฟไลน์'; return; }
       badge.textContent = `🟢 ${room ? 'ห้อง ' + room : 'ทั้งโรงเรียน'} · ${others.size + 1} คน`;
@@ -4184,7 +4202,7 @@ function buildWalkLoop(LY) {
           if (i >= MAXSHOW) { if (o.obj) o.obj.visible = false; if (o.car) o.car.visible = false; return; }
           if (!o.obj) { avatar(o); return; }
           const inCar = !!o.c; o.obj.visible = !inCar; o.car.visible = inCar;
-          if (inCar) { o.car.position.set(o.x, o.y, o.z); o.car.rotation.y = o.r - Math.PI / 2; }
+          if (inCar) { if (o.carKind !== o.c) setCar(o, o.c); o.car.position.set(o.x, o.y, o.z); o.car.rotation.y = o.r - Math.PI / 2; }
           else { o.obj.position.set(o.x, o.y, o.z); o.obj.rotation.y = o.r;
             const want = o.acts[o.a] || o.acts[0] || o.acts[1]; if (want && o.cur !== want) { want.reset().fadeIn(0.25).play(); if (o.cur) o.cur.fadeOut(0.25); o.cur = want; if (want === o.acts[0] || !o.acts[0] && want === o.acts[1] && o.a === 0) want.timeScale = o.acts[0] ? 1 : 0; }
             o.mixer.update(dt); }
