@@ -51,6 +51,12 @@
   #carBtn.on{display:block}
   #carSpd{position:fixed;left:150px;bottom:calc(var(--barH,170px) + 104px);display:none;z-index:6;padding:6px 12px;border-radius:10px;background:rgba(20,28,40,.8);color:#fff;font:700 15px system-ui,sans-serif}
   #carSpd.on{display:block}
+  #online{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 12px);display:none;z-index:7;padding:6px 12px;border-radius:999px;background:rgba(15,23,42,.82);color:#fff;font:700 13px system-ui,sans-serif;pointer-events:none}
+  #online.on{display:block}
+  #emo{position:fixed;left:14px;bottom:calc(var(--barH,170px) + 146px);display:none;z-index:6;gap:6px;flex-direction:column}
+  #emo.on{display:flex}
+  #emo button{width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.88);font-size:22px;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+  #pick .nick{display:block;margin:10px auto 4px;width:min(260px,90%);padding:10px 14px;border-radius:12px;border:2px solid #cbd5e1;font:600 16px system-ui,sans-serif;text-align:center}
   #knob{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:rgba(20,24,31,.78);box-shadow:0 4px 12px rgba(0,0,0,.3)}
   #hint{position:fixed;right:12px;top:12px;max-width:min(300px,calc(100vw - 24px));background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:12px;color:#4a5260;display:none;line-height:1.45;box-shadow:0 6px 24px rgba(0,0,0,.12)}
   #hint.on{display:block}
@@ -196,12 +202,13 @@
 <div id="warpFx"></div><div id="card"><button class="x" id="cardX">✕</button><img id="cardPh" alt=""><div class="zn"><i id="cardDot"></i><span id="cardZone"></span></div><h3 id="cardTitle"></h3><p id="cardDesc"></p><div class="hl" id="cardHl"></div>
   <div class="bt"><button id="cardOverview">🧭 ภาพรวม</button><button id="cardWarp" style="background:#9333ea">✨ วาร์ปไปเลย</button><button class="g" id="cardWalk">🚶 ให้ตัวละครเดินไป</button><button class="g" id="cardLink">🔗 ลิงก์</button></div><div id="tourBar"></div></div>
 <canvas id="mini" width="320" height="320"></canvas>
-<div id="joy"><div id="knob"></div></div><button id="carBtn"></button><div id="carSpd"></div>
+<div id="joy"><div id="knob"></div></div><button id="carBtn"></button><div id="carSpd"></div><div id="online"></div><div id="emo"><button data-e="👋">👋</button><button data-e="😄">😄</button><button data-e="👍">👍</button><button data-e="❤️">❤️</button><button data-e="🎉">🎉</button></div>
 <div id="hint"></div>
 <div id="pick"><div class="card">
   <span class="tag">โรงเรียนพิบูลมังสาหาร</span>
   <h2>เลือกตัวละครของคุณ</h2>
   <p>คุณคือใคร? เลือก ครู ผู้ปกครอง หรือนักเรียน<br>แล้วเดินชมโรงเรียนแบบ 3 มิติได้เลย</p>
+  <input class="nick" id="nick" maxlength="12" placeholder="ชื่อเล่นของคุณ (ไม่เกิน 12 ตัว)" autocomplete="off">
   <div class="roles">
     <button data-role="teacher"><span class="duo"><img data-from="teacher_m" alt=""><img data-from="teacher_f" alt=""></span><span class="lbl">👩‍🏫 ครู</span></button>
     <button data-role="parent"><span class="duo"><img data-from="parent_m" alt=""><img data-from="parent_f" alt=""></span><span class="lbl">👨‍👩‍👧 ผู้ปกครอง</span></button>
@@ -3912,6 +3919,8 @@ function buildWalkLoop(LY) {
   // ---- load the model
   const pickEl = document.getElementById('pick');
   pickEl.querySelectorAll('.duo img').forEach(im => { im.src = pickEl.querySelector(`[data-kind=${im.dataset.from}] img`).src; });
+  { const nk = document.getElementById('nick'); try { nk.value = localStorage.getItem('pmNick') || ''; } catch (e) {}
+    nk.addEventListener('input', () => { try { localStorage.setItem('pmNick', nk.value.slice(0, 12)); } catch (e) {} }); }
   pickEl.querySelectorAll('.roles button').forEach(btn => btn.onclick = () => {
     pickEl.classList.add('s2'); pickEl.querySelectorAll('.opts').forEach(o => o.classList.toggle('on', o.dataset.role === btn.dataset.role));
   });
@@ -4048,12 +4057,116 @@ function buildWalkLoop(LY) {
       },
     };
   })();
-  window.__drive = DRIVE;
+  // ---- online (2026-12-13): see other people's characters live, via Supabase Realtime (broadcast + presence, no database).
+  //      Kid-safe: nickname only (max 12, filtered), fixed emoji reactions, nothing is stored; leaving removes you.
+  const NET = (() => {
+    const SB_URL = 'https://bdjzzrtkdwchpgbpaaga.supabase.co', SB_KEY = 'sb_publishable_Qnjxnf5kQgKDdCa1HwXdiw__dBqTLcB';
+    const EMO = ['👋', '😄', '👍', '❤️', '🎉'];
+    const BAD = ['ควย', 'เหี้ย', 'สัส', 'สัด', 'มึง', 'กู', 'เย็ด', 'หี', 'แตด', 'ระยำ', 'ชาติหมา', 'ไอ้สัตว์', 'fuck', 'shit', 'bitch', 'dick', 'porn', 'sex'];
+    const clean = s => { s = String(s || '').replace(/[^฀-๿a-zA-Z0-9 ._-]/g, '').replace(/\s+/g, ' ').trim().slice(0, 12); const low = s.toLowerCase(); return BAD.some(w => low.includes(w)) ? '' : s; };
+    const KINDS = ['boy', 'girl', 'teacher_m', 'teacher_f', 'parent_m', 'parent_f'], ROLE = { boy: 'นักเรียน', girl: 'นักเรียน', teacher_m: 'คุณครู', teacher_f: 'คุณครู', parent_m: 'ผู้ปกครอง', parent_f: 'ผู้ปกครอง' };
+    const me = Math.random().toString(36).slice(2, 10), others = new Map(), MAXSHOW = 15;
+    const badge = document.getElementById('online'), emoBar = document.getElementById('emo');
+    let ch = null, started = false, last = { t: 0, x: 0, z: 0, r: 0, a: -1, c: '' }, lastEmo = 0, SkU = null;
+    const gltfCache = {};
+    const loadKind = (k) => gltfCache[k] || (gltfCache[k] = (async () => {
+      if (!SkU) SkU = await import('three/addons/utils/SkeletonUtils.js');
+      const buf = await assetBuf(k + '.glb'); return await new Promise((ok, no) => new GLTFLoader().parse(buf, '', ok, no));
+    })());
+    const sprite = (draw, w, h, sx) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+      const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false, transparent: true })); s.scale.set(sx, sx * h / w, 1); s.renderOrder = 10; return s; };
+    const nameTag = (txt) => sprite((x, w, h) => { x.font = 'bold 40px system-ui, sans-serif'; const tw = Math.min(w - 8, x.measureText(txt).width + 40);
+      x.fillStyle = 'rgba(15,23,42,.78)'; x.beginPath(); x.roundRect((w - tw) / 2, 6, tw, h - 12, 26); x.fill(); x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(txt, w / 2, h / 2 + 2); }, 512, 72, 2.6);
+    const emoTag = (e) => sprite((x, w, h) => { x.font = '96px system-ui, "Apple Color Emoji", "Noto Color Emoji", sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(e, w / 2, h / 2 + 6); }, 128, 128, 1.1);
+    const showEmo = (holder, e) => { if (holder.emo) holder.obj.remove(holder.emo); const s = emoTag(e); s.position.set(0, 2.75, 0); holder.obj.add(s); holder.emo = s; holder.emoT = performance.now() + 3000; };
+    const mine = { obj: null };
+    const avatar = async (o) => {   // build the 3D character for a remote player
+      if (o.building || o.obj || !KINDS.includes(o.k)) return; o.building = true;
+      try {
+        const g = await loadKind(o.k); if (!others.has(o.id)) return;
+        const obj = SkU.clone(g.scene); obj.traverse(m => { if (m.isMesh) { m.castShadow = true; m.frustumCulled = false; } });
+        const mixer = new THREE.AnimationMixer(obj), clip = (...ns) => { for (const n of ns) { const c = g.animations.find(a => a.name === n); if (c) return c; } return null; };
+        const lock = c => { c = c.clone(); for (const t of c.tracks) if (/Hips\.position$/.test(t.name)) { const v = t.values, x0 = v[0], z0 = v[2]; for (let i = 0; i < v.length; i += 3) { v[i] = x0; v[i + 2] = z0; } } return c; };
+        const cw = clip('Walking_Woman', 'Walking', 'walking_2_inplace'), cr = clip('Running') || cw, cc = clip('Motivational_Cheer', 'Long_Breathe_and_Look_Around', 'Hand_on_Hip_Gesture'), ci = clip('Short_Breathe_and_Look_Around', 'Idle_02', 'Idle_3', 'Talk_with_Left_Hand_on_Hip');
+        const acts = [ci ? mixer.clipAction(lock(ci)) : null, mixer.clipAction(lock(cw)), mixer.clipAction(lock(cr)), cc ? mixer.clipAction(lock(cc)) : null];
+        const tag = nameTag(o.n || ROLE[o.k] || 'ผู้มาเยือน'); tag.position.set(0, 2.15, 0); obj.add(tag);
+        const car = new THREE.Group(); car.add(new THREE.Mesh(new THREE.BoxGeometry(4.4, 1.0, 1.85).translate(0, 0.8, 0), lam('#7c3aed')), new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.75, 1.7).translate(-0.2, 1.65, 0), lam('#2a3138')));
+        const ctag = nameTag(o.n || ROLE[o.k] || 'ผู้มาเยือน'); ctag.position.set(0, 3.1, 0); car.add(ctag); car.visible = false; world.add(car);
+        Object.assign(o, { obj, mixer, acts, cur: null, car, tag });
+        obj.position.set(o.x, o.y, o.z); scene.add(obj);
+      } catch (e) { console.warn('online avatar', e); }
+      o.building = false;
+    };
+    const drop = (id) => { const o = others.get(id); if (!o) return; if (o.obj) scene.remove(o.obj); if (o.car) world.remove(o.car); others.delete(id); };
+    const onPos = (p) => {
+      if (!p || p.i === me || typeof p.x !== 'number') return;
+      let o = others.get(p.i); if (!o) { o = { id: p.i, k: 'boy', n: '', x: p.x, z: p.z, y: p.y, r: p.r }; others.set(p.i, o); }
+      Object.assign(o, { tx: p.x, tz: p.z, ty: p.y, tr: p.r, a: p.a | 0, c: typeof p.c === 'string' ? p.c.slice(0, 8) : '', seen: performance.now() });
+      if (o.x === undefined) { o.x = p.x; o.z = p.z; o.y = p.y; o.r = p.r; }
+    };
+    const refreshBadge = () => { const n = others.size + 1; badge.textContent = `🟢 ออนไลน์ ${n} คน`; badge.classList.add('on'); };
+    const start = async () => {
+      if (started) return; started = true;
+      try {
+        const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
+        const sb = createClient(SB_URL, SB_KEY, { realtime: { params: { eventsPerSecond: 10 } } });
+        ch = sb.channel('pm-map-world', { config: { broadcast: { self: false }, presence: { key: me } } });
+        ch.on('broadcast', { event: 'p' }, ({ payload }) => onPos(payload));
+        ch.on('broadcast', { event: 'e' }, ({ payload }) => { const o = payload && others.get(payload.i); if (o && o.obj && EMO.includes(payload.e)) showEmo(o, payload.e); });
+        ch.on('presence', { event: 'sync' }, () => {
+          const st = ch.presenceState();
+          for (const [id, arr] of Object.entries(st)) { if (id === me) continue; const m = arr[0] || {}; let o = others.get(id);
+            if (!o) { o = { id, x: undefined }; others.set(id, o); } o.k = KINDS.includes(m.k) ? m.k : 'boy'; o.n = clean(m.n); o.seen = o.seen || performance.now(); }
+          for (const id of [...others.keys()]) if (!st[id]) drop(id);
+          refreshBadge();
+        });
+        ch.subscribe(async (s) => { if (s === 'SUBSCRIBED') { await ch.track({ k: P.kind, n: clean(localStorage.getItem('pmNick') || '') }); refreshBadge(); last.t = 0; } });
+        emoBar.classList.add('on');
+      } catch (e) { console.warn('online off', e); badge.textContent = '⚪ ออฟไลน์'; badge.classList.add('on'); }
+    };
+    emoBar.querySelectorAll('[data-e]').forEach(b => b.onclick = () => {
+      const e = b.dataset.e, now = performance.now(); if (!EMO.includes(e) || now - lastEmo < 1200 || !P.obj) return; lastEmo = now;
+      mine.obj = P.car ? P.car.g : P.obj; showEmo(mine, e); if (ch) ch.send({ type: 'broadcast', event: 'e', payload: { i: me, e } });
+    });
+    window.__others = () => [...others.values()].filter(o => o.x !== undefined);
+    return {
+      tick(dt) {
+        if (!P.obj) return; if (!started) start();
+        const now = performance.now();
+        // send my position: twice a second while moving, every 5 s when standing still
+        const a = P.car ? 1 : P.cheering > 0 ? 3 : P.current === P.actions.run ? 2 : P.current === P.actions.walk ? 1 : 0, cK = P.car ? P.car.kind : '';
+        const moved = Math.hypot(P.x - last.x, P.z - last.z) > 0.25 || Math.abs(P.yaw - last.r) > 0.2 || a !== last.a || cK !== last.c;
+        if (ch && ((moved && now - last.t > 450) || now - last.t > 5000)) {
+          const y = P.car ? P.car.g.position.y : P.obj.position.y;
+          ch.send({ type: 'broadcast', event: 'p', payload: { i: me, x: +P.x.toFixed(2), z: +P.z.toFixed(2), y: +y.toFixed(2), r: +P.yaw.toFixed(2), a, c: cK } });
+          Object.assign(last, { t: now, x: P.x, z: P.z, r: P.yaw, a, c: cK });
+        }
+        if (mine.emo && now > mine.emoT) { mine.obj.remove(mine.emo); mine.emo = null; }
+        // remote players: show the nearest few, glide them toward their last reported pose
+        const list = [...others.values()].filter(o => o.x !== undefined).sort((p, q) => Math.hypot(p.x - P.x, p.z - P.z) - Math.hypot(q.x - P.x, q.z - P.z));
+        list.forEach((o, i) => {
+          if (o.seen && now - o.seen > 30000) { drop(o.id); refreshBadge(); return; }
+          const k = Math.min(1, dt * 5);
+          if (o.tx !== undefined) { o.x += (o.tx - o.x) * k; o.z += (o.tz - o.z) * k; o.y += (o.ty - o.y) * k; let d = o.tr - o.r; d = Math.atan2(Math.sin(d), Math.cos(d)); o.r += d * k; }
+          if (i >= MAXSHOW) { if (o.obj) o.obj.visible = false; if (o.car) o.car.visible = false; return; }
+          if (!o.obj) { avatar(o); return; }
+          const inCar = !!o.c; o.obj.visible = !inCar; o.car.visible = inCar;
+          if (inCar) { o.car.position.set(o.x, o.y, o.z); o.car.rotation.y = o.r - Math.PI / 2; }
+          else { o.obj.position.set(o.x, o.y, o.z); o.obj.rotation.y = o.r;
+            const want = o.acts[o.a] || o.acts[0] || o.acts[1]; if (want && o.cur !== want) { want.reset().fadeIn(0.25).play(); if (o.cur) o.cur.fadeOut(0.25); o.cur = want; if (want === o.acts[0] || !o.acts[0] && want === o.acts[1] && o.a === 0) want.timeScale = o.acts[0] ? 1 : 0; }
+            o.mixer.update(dt); }
+          if (o.emo && now > o.emoT) { o.obj.remove(o.emo); o.emo = null; }
+        });
+      },
+    };
+  })();
+  window.__drive = DRIVE; window.__net = NET;
   updaters.push(() => {
     const dt = Math.min(0.05, clock.getDelta());
     if (!P.obj) return;
     if (P.car && P.auto) DRIVE.exit();
     DRIVE.ui();
+    try { NET.tick(dt); } catch (e) { console.warn(e); }
     if (P.car) { DRIVE.drive(dt); return; }
     let moving = false, speed = 0, dirx = 0, dirz = 0;
     if (P.cheering > 0) {
@@ -4503,6 +4616,7 @@ function buildWalkLoop(LY) {
     const [cx, cy] = M(camera.position.x, camera.position.z);
     mg.fillStyle = 'rgba(96,165,250,.28)'; mg.beginPath(); mg.moveTo(cx, cy); mg.arc(cx, cy, 60, a - 0.45, a + 0.45); mg.closePath(); mg.fill();
     mg.fillStyle = '#60a5fa'; mg.beginPath(); mg.arc(tx, ty, 4, 0, 7); mg.fill();
+    if (window.__others) for (const o of window.__others()) { const [ox, oy] = M(o.x, o.z); mg.fillStyle = '#22c55e'; mg.strokeStyle = '#fff'; mg.lineWidth = 2; mg.beginPath(); mg.arc(ox, oy, 6, 0, 7); mg.fill(); mg.stroke(); }
     if (player && player.obj) {   // character arrow
       const [px, py] = M(player.x, player.z), fx = Math.sin(player.yaw), fz = Math.cos(player.yaw);
       mg.save(); mg.translate(px, py); mg.rotate(Math.atan2(fz, fx));
