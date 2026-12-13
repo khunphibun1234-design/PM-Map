@@ -3335,22 +3335,29 @@ function drawSportsSlab(f, LY, W2C, PX, A0) {
 // zebra crossings in front of the gates: 3D stripes, stop lines, pedestrian-crossing signs and amber beacons
 {
   const cr = LAYOUT.crossings || [];
+  // (2026-12-14) two crossings per gate, one each side of the driveway (in line with the sidewalks), lying ON the asphalt ribbon
+  const CW_OFF = 5.8, CW_W = 4.2;
+  const roadY = (c, x, z) => {   // height of the road ribbon at (x, z): linear across the road between its two edges (+ ribbon lift)
+    const ux = Math.cos(c.ang), uz = Math.sin(c.ang), nx = -uz, nz = ux, s = (x - c.x) * nx + (z - c.z) * nz, bx = x - nx * s, bz = z - nz * s;
+    const e1 = heightAt(bx + nx * c.half, bz + nz * c.half), e0 = heightAt(bx - nx * c.half, bz - nz * c.half);
+    return Math.max(heightAt(x, z), e0 + (e1 - e0) * (s + c.half) / (2 * c.half)) + 0.1;
+  };
   const stripes = [];
-  for (const c of cr) for (let k = -4; k <= 4; k++) stripes.push([c, k]);
+  for (const c of cr) for (const o of [-CW_OFF, CW_OFF]) for (let k = -4; k <= 4; k++) stripes.push([c, o, k]);
   if (stripes.length) {
-    const sg = new THREE.BoxGeometry(4.0, 0.04, 0.5);
+    const sg = new THREE.BoxGeometry(CW_W, 0.05, 0.5);
     const im = new THREE.InstancedMesh(sg, new THREE.MeshLambertMaterial({ color: '#fbfbf6' }), stripes.length + cr.length * 2);
     const m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0);
     let i = 0;
-    for (const [c, k] of stripes) {
-      const nx = -Math.sin(c.ang), nz = Math.cos(c.ang);
-      const x = c.x + nx * k * 1.0, z = c.z + nz * k * 1.0;
-      q.setFromAxisAngle(up, -c.ang); m.compose(new THREE.Vector3(x, heightAt(x, z) + 0.12, z), q, new THREE.Vector3(1, 1, 1)); im.setMatrixAt(i++, m);
+    for (const [c, o, k] of stripes) {
+      const ux = Math.cos(c.ang), uz = Math.sin(c.ang), nx = -Math.sin(c.ang), nz = Math.cos(c.ang);
+      const x = c.x + ux * o + nx * k * 1.0, z = c.z + uz * o + nz * k * 1.0;
+      q.setFromAxisAngle(up, -c.ang); m.compose(new THREE.Vector3(x, roadY(c, x, z) + 0.03, z), q, new THREE.Vector3(1, 1, 1)); im.setMatrixAt(i++, m);
     }
-    for (const c of cr) for (const sd of [-1, 1]) {      // stop lines across each lane, 3 m before the crossing
+    for (const c of cr) for (const sd of [-1, 1]) {      // stop lines across each lane, before the crossings
       const ux = Math.cos(c.ang), uz = Math.sin(c.ang), nx = -uz, nz = ux;
-      const x = c.x + ux * sd * 5.0 + nx * sd * c.half / 2, z = c.z + uz * sd * 5.0 + nz * sd * c.half / 2;
-      q.setFromAxisAngle(up, -c.ang + Math.PI / 2); m.compose(new THREE.Vector3(x, heightAt(x, z) + 0.12, z), q, new THREE.Vector3(1.2, 1, 0.8)); im.setMatrixAt(i++, m);
+      const x = c.x + ux * sd * (CW_OFF + CW_W / 2 + 1.5) + nx * sd * c.half / 2, z = c.z + uz * sd * (CW_OFF + CW_W / 2 + 1.5) + nz * sd * c.half / 2;
+      q.setFromAxisAngle(up, -c.ang + Math.PI / 2); m.compose(new THREE.Vector3(x, roadY(c, x, z) + 0.03, z), q, new THREE.Vector3(1.2, 1, 0.8)); im.setMatrixAt(i++, m);
     }
     im.receiveShadow = true; world.add(im);
     // sign texture: blue square, white triangle, walking figure on stripes
@@ -3365,7 +3372,7 @@ function drawSportsSlab(f, LY, W2C, PX, A0) {
     for (const c of cr) {
       const ux = Math.cos(c.ang), uz = Math.sin(c.ang), nx = -uz, nz = ux;
       for (const sd of [-1, 1]) {
-        const x = c.x + nx * sd * (c.half + 1.2) + ux * sd * 2.6, z = c.z + nz * sd * (c.half + 1.2) + uz * sd * 2.6, y = heightAt(x, z);
+        const x = c.x + nx * sd * (c.half + 1.2) + ux * sd * (CW_OFF + CW_W / 2 + 0.6), z = c.z + nz * sd * (c.half + 1.2) + uz * sd * (CW_OFF + CW_W / 2 + 0.6), y = heightAt(x, z);
         const pole = add(new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 3.0, 8), poleM)); pole.position.set(x, y + 1.5, z);
         const sign = add(new THREE.Mesh(new THREE.PlaneGeometry(0.75, 0.75), signM)); sign.position.set(x, y + 2.6, z); sign.rotation.y = -c.ang + Math.PI / 2;
         const bc = add(new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 8), beaconM), world, false); bc.position.set(x, y + 3.15, z); beacons.push(bc);
