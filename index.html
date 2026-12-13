@@ -172,7 +172,11 @@
   #tourBar button{background:#b91c1c;color:#fff;border:0;border-radius:8px;padding:5px 10px}
   #mini{position:fixed;right:12px;bottom:calc(var(--barH,140px) + 16px);width:150px;height:150px;border-radius:14px;z-index:14;box-shadow:0 6px 20px rgba(0,0,0,.35);background:#16202f;cursor:pointer}
   @media (max-width:700px){#mini{width:112px;height:112px}}
-  #mini.off{display:none}
+  #mini.off,#mini.mhide{display:none}
+  #miniBtn{position:fixed;right:12px;bottom:calc(var(--barH,140px) + 172px);z-index:14;border:0;border-radius:999px;padding:6px 12px;background:rgba(15,23,42,.82);color:#fff;font:700 13px system-ui,sans-serif;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+  #miniBtn.hid{bottom:calc(var(--barH,140px) + 16px);padding:10px 14px;font-size:15px}
+  #miniBtn.off{display:none}
+  @media (max-width:700px){#miniBtn{bottom:calc(var(--barH,140px) + 134px)}}
   .exag{display:none;align-items:center;gap:6px;font-size:12px;padding:0 4px}
   .exag.on{display:flex}
 </style>
@@ -213,7 +217,7 @@
 </div>
 <div id="warpFx"></div><div id="card"><button class="x" id="cardX">✕</button><img id="cardPh" alt=""><div class="zn"><i id="cardDot"></i><span id="cardZone"></span></div><h3 id="cardTitle"></h3><p id="cardDesc"></p><div class="hl" id="cardHl"></div>
   <div class="bt"><button id="cardOverview">🧭 ภาพรวม</button><button id="cardWarp" style="background:#9333ea">✨ วาร์ปไปเลย</button><button class="g" id="cardWalk">🚶 ให้ตัวละครเดินไป</button><button class="g" id="cardLink">🔗 ลิงก์</button></div><div id="tourBar"></div></div>
-<canvas id="mini" width="320" height="320"></canvas>
+<canvas id="mini" width="320" height="320"></canvas><button id="miniBtn"></button>
 <div id="joy"><div id="knob"></div></div><button id="carBtn"></button><div id="carSpd"></div><button id="online"></button><div id="netPanel"><b>👥 เล่นออนไลน์</b><label class="row"><input type="checkbox" id="netOn"> ให้คนอื่นเห็นฉัน และฉันเห็นคนอื่น</label><label>รหัสห้อง (ไม่บังคับ)<input id="netRoom" maxlength="10" placeholder="เช่น ม2-3" autocomplete="off"></label><small>ใส่รหัสเดียวกัน = เห็นกันเฉพาะในห้อง · เว้นว่าง = ทั้งโรงเรียน<br>อย่าใช้ชื่อจริงนามสกุลเป็นชื่อเล่นนะ</small><div class="btns"><button id="netX">ยกเลิก</button><button id="netOk">ตกลง</button></div></div><div id="emo"><button data-e="👋">👋</button><button data-e="😄">😄</button><button data-e="👍">👍</button><button data-e="❤️">❤️</button><button data-e="🎉">🎉</button></div>
 <div id="hint"></div>
 <div id="pick"><div class="card">
@@ -3558,6 +3562,11 @@ function buildWalkLoop(LY) {
 // GLB from Meshy (rigged with Mixamo): clips Walking / Running / Motivational_Cheer / walking_2_inplace
 {
   const playEl = document.getElementById('play'), joy = document.getElementById('joy'), knob = document.getElementById('knob'), hint = document.getElementById('hint');
+  { // (2026-12-13) every hint fades away after 5 s so it doesn't block the view; a new/changed hint shows again for 5 s
+    let tm = 0, lastTxt = '';
+    const arm = () => { const txt = hint.textContent; if (!hint.classList.contains('on')) { lastTxt = ''; return; } if (txt === lastTxt) return; lastTxt = txt; clearTimeout(tm); tm = setTimeout(() => hint.classList.remove('on'), 5000); };
+    new MutationObserver(arm).observe(hint, { attributes: true, attributeFilter: ['class'], childList: true, characterData: true, subtree: true });
+  }
   const P = player = {
     obj: null, mixer: null, actions: {}, current: null,
     x: -54.5, z: 104, yaw: 0, follow: true, auto: false, run: false, cheering: 0, menu: false,
@@ -4678,7 +4687,14 @@ function buildWalkLoop(LY) {
     mg.strokeStyle = 'rgba(255,255,255,.25)'; mg.lineWidth = 3; mg.strokeRect(1.5, 1.5, MW - 3, MW - 3);
   }
   updaters.push(t => { if (t - miniT > 0.1 || miniDirty) { miniT = t; miniDirty = false; drawMini(); }
-    mini.classList.toggle('off', !document.getElementById('pick').classList.contains('hide') || (narrow() && $('card').classList.contains('on'))); });
+    const offNow = !document.getElementById('pick').classList.contains('hide') || (narrow() && $('card').classList.contains('on'));
+    mini.classList.toggle('off', offNow); miniBtn.classList.toggle('off', offNow); });
+  // (2026-12-13) hide / show the minimap; remembered on the device
+  const miniBtn = $('miniBtn');
+  let miniHidden = false; try { miniHidden = localStorage.getItem('pmMiniHide') === '1'; } catch (e) {}
+  const applyMini = () => { mini.classList.toggle('mhide', miniHidden); miniBtn.classList.toggle('hid', miniHidden); miniBtn.textContent = miniHidden ? '🗺️ แผนที่' : '✕ ซ่อนแผนที่'; };
+  miniBtn.onclick = () => { miniHidden = !miniHidden; try { localStorage.setItem('pmMiniHide', miniHidden ? '1' : '0'); } catch (e) {} applyMini(); };
+  applyMini();
   mini.addEventListener('click', e => {   // tap the minimap: look at that spot
     const r = mini.getBoundingClientRect(), u = (e.clientX - r.left) / r.width * MW, v = (e.clientY - r.top) / r.height * MW;
     const x = (u - MW / 2) / MW * span + mcx, z = (v - MW / 2) / MW * span + mcz, y = heightAt(x, z);
