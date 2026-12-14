@@ -4703,7 +4703,16 @@ function buildWalkLoop(LY) {
       for (const q of pool) { if (pick.length >= 16) break; if (pick.every(p => Math.hypot(p.x - q.x, p.z - q.z) > 18)) pick.push(q); }
       const items = pick.map((q, k) => { const [e, n, kind] = ITEMS[k % ITEMS.length]; const s = emoSprite(e); s.position.set(q.x, groundY(q.x, q.z) + 0.9, q.z); G.grp.add(s); return { x: q.x, z: q.z, e, n, kind, o: s, got: false }; });
       const pl = window.__places || [], st = ['dropoff', 'canteen', 'dome', 'flag'].map(id => pl.find(p => p.id === id)).filter(p => p && p.cx !== undefined).map(p => { let b = pts[0], bd = 1e9; for (const q of pts) { const d = Math.hypot(q.x - p.cx, q.z - p.cz); if (d < bd) { bd = d; b = q; } } return b; });
-      const stations = st.map(q => { BINS.forEach(([k, n, col], i) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.28, 0.9, 14), new THREE.MeshLambertMaterial({ color: col })); const a = i * Math.PI / 2; const x = q.x + Math.cos(a) * 0.9, z = q.z + Math.sin(a) * 0.9; m.position.set(x, groundY(x, z) + 0.45, z); G.grp.add(m); }); G.beacon(q.x, q.z, '#22c55e', 12); return { x: q.x, z: q.z }; });
+      // (2026-12-14) the four bins stand in a row on the sidewalk beside the nearest school road (not in the middle of the road)
+      const roadAt = (x, z) => { let best = null, bd = 1e9; for (const r of (LAYOUT.roads || [])) { if (r.marks === 'ring') continue; const p = r.pts;
+          for (let k = 0; k < p.length - 1; k++) { const [ax, az] = p[k], [bx, bz] = p[k + 1], L = Math.hypot(bx - ax, bz - az) || 1, dx = (bx - ax) / L, dz = (bz - az) / L, t = Math.max(0, Math.min(L, (x - ax) * dx + (z - az) * dz)), px = ax + dx * t, pz = az + dz * t, d = Math.hypot(x - px, z - pz);
+            if (d < bd) { bd = d; best = { px, pz, dx, dz, half: r.half, walk: r.walk || 1.4 }; } } } return best; };
+      const stations = st.map(q => { const r = roadAt(q.x, q.z); let cx = q.x, cz = q.z, dx = 1, dz = 0;
+        if (r) { dx = r.dx; dz = r.dz; const nx = -dz, nz = dx, side = ((q.x - r.px) * nx + (q.z - r.pz) * nz) >= 0 ? 1 : -1, off = r.half + Math.min(1.0, r.walk / 2 + 0.3);
+          cx = r.px + nx * side * off; cz = r.pz + nz * side * off; }
+        BINS.forEach(([k, n, col], i) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.28, 0.9, 14), new THREE.MeshLambertMaterial({ color: col })); const o = (i - 1.5) * 0.85, x = cx + dx * o, z = cz + dz * o; m.position.set(x, groundY(x, z) + 0.45, z); m.castShadow = true; G.grp.add(m);
+          const lid = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.08, 14), new THREE.MeshLambertMaterial({ color: col })); lid.position.set(x, groundY(x, z) + 0.94, z); G.grp.add(lid); });
+        G.beacon(cx, cz, '#22c55e', 12); return { x: cx, z: cz }; });
       g = { kind: 'trash', items, stations, hold: [], score: 0, right: 0, limit: 300, run: false, t0: 0, busy: false }; team = 0;
       hud.classList.add('on'); hudT.textContent = '♻️ เก็บขยะรักษ์โลก · เตรียมตัว…'; G.countdown(() => { g.t0 = performance.now(); g.run = true; });
     };
