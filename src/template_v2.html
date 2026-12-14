@@ -4113,7 +4113,7 @@ function buildWalkLoop(LY) {
     for (const [ri, si, t, side, kind] of SPOTS) {
       const r = (LAYOUT.roads || [])[ri]; if (!r || !r.pts[si + 1]) continue;
       const [ax, az] = r.pts[si], [bx, bz] = r.pts[si + 1], L = Math.hypot(bx - ax, bz - az), dx = (bx - ax) / L, dz = (bz - az) / L, o = side * (r.half - KIND[kind].wid / 2 - 0.35);
-      const c = { kind, len: KIND[kind].len, wid: KIND[kind].wid, x: ax + dx * L * t - dz * o, z: az + dz * L * t + dx * o, yaw: Math.atan2(dx, dz), v: 0, g: new THREE.Group() };
+      const c = { kind, len: KIND[kind].len, wid: KIND[kind].wid, x: ax + dx * L * t - dz * o, z: az + dz * L * t + dx * o, yaw: Math.atan2(dx, dz) + (side > 0 ? Math.PI : 0) /* Thailand drives on the left: kerb on the car's left */, v: 0, g: new THREE.Group() };
       const bx0 = new THREE.Mesh(new THREE.BoxGeometry(c.len, 1.0, c.wid).translate(0, 0.8, 0), lam(KIND[kind].col));
       const cab = new THREE.Mesh(new THREE.BoxGeometry(c.len * 0.55, 0.75, c.wid * 0.9).translate(-0.2, 1.65, 0), lam('#2a3138')); c.box = [bx0, cab]; c.g.add(bx0, cab);
       world.add(c.g); cars.push(c);
