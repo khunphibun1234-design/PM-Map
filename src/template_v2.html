@@ -4658,11 +4658,22 @@ function buildWalkLoop(LY) {
       const pts = []; for (let k = 0; k < COURSE.length - 1; k++) { const [ax, az] = COURSE[k], [bx, bz] = COURSE[k + 1], L = Math.hypot(bx - ax, bz - az); for (let s = 0; s < L; s += 4) pts.push([ax + (bx - ax) * s / L, az + (bz - az) * s / L, Math.atan2(bx - ax, bz - az)]); }
       const gates = []; let acc = 0; for (let k = 1; k < pts.length; k++) { acc += 4; if (acc >= 34 || k === pts.length - 1) { acc = 0; const [x, z, yaw] = pts[k]; const lx = Math.cos(yaw), lz = -Math.sin(yaw); gates.push({ x: x + lx * 1.6, z: z + lz * 1.6, yaw }); } }
       const cross = [[30, 81], [45, 7.6]].map(([x, z]) => { let best = 0, bd = 1e9; pts.forEach((p, i) => { const d = Math.hypot(p[0] - x, p[1] - z); if (d < bd) { bd = d; best = i; } }); const [px, pz, yaw] = pts[best]; return { x: px, z: pz, yaw, stopped: false, passed: false }; });
-      for (const c of cross) {   // white zebra stripes + stop line on the internal road
+      // (2026-12-15) the crossings sit ON the asphalt ribbon (its height is linear between the two road edges + its lift), drawn bold
+      const ribbonY = (x, z) => { let best = null, bd = 1e9; (LAYOUT.roads || []).forEach((r, ri) => { const p = r.pts; for (let k = 0; k < p.length - 1; k++) { const [ax, az] = p[k], [bx, bz] = p[k + 1], L = Math.hypot(bx - ax, bz - az) || 1, dx = (bx - ax) / L, dz = (bz - az) / L, t = Math.max(0, Math.min(L, (x - ax) * dx + (z - az) * dz)), px = ax + dx * t, pz = az + dz * t, d = Math.hypot(x - px, z - pz); if (d < bd) { bd = d; best = { px, pz, nx: -dz, nz: dx, h: r.half, lift: 0.1 + ri * 0.003 }; } } });
+        if (!best || bd > best.h + 0.5) return groundY(x, z); const s = (x - best.px) * best.nx + (z - best.pz) * best.nz, e1 = heightAt(best.px + best.nx * best.h, best.pz + best.nz * best.h), e0 = heightAt(best.px - best.nx * best.h, best.pz - best.nz * best.h);
+        return Math.max(heightAt(x, z), e0 + (e1 - e0) * (Math.max(-best.h, Math.min(best.h, s)) + best.h) / (2 * best.h)) + best.lift; };
+      const paint = new THREE.MeshLambertMaterial({ color: '#ffffff', emissive: '#ffffff', emissiveIntensity: 0.35 });
+      for (const c of cross) {
         const ux = Math.sin(c.yaw), uz = Math.cos(c.yaw), rx = -uz, rz = ux;
-        for (let k = -3; k <= 3; k++) { const x = c.x + rx * k * 0.95, z = c.z + rz * k * 0.95; const m = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.04, 3.2), new THREE.MeshLambertMaterial({ color: '#ffffff' })); m.position.set(x, groundY(x, z) + 0.03, z); m.rotation.y = c.yaw; G.grp.add(m); }
-        const sx = c.x - ux * 4.2 + (-uz) * 0 , sz = c.z - uz * 4.2; const sl = new THREE.Mesh(new THREE.BoxGeometry(6.2, 0.04, 0.35), new THREE.MeshLambertMaterial({ color: '#ffffff' })); sl.position.set(sx, groundY(sx, sz) + 0.03, sz); sl.rotation.y = c.yaw; G.grp.add(sl);
-        const px = c.x - ux * 4.5 + (Math.cos(c.yaw)) * 4.2, pz = c.z - uz * 4.5 - Math.sin(c.yaw) * 4.2; G.beacon(px, pz, '#ef4444', 6);
+        for (let k = -3; k <= 3; k++) { const x = c.x + rx * k * 0.95, z = c.z + rz * k * 0.95; const m = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.06, 3.4), paint); m.position.set(x, ribbonY(x, z) + 0.04, z); m.rotation.y = c.yaw; G.grp.add(m); }
+        for (const sd of [-1, 1]) { const sx = c.x + ux * sd * 4.4, sz = c.z + uz * sd * 4.4; const sl = new THREE.Mesh(new THREE.BoxGeometry(6.4, 0.06, 0.45), paint); sl.position.set(sx, ribbonY(sx, sz) + 0.04, sz); sl.rotation.y = c.yaw; G.grp.add(sl); }
+        const px = c.x - ux * 4.5 + Math.cos(c.yaw) * 4.4, pz = c.z - uz * 4.5 - Math.sin(c.yaw) * 4.4; G.beacon(px, pz, '#ef4444', 6);
+        // a blue pedestrian-crossing sign on a pole at the kerb, facing the driver
+        const sg = new THREE.Group(); sg.position.set(px, groundY(px, pz), pz); sg.rotation.y = c.yaw + Math.PI; G.grp.add(sg);
+        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 2.6, 8), new THREE.MeshLambertMaterial({ color: '#9ca3af' })); pole.position.y = 1.3; sg.add(pole);
+        const cv = document.createElement('canvas'); cv.width = cv.height = 128; const x2 = cv.getContext('2d'); x2.fillStyle = '#1d4ed8'; x2.fillRect(0, 0, 128, 128); x2.fillStyle = '#fff'; x2.beginPath(); x2.moveTo(64, 14); x2.lineTo(116, 108); x2.lineTo(12, 108); x2.closePath(); x2.fill();
+        x2.fillStyle = '#111'; x2.font = 'bold 54px system-ui, "Apple Color Emoji", sans-serif'; x2.textAlign = 'center'; x2.fillText('🚶', 64, 96); const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace;
+        const plate = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 0.8), new THREE.MeshLambertMaterial({ map: tx, side: THREE.DoubleSide })); plate.position.y = 2.75; sg.add(plate);
       }
       const [sx0, sz0, syaw] = pts[0], lx = Math.cos(syaw), lz = -Math.sin(syaw);
       car.x = sx0 + lx * 1.6 + Math.sin(syaw) * 3; car.z = sz0 + lz * 1.6 + Math.cos(syaw) * 3; car.yaw = syaw; car.v = 0; car.bumps = 0; D.place(car);
@@ -4684,7 +4695,7 @@ function buildWalkLoop(LY) {
           return end(ok ? '🪪 สอบผ่าน! ได้ใบขับขี่จำลอง' : '📝 ยังไม่ผ่าน ลองใหม่นะ', `${sc}/100 คะแนน`, g.notes.length ? 'ข้อที่ถูกหักคะแนน: ' + g.notes.join(' · ') : 'ไม่ถูกหักคะแนนเลย ยอดเยี่ยม! 👏'); } }
       const warn = kmh > 20.5 ? ' · ⚠️ ช้าลง!' : '';
       hudT.textContent = `🚗 ${g.i}/${g.gates.length} · ${g.score} คะแนน · ⏱ ${G.fmt((performance.now() - g.t0) / 1000)}${warn}`;
-      let tgt = gq; for (const x of g.cross) if (!x.passed && Math.hypot(x.x - c.x, x.z - c.z) < 14 && !x.stopped) { hudT.textContent = '🛑 ทางม้าลายข้างหน้า หยุดรถก่อน!'; }
+      let tgt = gq; for (const x of g.cross) { if (x.passed) continue; const d = Math.hypot(x.x - c.x, x.z - c.z); if (d < 28) { hudT.textContent = x.stopped ? '✅ หยุดแล้ว ไปต่อได้' : `🛑 ทางม้าลายอีก ${Math.max(0, Math.round(d - 4))} ม. ชะลอแล้วหยุดก่อนเส้นขาว!`; tgt = x; break; } }
       return tgt;
     };
     // ================= ♻️ pick up rubbish and sort it into the right bin (Thai bin colours); everyone in the room scores together
