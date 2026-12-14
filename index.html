@@ -4641,9 +4641,34 @@ function buildWalkLoop(LY) {
   const rainG = new THREE.BufferGeometry(); rainG.setAttribute('position', new THREE.BufferAttribute(rainPos, 3));
   const rainM = new THREE.LineBasicMaterial({ color: '#c7d4e4', transparent: true, opacity: 0, depthWrite: false });
   const rain = new THREE.LineSegments(rainG, rainM); rain.frustumCulled = false; rain.visible = false; scene.add(rain);
+  // (2026-12-14) no rain under roofs: render the scene once from straight above into a height map (top surface per cell);
+  // where that top surface is well above the ground (roofs, domes, shelters, tree crowns) a drop disappears below it
+  const RM = 1024, roofTop = new Float32Array(RM * RM).fill(-1e9); let roofReady = false;
+  const buildRoofMap = () => {
+    try {
+      const Y0 = -20, Y1 = 80, rt = new THREE.WebGLRenderTarget(RM, RM);
+      const cam = new THREE.OrthographicCamera(-HALF, HALF, HALF, -HALF, 1, 400); cam.position.set(0, 300, 0); cam.up.set(0, 0, -1); cam.lookAt(0, 0, 0); cam.updateMatrixWorld();
+      const mat = new THREE.ShaderMaterial({ side: THREE.DoubleSide,
+        vertexShader: 'varying float vY; void main(){ vec4 p = vec4(position, 1.0); \n#ifdef USE_INSTANCING\n p = instanceMatrix * p; \n#endif\n vec4 w = modelMatrix * p; vY = w.y; gl_Position = projectionMatrix * viewMatrix * w; }',
+        fragmentShader: 'varying float vY; void main(){ float h = clamp((vY - (' + Y0.toFixed(1) + ')) / ' + (Y1 - Y0).toFixed(1) + ', 0.0, 1.0) * 65535.0; gl_FragColor = vec4(floor(h / 256.0) / 255.0, mod(h, 256.0) / 255.0, 0.0, 1.0); }' });
+      const hidden = []; scene.traverse(o => { if ((o.isSprite || o.isPoints || o.isLine || o.isSkinnedMesh) && o.visible) { o.visible = false; hidden.push(o); } });
+      const bg = scene.background, fog = scene.fog; scene.background = new THREE.Color(0, 0, 0); scene.fog = null; scene.overrideMaterial = mat;
+      const prevRT = renderer.getRenderTarget(); renderer.setRenderTarget(rt); renderer.clear(); renderer.render(scene, cam);
+      const px = new Uint8Array(RM * RM * 4); renderer.readRenderTargetPixels(rt, 0, 0, RM, RM, px);
+      renderer.setRenderTarget(prevRT); scene.overrideMaterial = null; scene.background = bg; scene.fog = fog; hidden.forEach(o => o.visible = true); rt.dispose(); mat.dispose();
+      for (let j = 0; j < RM; j++) for (let i = 0; i < RM; i++) {   // pixel row 0 = bottom of the image = +z (camera up is -z)
+        const k = (j * RM + i) * 4; if (px[k] === 0 && px[k + 1] === 0) continue;
+        const top = Y0 + (px[k] * 256 + px[k + 1]) / 65535 * (Y1 - Y0), x = -HALF + (i + 0.5) / RM * W, z = HALF - (j + 0.5) / RM * W;
+        if (top > heightAt(x, z) + 1.6) roofTop[j * RM + i] = top;
+      }
+      roofReady = true;
+    } catch (e) { console.warn('roof map', e); roofReady = true; }
+  };
+  const roofAt = (x, z) => { const i = Math.floor((x + HALF) / W * RM), j = Math.floor((HALF - z) / W * RM); return i < 0 || j < 0 || i >= RM || j >= RM ? -1e9 : roofTop[j * RM + i]; };
   let lastT = 0;
   updaters.push(t => {
     const dt = Math.min(0.05, t - lastT || 0.016); lastT = t;
+    if (rainOn && !roofReady) buildRoofMap();
     const goal = rainOn ? 1 : 0;
     if (Math.abs(rainK - goal) > 0.001) { rainK += Math.sign(goal - rainK) * Math.min(Math.abs(goal - rainK), dt / 1.5); setTime(hour); }
     rain.visible = rainK > 0.01; if (!rain.visible) return;
@@ -4652,7 +4677,8 @@ function buildWalkLoop(LY) {
     for (let i = 0; i < RN; i++) {
       let y = rainSeed[i * 3 + 1] - dt * 38; if (y < 0) y += RBOX[1]; rainSeed[i * 3 + 1] = y;
       const x = cx + rainSeed[i * 3], z = cz + rainSeed[i * 3 + 2], o = i * 6;
-      rainPos[o] = x; rainPos[o + 1] = gy + y; rainPos[o + 2] = z; rainPos[o + 3] = x - 0.15; rainPos[o + 4] = gy + y + 1.1; rainPos[o + 5] = z;
+      const yy = gy + y < roofAt(x, z) ? -500 : gy + y;   // under a roof: hide the drop
+      rainPos[o] = x; rainPos[o + 1] = yy; rainPos[o + 2] = z; rainPos[o + 3] = x - 0.15; rainPos[o + 4] = yy + 1.1; rainPos[o + 5] = z;
     }
     rainG.attributes.position.needsUpdate = true;
   });
