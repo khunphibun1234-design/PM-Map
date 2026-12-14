@@ -4772,13 +4772,19 @@ function buildWalkLoop(LY) {
     const put = (x, z, yaw) => { P.x = x; P.z = z; P.yaw = yaw; P.obj.position.set(x, groundY(x, z), z); P.obj.rotation.y = yaw; snapCamera(); };
     // ---------- 🏃 relay leg: 200 m (half a lap) of the real track, lane 2, ten checkpoints
     const T = LAYOUT.track, R = T.r_in + T.lane_w * 1.5, HS = T.straight / 2, LP = 2 * T.straight + 2 * Math.PI * R;
+    // (2026-12-14) start on the teacher's line: the +z end of the east straight; run counter-clockwise (inside on the left):
+    // up the east straight, round the far bend, down the west straight, round the near bend
     const oval = (u) => { let s = ((u % 1) + 1) % 1 * LP; const S = T.straight, C = Math.PI * R;
-      if (s < S) return [T.cx + R, T.cz - HS + s, 0]; s -= S;
-      if (s < C) { const a = s / R; return [T.cx + R * Math.cos(a), T.cz + HS + R * Math.sin(a), Math.PI / 2 + a]; } s -= C;
-      if (s < S) return [T.cx - R, T.cz + HS - s, Math.PI]; s -= S; const a = s / R; return [T.cx - R * Math.cos(a), T.cz - HS - R * Math.sin(a), -Math.PI / 2 + a]; };
+      if (s < S) return [T.cx + R, T.cz + HS - s]; s -= S;
+      if (s < C) { const a = s / R; return [T.cx + R * Math.cos(a), T.cz - HS - R * Math.sin(a)]; } s -= C;
+      if (s < S) return [T.cx - R, T.cz - HS + s]; s -= S; const a = s / R; return [T.cx - R * Math.cos(a), T.cz + HS + R * Math.sin(a)]; };
+    const lineAcross = (sx, z, tex) => {   // painted line across all six lanes at the end of a straight (sx = +1 east / -1 west)
+      const W = T.lanes * T.lane_w, x = T.cx + sx * (T.r_in + W / 2);
+      const m = new THREE.Mesh(new THREE.BoxGeometry(W, 0.03, 0.5), new THREE.MeshLambertMaterial(tex ? { map: tex } : { color: '#ffffff' })); m.position.set(x, groundY(x, z) + 0.04, z); G.grp.add(m); return m; };
+    const checker = (() => { const c = document.createElement('canvas'); c.width = 64; c.height = 8; const x = c.getContext('2d'); for (let i = 0; i < 16; i++) for (let j = 0; j < 2; j++) { x.fillStyle = (i + j) % 2 ? '#111' : '#fff'; x.fillRect(i * 4, j * 4, 4, 4); } const t = new THREE.CanvasTexture(c); t.magFilter = THREE.NearestFilter; return t; })();
     const relay = () => { begin('relay'); const L = LP / 2, T0 = L / 3.6;
       ev.cps = []; for (let k = 1; k <= 10; k++) { const [x, z] = oval(k * 0.05); const [x2, z2] = oval(k * 0.05 + 0.002); ev.cps.push({ x, z, o: G.ring(x, z, Math.atan2(x2 - x, z2 - z)) }); }
-      const [sx, sz] = oval(0), [sx2, sz2] = oval(0.002); put(sx, sz, Math.atan2(sx2 - sx, sz2 - sz)); P.run = true; P.refreshUI(); ev.i = 0; ev.T0 = T0;
+      const [sx, sz] = oval(0), [sx2, sz2] = oval(0.002); put(sx, sz, Math.atan2(sx2 - sx, sz2 - sz)); lineAcross(1, T.cz + HS); lineAcross(-1, T.cz - HS, checker); P.run = true; P.refreshUI(); ev.i = 0; ev.T0 = T0;
       hudT.textContent = '🏃 วิ่งผลัด 200 เมตร · เตรียมตัว…'; G.countdown(() => { ev.t0 = performance.now(); ev.run = true; }); };
     const tickRelay = () => { const t = (performance.now() - ev.t0) / 1000; ev.cps.forEach((c, k) => { c.o.visible = k >= ev.i && k <= ev.i + 1; c.o.material.color.set(k === ev.i ? '#ffd60a' : '#ffffff'); });
       const c = ev.cps[ev.i]; if (c && Math.hypot(c.x - P.x, c.z - P.z) < 3.6) { ev.i++; if (ev.i >= ev.cps.length) { const pts = t <= ev.T0 * 1.15 ? 30 : t <= ev.T0 * 1.4 ? 20 : 10; return finish('🏃 ส่งไม้ถึงเส้นชัย!', `เวลา ${G.fmt(t)}<br>${award(pts, 'วิ่งผลัด')}`); } }
