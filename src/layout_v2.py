@@ -935,3 +935,8 @@ for _b in BUILDINGS:
     _n = _b.get('th', '')
     if _n == 'อาคารเรียน 9': _b.update(type='pilotis', panel=9, floors=4, fh=3.6, wid=12.0)
     elif _n.startswith('อาคารเรียน 10'): _b.update(type='pilotis', panel=10, floors=4, fh=3.6, wid=12.0)
+
+# 2026-12-14: อาคาร 5 "กันเกรา" rebuilt from the teacher's photos (4 storeys, honeycomb stair tower, open corridors)
+for _b in BUILDINGS:
+    if _b.get('th') == 'อาคาร 5':
+        _b.update(type='kankrao', th='อาคาร 5 กันเกรา', en='Building 5 (Kankrao)', floors=4, fh=3.4)

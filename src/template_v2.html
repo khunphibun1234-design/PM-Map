@@ -1353,6 +1353,59 @@ function buildNawarat(b) {
 // corrugated roof with exposed rafters, open corridor along the road side on the upper floors (rooms flush at the corner end),
 // ground-floor administration front: stone-clad pillars, brick-tile panels, red wainscot, carved door frames, a pink
 // scalloped awning, a red corner room with the school emblem and "พ.ม.", and a blue mosaic corner column
+// อาคาร 5 "กันเกรา" (from the teacher's photos, 2026-12-14): 4 storeys, cream frame with pale-mint spandrels, a dark
+// honeycomb breeze-block screen on the stair tower, open corridors with columns on the courtyard side (+z), window bands
+// with beige corrugated tile awnings on the other side and the near wing, a long mint barrel awning along the ground floor,
+// blank cream end walls with recessed panels and a stepped parapet hiding a low metal roof.
+function buildKankrao(b) {
+  const g = new THREE.Group(); g.position.set(b.cx, b.y - 0.3, b.cz); g.rotation.y = -b.ang; world.add(g);
+  const L = b.len, W = b.wid, FH = b.fh || 3.5, NF = b.floors || 4, PL = 0.35, TOP = PL + NF * FH, CD = 2.2;
+  const cream = lam('#efe1c3'), creamD = lam('#e2cfa9'), mint = lam('#cfe8dc'), mintD = lam('#a9d6c7'), dark = lam('#3b4043'), tile = lam('#c9a77c'), back = lam('#e7dcc6');
+  const box = (w, h, d, m, x, y, z, cast = true) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); o.castShadow = cast; o.receiveShadow = true; g.add(o); return o; };
+  const tex = (w, h, draw, rx = 1, ry = 1) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = 4; return t; };
+  // window wall: per storey a cream sill band, mint spandrel, dark window strip with mullions, cream head band
+  const winT = tex(256, 256, (x, w, h) => { x.fillStyle = '#efe1c3'; x.fillRect(0, 0, w, h); x.fillStyle = '#cfe8dc'; x.fillRect(0, 150, w, 76);
+    x.fillStyle = '#2c3236'; x.fillRect(0, 40, w, 104); x.fillStyle = '#8f9a9e'; for (let i = 0; i <= 8; i++) x.fillRect(i * 32 - 2, 40, 4, 104); x.fillRect(0, 88, w, 4);
+    x.fillStyle = '#e2cfa9'; x.fillRect(0, 226, w, 30); x.fillRect(0, 30, w, 10); x.fillStyle = '#d9c49a'; x.fillRect(w - 10, 0, 10, h); });
+  const XT = -L / 2 + 4.0, TW = 4.6, XS = -L / 2 + L * 0.36;       // XS: centre of the honeycomb stair tower; west of it the wing has windows on both sides
+  const SW = XS - TW / 2 - (-L / 2), CL = L / 2 - (XS + TW / 2);    // wing length (windows) / corridor length
+  // main body (the corridor part is set back by CD on the +z side)
+  box(L, TOP, W - CD, creamD, 0, TOP / 2, -CD / 2);
+  const wall = (len, x, z, ry) => { const t = winT.clone(); t.needsUpdate = true; t.repeat.set(len / 4, NF); const m = new THREE.Mesh(new THREE.PlaneGeometry(len, NF * FH), new THREE.MeshLambertMaterial({ map: t })); m.position.set(x, PL + NF * FH / 2, z); m.rotation.y = ry; g.add(m); return m; };
+  wall(L, 0, -W / 2 - 0.02, Math.PI);                                        // back side: windows all along
+  box(SW, TOP, CD, creamD, -L / 2 + SW / 2, TOP / 2, W / 2 - CD / 2); wall(SW, -L / 2 + SW / 2, W / 2 + 0.02, 0);   // wing: windows flush
+  // corridor side (+z, east of the tower): floor slabs, mint balustrades, cream columns, darker inner wall with doors / windows
+  const inner = tex(256, 256, (x, w, h) => { x.fillStyle = '#e7dcc6'; x.fillRect(0, 0, w, h); x.fillStyle = '#4b4f50'; x.fillRect(30, 60, 60, 150); x.fillStyle = '#2c3236'; x.fillRect(120, 70, 110, 70); x.fillStyle = '#8f9a9e'; x.fillRect(174, 70, 4, 70); }, CL / 4, NF);
+  const im = new THREE.Mesh(new THREE.PlaneGeometry(CL, NF * FH), new THREE.MeshLambertMaterial({ map: inner })); im.position.set(XS + TW / 2 + CL / 2, PL + NF * FH / 2, W / 2 - CD + 0.02); g.add(im);
+  for (let f = 1; f <= NF; f++) {
+    const y = PL + f * FH; box(CL, 0.3, CD, cream, XS + TW / 2 + CL / 2, y - 0.15, W / 2 - CD / 2, false);   // slab / ceiling
+    if (f < NF) box(CL, 1.0, 0.16, mint, XS + TW / 2 + CL / 2, y + 0.5, W / 2 - 0.08);                      // balustrade
+    box(CL + 0.1, 0.32, 0.4, cream, XS + TW / 2 + CL / 2, y - 0.16, W / 2 - 0.1);                             // edge beam
+  }
+  for (let x = XS + TW / 2 + 0.2; x <= L / 2 - 0.1; x += 3.4) box(0.32, NF * FH, 0.32, cream, x, PL + NF * FH / 2, W / 2 - 0.16);
+  box(0.4, NF * FH, 0.5, cream, L / 2 - 0.2, PL + NF * FH / 2, W / 2 - 0.25);
+  // honeycomb breeze-block stair tower (both sides)
+  const honey = tex(128, 128, (x, w, h) => { x.fillStyle = '#5d6366'; x.fillRect(0, 0, w, h); x.strokeStyle = '#2a2e30'; x.lineWidth = 5;
+    for (let r = -1; r < 5; r++) for (let c = -1; c < 5; c++) { const cx = c * 32 + (r % 2 ? 16 : 0), cy = r * 28; x.beginPath(); x.ellipse(cx, cy, 13, 16, 0, 0, 7); x.stroke(); } }, TW / 1.2, NF * FH / 1.2);
+  box(TW + 0.6, TOP + 0.9, W + 0.3, lam('#9aa0a2'), XS, (TOP + 0.9) / 2, 0);
+  for (const s of [1, -1]) { const p = new THREE.Mesh(new THREE.PlaneGeometry(TW, NF * FH - 0.6), new THREE.MeshLambertMaterial({ map: honey })); p.position.set(XS, PL + (NF * FH - 0.6) / 2 + 0.3, s * (W / 2 + 0.17)); p.rotation.y = s > 0 ? 0 : Math.PI; g.add(p);
+    for (let f = 1; f < NF; f++) box(TW + 0.4, 0.35, 0.1, lam('#8b9295'), XS, PL + f * FH, s * (W / 2 + 0.2)); }
+  // beige corrugated tile awnings over the window bands (wing + back), mint barrel awning along the ground floor (+z)
+  const corr = tex(128, 32, (x, w, h) => { for (let i = 0; i < w; i += 8) { x.fillStyle = (i / 8) % 2 ? '#c4a173' : '#d9bb8f'; x.fillRect(i, 0, 8, h); } }, 1, 1);
+  const awnT = (len, x, z, s, y) => { const t = corr.clone(); t.needsUpdate = true; t.repeat.set(len / 1.2, 1); const a = new THREE.Mesh(new THREE.PlaneGeometry(len, 1.4), new THREE.MeshLambertMaterial({ map: t, side: THREE.DoubleSide })); a.position.set(x, y, z + s * 0.6); a.rotation.x = -s * (Math.PI / 2 - 0.42); g.add(a); };
+  for (let f = 1; f < NF; f += 1) { if (f === 3) continue; awnT(SW, -L / 2 + SW / 2, W / 2, 1, PL + f * FH - 0.1); awnT(L, 0, -W / 2, -1, PL + f * FH - 0.1); }
+  const barrel = new THREE.CylinderGeometry(0.9, 0.9, L - TW - 0.4, 16, 1, true, 0, Math.PI); barrel.rotateZ(Math.PI / 2);
+  const bm = new THREE.Mesh(barrel, lam('#9fd7cf', { side: THREE.DoubleSide })); bm.scale.set(1, 0.55, 1); bm.position.set(0.2, PL + FH - 0.35, W / 2 + 0.75); bm.castShadow = true; g.add(bm);
+  for (let x = -L / 2 + 1; x <= L / 2 - 1; x += 3.4) box(0.06, 0.8, 0.06, lam('#7fb8b0'), x, PL + FH - 1.2, W / 2 + 1.55);
+  // end walls: blank cream with recessed panels, stepped parapet; low metal roof behind it
+  const endT = tex(256, 256, (x, w, h) => { x.fillStyle = '#efe1c3'; x.fillRect(0, 0, w, h); x.fillStyle = '#f6edd9'; for (let r = 0; r < 4; r++) for (let c = 0; c < 2; c++) x.fillRect(18 + c * 120, 14 + r * 62, 100, 46); x.fillStyle = '#d8c7a2'; x.fillRect(w / 2 - 3, 0, 6, h); });
+  for (const s of [1, -1]) { const e = new THREE.Mesh(new THREE.PlaneGeometry(W, NF * FH), new THREE.MeshLambertMaterial({ map: endT })); e.position.set(s * (L / 2 + 0.03), PL + NF * FH / 2, 0); e.rotation.y = s * Math.PI / 2; g.add(e);
+    box(0.4, 1.0, W, cream, s * (L / 2 - 0.2), TOP + 0.5, 0); box(0.4, 1.0, W * 0.5, cream, s * (L / 2 - 0.2), TOP + 1.4, 0); }
+  box(L, 0.6, 0.3, cream, 0, TOP + 0.3, W / 2 - 0.15); box(L, 0.6, 0.3, cream, 0, TOP + 0.3, -W / 2 + 0.15);
+  const rg = new THREE.Mesh(roofGeo(L - 0.6, W - 0.6, 1.2, L - 0.6), lam('#a3abb0', { side: THREE.DoubleSide })); rg.position.set(0, TOP + 0.2, 0); g.add(rg);
+  addLabel(b.th, b.cx, b.y + TOP + 4, b.cz);
+}
 function buildAdmin3(b) {
   const g = new THREE.Group(); g.position.set(b.cx, b.y - 0.3, b.cz); g.rotation.y = -b.ang + Math.PI; world.add(g);   // local +z = road side
   const L = b.len, W = b.wid, FH = b.fh || 3.5, NF = b.floors || 3, PL = 0.35, TOP = PL + NF * FH, FZ = W / 2, CD = 2.4, XC = -L / 2;   // XC: corner end
@@ -2003,6 +2056,7 @@ function building(b) {
   if (b.type === 'shrine') return buildShrine(b);
   if (b.type === 'nawarat') return buildNawarat(b);
   if (b.type === 'admin3') return buildAdmin3(b);
+  if (b.type === 'kankrao') return buildKankrao(b);
   const w = b.len, d = b.wid, cx = b.cx, cz = b.cz;
   const y0 = b.y - 0.3;
   const alongX = true, L = w, S = d;
