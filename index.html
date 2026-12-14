@@ -68,6 +68,29 @@
   #gameRes .lb .me{color:#2563eb;font-weight:700} #gameRes .lb span{float:right}
   #gameRes .btns{display:flex;gap:8px} #gameRes .btns button{flex:1;border:0;border-radius:10px;padding:11px;font:700 15px system-ui,sans-serif;background:#e2e8f0} #gameRes .btns [data-a=again]{background:#2563eb;color:#fff}
   #play button.game{background:#7c3aed;color:#fff}
+  #gamePanel .sport{text-align:left;border:0;border-radius:14px;padding:12px;background:linear-gradient(90deg,#7c3aed,#0ea5e9,#f97316,#eab308,#ec4899,#16a34a);color:#fff;display:flex;flex-direction:column;gap:3px;font:15px system-ui,sans-serif;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+  #sportPanel{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);display:none;z-index:31;width:min(380px,94vw);max-height:88vh;overflow:auto;padding:16px;border-radius:18px;background:#fff;color:#1e293b;box-shadow:0 12px 40px rgba(0,0,0,.4);font:15px system-ui,sans-serif;flex-direction:column;gap:10px}
+  #sportPanel.on{display:flex} #sportPanel .h{font-size:20px}
+  #sportPanel .cols{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px} #sportPanel .cols button{border:0;border-radius:12px;padding:14px 4px;color:#fff;font:800 16px system-ui,sans-serif;text-shadow:0 1px 3px rgba(0,0,0,.4)}
+  #sportPanel .ev{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px} #sportPanel .ev button{border:2px solid #e2e8f0;border-radius:12px;padding:10px 4px;background:#f8fafc;font:700 14px system-ui,sans-serif;display:flex;flex-direction:column;gap:2px} #sportPanel .ev small{color:#b45309;font-weight:600}
+  #sportPanel .tbl{display:flex;flex-direction:column;gap:5px;background:#f1f5f9;border-radius:12px;padding:10px} #sportPanel .tbl>div{display:grid;grid-template-columns:86px 1fr 40px 38px;align-items:center;gap:6px;font-size:14px}
+  #sportPanel .tbl .b{height:12px;background:#e2e8f0;border-radius:6px;overflow:hidden} #sportPanel .tbl .b i{display:block;height:100%} #sportPanel .tbl .v{font-weight:800;text-align:right} #sportPanel .tbl small{color:#64748b}
+  #sportPanel .tip{color:#64748b} #sportPanel .lnk{border:0;background:none;color:#64748b;text-decoration:underline;font:13px system-ui,sans-serif} #sportPanel .x{border:0;border-radius:10px;padding:10px;background:#e2e8f0;font:700 15px system-ui,sans-serif}
+  #sportBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--barH,140px) + 20px);display:none;z-index:16;width:min(420px,92vw);gap:10px;align-items:center;padding:10px;border-radius:16px;background:rgba(15,23,42,.85)}
+  #sportBar.on{display:flex} #sportBar .trk{position:relative;flex:1;height:26px;border-radius:13px;background:#334155;overflow:hidden}
+  #sportBar .trk .gl,#sportBar .trk .gr{position:absolute;top:0;bottom:0;width:4px;background:#fff} #sportBar .trk .gl{left:15%} #sportBar .trk .gr{left:85%}
+  #sportBar .trk.pw{background:linear-gradient(90deg,#ef4444,#f59e0b 40%,#22c55e 47%,#22c55e 61%,#f59e0b 68%,#ef4444)} #sportBar .trk .ok{display:none}
+  #sportBar .trk b{position:absolute;top:-2px;width:10px;height:30px;margin-left:-5px;border-radius:5px;background:#fff;box-shadow:0 0 8px #fff}
+  #sportBar button{border:0;border-radius:12px;padding:12px 16px;background:#22c55e;color:#fff;font:800 17px system-ui,sans-serif;flex:none}
+  #gamePanel .t{border:2px dashed #a78bfa;border-radius:12px;padding:10px;background:#f5f3ff;color:#6d28d9;font:700 14px system-ui,sans-serif}
+  #gamePop{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);display:none;z-index:33;width:min(360px,92vw);padding:16px;border-radius:18px;background:#fff;color:#1e293b;box-shadow:0 12px 40px rgba(0,0,0,.45);font:16px system-ui,sans-serif;flex-direction:column;gap:9px;text-align:center}
+  #gamePop.on{display:flex} #gamePop .h{font-size:15px;color:#7c3aed} #gamePop .q{font-size:18px;font-weight:700;line-height:1.4} #gamePop .q.big{font-size:22px} #gamePop small{font-weight:400;font-size:15px}
+  #gamePop button{border:0;border-radius:12px;padding:12px;background:#eef2ff;color:#1e293b;font:700 16px system-ui,sans-serif}
+  #quizEd{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);display:none;z-index:32;width:min(520px,94vw);height:min(640px,88vh);padding:14px;border-radius:18px;background:#fff;color:#1e293b;box-shadow:0 12px 40px rgba(0,0,0,.45);font:14px system-ui,sans-serif;flex-direction:column;gap:8px}
+  #quizEd.on{display:flex} #quizEd .h{font-size:18px} #quizEd small{color:#64748b;line-height:1.4}
+  #quizEd textarea{flex:1;min-height:200px;border:2px solid #cbd5e1;border-radius:10px;padding:10px;font:14px/1.5 ui-monospace,Menlo,monospace;resize:none}
+  #quizEd .btns{display:flex;gap:6px} #quizEd .btns button{flex:1;border:0;border-radius:10px;padding:10px 6px;font:700 14px system-ui,sans-serif;background:#e2e8f0} #quizEd #quizLink{background:#2563eb;color:#fff}
+  #quizEd .x{border:0;border-radius:10px;padding:9px;background:#f1f5f9;font:700 14px system-ui,sans-serif} #quizMsg{min-height:18px;color:#0f766e;font-weight:700} #quizMsg input{width:100%;font-size:12px}
   #netPanel{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 52px);display:none;z-index:30;width:min(320px,90vw);padding:16px;border-radius:16px;background:#fff;color:#1e293b;box-shadow:0 10px 30px rgba(0,0,0,.35);font:15px system-ui,sans-serif}
   #netPanel.on{display:flex;flex-direction:column;gap:10px}
   #netPanel .row{display:flex;gap:8px;align-items:center}
@@ -84,6 +107,8 @@
   #online{z-index:16}
   @media (max-height:560px){ #emo{flex-direction:row;left:150px;bottom:calc(var(--barH,120px) + 12px)} #emo button{width:38px;height:38px;font-size:19px} #carBtn{left:auto;right:180px} #carSpd{left:auto;right:180px} }
   #emo button{width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.88);font-size:22px;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+  .visits{font:600 13px system-ui,sans-serif;color:#475569;text-align:center;margin:6px 0 0;min-height:16px}
+  #netPanel .visits{text-align:left;background:#f1f5f9;border-radius:10px;padding:8px 10px}
   #pick .nick{display:block;margin:10px auto 4px;width:min(260px,90%);padding:10px 14px;border-radius:12px;border:2px solid #cbd5e1;font:600 16px system-ui,sans-serif;text-align:center}
   #knob{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:rgba(20,24,31,.78);box-shadow:0 4px 12px rgba(0,0,0,.3)}
   #hint{position:fixed;right:12px;top:12px;max-width:min(300px,calc(100vw - 24px));background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:12px;color:#4a5260;display:none;line-height:1.45;box-shadow:0 6px 24px rgba(0,0,0,.12)}
@@ -234,18 +259,27 @@
 <div id="warpFx"></div><div id="card"><button class="x" id="cardX">✕</button><img id="cardPh" alt=""><div class="zn"><i id="cardDot"></i><span id="cardZone"></span></div><h3 id="cardTitle"></h3><p id="cardDesc"></p><div class="hl" id="cardHl"></div>
   <div class="bt"><button id="cardOverview">🧭 ภาพรวม</button><button id="cardWarp" style="background:#9333ea">✨ วาร์ปไปเลย</button><button class="g" id="cardWalk">🚶 ให้ตัวละครเดินไป</button><button class="g" id="cardLink">🔗 ลิงก์</button></div><div id="tourBar"></div></div>
 <canvas id="mini" width="320" height="320"></canvas><button id="miniBtn"></button>
-<div id="joy"><div id="knob"></div></div><button id="carBtn"></button><div id="carSpd"></div><button id="online"></button><div id="gameHud"><span id="gameHudT"></span><button id="gameQuit">✕ ออก</button></div><div id="gameCount"></div><div id="gameRes"></div>
+<div id="joy"><div id="knob"></div></div><button id="carBtn"></button><div id="carSpd"></div><button id="online"></button><div id="gameHud"><span id="gameHudT"></span><button id="gameQuit">✕ ออก</button></div><div id="gameCount"></div><div id="gameRes"></div><div id="gamePop"></div><div id="sportPanel"></div><div id="sportBar"></div>
+<div id="quizEd"><b class="h">✏️ ชุดคำถามของครู</b><small>บรรทัด <b>สถานที่ | วิชา</b> เริ่มจุดใหม่ (ชื่อสถานที่ตามเมนู "สถานที่") · <b>?</b> คำถาม · <b>*</b> คำตอบที่ถูก · <b>-</b> คำตอบผิด · เกมสุ่มจุดละ 1 ข้อ</small>
+<textarea id="quizText" spellcheck="false"></textarea><div id="quizMsg"></div>
+<div class="btns"><button id="quizReset">ใช้ตัวอย่าง</button><button id="quizSave">บันทึก</button><button id="quizLink">🔗 สร้างลิงก์</button></div><button id="quizClose" class="x">ปิด</button></div>
 <div id="gamePanel"><b class="h">🎮 เกมในโรงเรียน</b>
+<button id="sportOpen" class="sport"><b>🏆 กีฬาสีออนไลน์</b><small>6 สี · วิ่งผลัด ยิงจุดโทษ ชู้ตบาส ในสนามจริง · รวมคะแนนเป็นสี</small></button>
 <button data-g="hunt"><b>🪙 ล่าสมบัติในโรงเรียน</b><small>เก็บเหรียญทอง 10 เหรียญที่ซ่อนอยู่ทั่วโรงเรียนภายใน 4 นาที</small><i data-best="hunt"></i></button>
 <button data-g="mission"><b>🧭 ภารกิจน้อง ม.1</b><small>ทำภารกิจไปสถานที่สำคัญ 10 แห่ง รู้จักโรงเรียนให้ครบ</small><i data-best="mission"></i></button>
 <button data-g="race"><b>🏁 แข่งวิ่งรอบโรงเรียน</b><small>วิ่งผ่านจุดตรวจ 12 จุดตามลำดับให้เร็วที่สุด</small><i data-best="race"></i></button>
+<button data-g="quiz"><b>❓ ตอบคำถามตามจุด</b><small>เดินไปตามอาคาร ตอบคำถามของกลุ่มสาระนั้น ตอบถูกได้ 10 คะแนน</small><i data-best="quiz"></i></button>
+<button data-g="drive"><b>🚗 ทดสอบขับรถในโรงเรียน</b><small>ขับตามด่าน ไม่เกิน 20 กม./ชม. หยุดก่อนทางม้าลาย ห้ามชนขอบถนน · 70 คะแนนขึ้นไปผ่าน</small><i data-best="drive"></i></button>
+<button data-g="trash"><b>♻️ เก็บขยะรักษ์โลก</b><small>เก็บขยะ (ถือได้ทีละ 3 ชิ้น) แล้วแยกลงถังให้ถูกสีที่จุดแยกขยะ · ทั้งห้องช่วยกันนับคะแนนทีม</small><i data-best="trash"></i></button>
+<button id="quizEdit" class="t">✏️ ครูตั้งคำถามเอง (เกมตอบคำถาม)</button>
 <small class="tip">ลูกศรแดงเหนือหัวชี้ทางไปเป้าหมาย · ดาวบนแผนที่เล็กคือเป้าหมาย · ระหว่างเล่นวาร์ปและขึ้นรถไม่ได้<br>เล่นออนไลน์รหัสห้องเดียวกันจะเห็นอันดับของเพื่อน</small>
-<button id="gameX" class="x">ปิด</button></div><div id="netPanel"><b>👥 เล่นออนไลน์</b><label class="row"><input type="checkbox" id="netOn"> ให้คนอื่นเห็นฉัน และฉันเห็นคนอื่น</label><label>รหัสห้อง (ไม่บังคับ)<input id="netRoom" maxlength="10" placeholder="เช่น ม2-3" autocomplete="off"></label><small>ใส่รหัสเดียวกัน = เห็นกันเฉพาะในห้อง · เว้นว่าง = ทั้งโรงเรียน<br>อย่าใช้ชื่อจริงนามสกุลเป็นชื่อเล่นนะ</small><div class="btns"><button id="netX">ยกเลิก</button><button id="netOk">ตกลง</button></div></div><div id="emo"><button data-e="👋">👋</button><button data-e="😄">😄</button><button data-e="👍">👍</button><button data-e="❤️">❤️</button><button data-e="🎉">🎉</button></div>
+<button id="gameX" class="x">ปิด</button></div><div id="netPanel"><b>👥 เล่นออนไลน์</b><label class="row"><input type="checkbox" id="netOn"> ให้คนอื่นเห็นฉัน และฉันเห็นคนอื่น</label><label>รหัสห้อง (ไม่บังคับ)<input id="netRoom" maxlength="10" placeholder="เช่น ม2-3" autocomplete="off"></label><div class="visits" id="visitsNet"></div><small>ใส่รหัสเดียวกัน = เห็นกันเฉพาะในห้อง · เว้นว่าง = ทั้งโรงเรียน<br>อย่าใช้ชื่อจริงนามสกุลเป็นชื่อเล่นนะ</small><div class="btns"><button id="netX">ยกเลิก</button><button id="netOk">ตกลง</button></div></div><div id="emo"><button data-e="👋">👋</button><button data-e="😄">😄</button><button data-e="👍">👍</button><button data-e="❤️">❤️</button><button data-e="🎉">🎉</button></div>
 <div id="hint"></div>
 <div id="pick"><div class="card">
   <span class="tag">โรงเรียนพิบูลมังสาหาร</span>
   <h2>เลือกตัวละครของคุณ</h2>
   <p>คุณคือใคร? เลือก ครู ผู้ปกครอง หรือนักเรียน<br>แล้วเดินชมโรงเรียนแบบ 3 มิติได้เลย</p>
+  <div class="visits" id="visitsPick"></div>
   <input class="nick" id="nick" maxlength="12" placeholder="ชื่อเล่นของคุณ (ไม่เกิน 12 ตัว)" autocomplete="off">
   <div class="roles">
     <button data-role="teacher"><span class="duo"><img data-from="teacher_m" alt=""><img data-from="teacher_f" alt=""></span><span class="lbl">👩‍🏫 ครู</span></button>
@@ -4074,7 +4108,7 @@ function buildWalkLoop(LY) {
     const onRoad = (x, z, m = 0.55) => { for (const [ax, az, bx, bz, h] of segs) if (segDist(x, z, ax, az, bx, bz) < h - m) return true; return false; };
     const KIND = { sedan: { len: 4.5, wid: 1.85, col: '#c8ccd0' }, suv: { len: 4.7, wid: 1.9, col: '#2c4a7a' }, truck: { len: 5.3, wid: 1.9, col: '#f4f4f4' }, bus: { len: 7.2, wid: 2.3, col: '#d9a520' } };
     // parking spots on the kerb side of school roads: [road index in LAYOUT.roads, segment, t, side, kind]
-    const SPOTS = [[2, 6, 0.62, 1, 'sedan'], [2, 6, 0.8, 1, 'suv'], [6, 0, 0.18, -1, 'truck'], [1, 6, 0.35, 1, 'bus']];
+    const SPOTS = [[2, 6, 0.62, 1, 'sedan'], [2, 6, 0.8, 1, 'suv'], [4, 2, 0.5, 1, 'truck'], [1, 6, 0.35, 1, 'bus']];
     const cars = [];
     for (const [ri, si, t, side, kind] of SPOTS) {
       const r = (LAYOUT.roads || [])[ri]; if (!r || !r.pts[si + 1]) continue;
@@ -4131,7 +4165,7 @@ function buildWalkLoop(LY) {
     let lastNear = null;
     P.exitCar = exit;
     return {
-      exit, cars, onRoad, hits, btn,
+      exit, cars, onRoad, hits, btn, enter, place,
       ui() {   // show the enter / leave button when it makes sense
         const c = P.obj && !P.auto && !P.game ? (P.car || near()) : null;
         if (c !== lastNear || btn.dataset.in !== String(!!P.car)) { lastNear = c; btn.dataset.in = String(!!P.car);
@@ -4150,9 +4184,11 @@ function buildWalkLoop(LY) {
         c.v += Math.max(-acc * dt, Math.min(acc * dt, want - c.v));
         const turn = -ix * Math.min(1, Math.abs(c.v) / 2.5) * (c.v >= 0 ? 1 : -1) * (c.kind === 'bus' ? 0.55 : 0.8);
         const ny = c.yaw + turn * dt, nx = c.x + Math.sin(ny) * c.v * dt, nz = c.z + Math.cos(ny) * c.v * dt;
+        const v0 = c.v, nowB = performance.now(); let bumped = false;
         if (!hits(c, nx, nz, ny)) { c.x = nx; c.z = nz; c.yaw = ny; }
-        else if (!hits(c, c.x, c.z, ny)) { c.yaw = ny; c.v *= 0.3; }
-        else c.v = 0;
+        else if (!hits(c, c.x, c.z, ny)) { c.yaw = ny; c.v *= 0.3; bumped = true; }
+        else { c.v = 0; bumped = true; }
+        if (bumped && Math.abs(v0) > 1.5 && nowB - (c.lastBump || 0) > 1200) { c.bumps = (c.bumps || 0) + 1; c.lastBump = nowB; }
         place(c);
         P.x = c.x; P.z = c.z; P.yaw = c.yaw;
         spd.textContent = Math.round(Math.abs(c.v) * 3.6) + (isEn() ? ' km/h' : ' กม./ชม.'); spd.classList.add('on');
@@ -4164,6 +4200,7 @@ function buildWalkLoop(LY) {
   })();
   // ---- online (2026-12-13): see other people's characters live, via Supabase Realtime (broadcast + presence, no database).
   //      Kid-safe: nickname only (max 12, filtered), fixed emoji reactions, nothing is stored; leaving removes you.
+  const SPORT_COL = ['#7c3aed', '#0ea5e9', '#f97316', '#eab308', '#ec4899', '#16a34a'], SPORT_NAME = ['สีม่วง', 'สีฟ้า', 'สีแสด', 'สีเหลือง', 'สีชมพู', 'สีเขียว'];
   const NET = (() => {
     const SB_URL = 'https://bdjzzrtkdwchpgbpaaga.supabase.co', SB_KEY = 'sb_publishable_Qnjxnf5kQgKDdCa1HwXdiw__dBqTLcB';
     const EMO = ['👋', '😄', '👍', '❤️', '🎉'];
@@ -4172,7 +4209,7 @@ function buildWalkLoop(LY) {
     const KINDS = ['boy', 'girl', 'teacher_m', 'teacher_f', 'parent_m', 'parent_f'], ROLE = { boy: 'นักเรียน', girl: 'นักเรียน', teacher_m: 'คุณครู', teacher_f: 'คุณครู', parent_m: 'ผู้ปกครอง', parent_f: 'ผู้ปกครอง' };
     const me = Math.random().toString(36).slice(2, 10), others = new Map(), MAXSHOW = 15;
     const badge = document.getElementById('online'), emoBar = document.getElementById('emo');
-    let ch = null, sbc = null, connecting = false, last = { t: 0, x: 0, z: 0, r: 0, a: -1, c: '' }, lastEmo = 0, SkU = null;
+    let ch = null, sbc = null, connecting = false, meta = {}, last = { t: 0, x: 0, z: 0, r: 0, a: -1, c: '' }, lastEmo = 0, SkU = null;
     const gltfCache = {};
     const loadKind = (k) => gltfCache[k] || (gltfCache[k] = (async () => {
       if (!SkU) SkU = await import('three/addons/utils/SkeletonUtils.js');
@@ -4180,8 +4217,8 @@ function buildWalkLoop(LY) {
     })());
     const sprite = (draw, w, h, sx) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
       const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false, transparent: true })); s.scale.set(sx, sx * h / w, 1); s.renderOrder = 10; return s; };
-    const nameTag = (txt) => sprite((x, w, h) => { x.font = 'bold 40px system-ui, sans-serif'; const tw = Math.min(w - 8, x.measureText(txt).width + 40);
-      x.fillStyle = 'rgba(15,23,42,.78)'; x.beginPath(); x.roundRect((w - tw) / 2, 6, tw, h - 12, 26); x.fill(); x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(txt, w / 2, h / 2 + 2); }, 512, 72, 2.6);
+    const nameTag = (txt, bg) => sprite((x, w, h) => { x.font = 'bold 40px system-ui, sans-serif'; const tw = Math.min(w - 8, x.measureText(txt).width + 40);
+      x.fillStyle = bg || 'rgba(15,23,42,.78)'; x.beginPath(); x.roundRect((w - tw) / 2, 6, tw, h - 12, 26); x.fill(); x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(txt, w / 2, h / 2 + 2); }, 512, 72, 2.6);
     const emoTag = (e) => sprite((x, w, h) => { x.font = '96px system-ui, "Apple Color Emoji", "Noto Color Emoji", sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(e, w / 2, h / 2 + 6); }, 128, 128, 1.1);
     const showEmo = (holder, e) => { if (holder.emo) holder.obj.remove(holder.emo); const s = emoTag(e); s.position.set(0, 2.75, 0); holder.obj.add(s); holder.emo = s; holder.emoT = performance.now() + 3000; };
     const mine = { obj: null };
@@ -4194,7 +4231,7 @@ function buildWalkLoop(LY) {
         const lock = c => { c = c.clone(); for (const t of c.tracks) if (/Hips\.position$/.test(t.name)) { const v = t.values, x0 = v[0], z0 = v[2]; for (let i = 0; i < v.length; i += 3) { v[i] = x0; v[i + 2] = z0; } } return c; };
         const cw = clip('Walking_Woman', 'Walking', 'walking_2_inplace'), cr = clip('Running') || cw, cc = clip('Motivational_Cheer', 'Long_Breathe_and_Look_Around', 'Hand_on_Hip_Gesture'), ci = clip('Short_Breathe_and_Look_Around', 'Idle_02', 'Idle_3', 'Talk_with_Left_Hand_on_Hip');
         const acts = [ci ? mixer.clipAction(lock(ci)) : null, mixer.clipAction(lock(cw)), mixer.clipAction(lock(cr)), cc ? mixer.clipAction(lock(cc)) : null];
-        const tag = nameTag(o.n || ROLE[o.k] || 'ผู้มาเยือน'); tag.position.set(0, 2.15, 0); obj.add(tag);
+        const tag = nameTag(o.n || ROLE[o.k] || 'ผู้มาเยือน', SPORT_COL[o.c]); tag.position.set(0, 2.15, 0); obj.add(tag);
         const car = new THREE.Group(); car.body = new THREE.Group(); car.add(car.body);
         const ctag = nameTag(o.n || ROLE[o.k] || 'ผู้มาเยือน'); ctag.position.set(0, 3.1, 0); car.add(ctag); car.visible = false; world.add(car);
         Object.assign(o, { obj, mixer, acts, cur: null, car, tag });
@@ -4246,16 +4283,17 @@ function buildWalkLoop(LY) {
         sbc = sbc || createClient(SB_URL, SB_KEY, { realtime: { params: { eventsPerSecond: 10 } } });
         const c = sbc.channel(room ? 'pm-map-room-' + Array.from(new TextEncoder().encode(room.toLowerCase()), b => b.toString(16).padStart(2, '0')).join('') : 'pm-map-world', { config: { broadcast: { self: false }, presence: { key: me } } }); ch = c;
         ch.on('broadcast', { event: 'p' }, ({ payload }) => onPos(payload));
+        ch.on('broadcast', { event: 'tr' }, ({ payload }) => { if (window.__onTeam && payload && payload.n === 1) window.__onTeam(); });
         ch.on('broadcast', { event: 'g' }, ({ payload }) => { if (window.__onGameResult) window.__onGameResult(payload); });
         ch.on('broadcast', { event: 'e' }, ({ payload }) => { const o = payload && others.get(payload.i); if (o && o.obj && EMO.includes(payload.e)) showEmo(o, payload.e); });
         ch.on('presence', { event: 'sync' }, () => {
           const st = ch.presenceState();
           for (const [id, arr] of Object.entries(st)) { if (id === me) continue; const m = arr[0] || {}; let o = others.get(id);
-            if (!o) { o = { id, x: undefined }; others.set(id, o); } o.k = KINDS.includes(m.k) ? m.k : 'boy'; o.n = clean(m.n); o.seen = o.seen || performance.now(); }
+            if (!o) { o = { id, x: undefined }; others.set(id, o); } o.k = KINDS.includes(m.k) ? m.k : 'boy'; o.n = clean(m.n); o.c = Number.isInteger(m.c) && m.c >= 0 && m.c < 6 ? m.c : -1; o.p = Number.isFinite(m.p) ? Math.max(0, Math.min(2000, Math.round(m.p))) : 0; o.seen = o.seen || performance.now(); }
           for (const id of [...others.keys()]) if (!st[id]) drop(id);
           refreshBadge();
         });
-        c.subscribe(async (s) => { if (s === 'SUBSCRIBED' && ch === c) { await c.track({ k: P.kind, n: clean(getS('pmNick', '')) }); refreshBadge(); last.t = 0; } });
+        c.subscribe(async (s) => { if (s === 'SUBSCRIBED' && ch === c) { await c.track({ k: P.kind, n: clean(getS('pmNick', '')), ...meta }); refreshBadge(); last.t = 0; } });
         emoBar.classList.add('on');
       } catch (e) { console.warn('online off', e); ch = null; }
       connecting = false; refreshBadge();
@@ -4273,10 +4311,13 @@ function buildWalkLoop(LY) {
       const e = b.dataset.e, now = performance.now(); if (!EMO.includes(e) || now - lastEmo < 1200 || !P.obj) return; lastEmo = now;
       mine.obj = P.car ? P.car.g : P.obj; showEmo(mine, e); if (ch) ch.send({ type: 'broadcast', event: 'e', payload: { i: me, e } });
     });
-    const sendResult = (k, t) => { if (ch) ch.send({ type: 'broadcast', event: 'g', payload: { i: me, n: clean(getS('pmNick', '')) || ROLE[P.kind] || 'เพื่อน', g: k, t: +t.toFixed(1) } }); };
+    const sendResult = (k, t, sc) => { if (ch) ch.send({ type: 'broadcast', event: 'g', payload: { i: me, n: clean(getS('pmNick', '')) || ROLE[P.kind] || 'เพื่อน', g: k, t: +t.toFixed(1), ...(sc !== undefined ? { sc } : {}) } }); };
+    const sendTeam = () => { if (ch) ch.send({ type: 'broadcast', event: 'tr', payload: { i: me, n: 1 } }); };
     window.__others = () => [...others.values()].filter(o => o.x !== undefined);
+    const setMeta = (m) => { meta = { ...meta, ...m }; if (ch) ch.track({ k: P.kind, n: clean(getS('pmNick', '')), ...meta }).catch(() => {}); };
+    const colorTotals = () => { const pts = [0, 0, 0, 0, 0, 0], cnt = [0, 0, 0, 0, 0, 0]; for (const o of others.values()) if (o.c >= 0) { pts[o.c] += o.p || 0; cnt[o.c]++; } return { pts, cnt, online: !!ch }; };
     return {
-      sendResult,
+      sendResult, sendTeam, setMeta, colorTotals,
       tick(dt) {
         if (!P.obj) return; if (enabled && !ch && !connecting && !this.tried) { this.tried = true; start(); }
         const now = performance.now();
@@ -4313,10 +4354,10 @@ function buildWalkLoop(LY) {
     const $g = id => document.getElementById(id), panel = $g('gamePanel'), hud = $g('gameHud'), hudT = $g('gameHudT'), resEl = $g('gameRes'), cnt = $g('gameCount');
     const getS = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } }, setS = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
     const fmt = s => { s = Math.max(0, s); const m = Math.floor(s / 60), r = s - m * 60; return m + ':' + (r < 10 ? '0' : '') + r.toFixed(1); };
-    const NAMES = { hunt: '🪙 ล่าสมบัติในโรงเรียน', mission: '🧭 ภารกิจน้อง ม.1', race: '🏁 แข่งวิ่งรอบโรงเรียน' };
+    const NAMES = { hunt: '🪙 ล่าสมบัติในโรงเรียน', mission: '🧭 ภารกิจน้อง ม.1', race: '🏁 แข่งวิ่งรอบโรงเรียน', quiz: '❓ ตอบคำถามตามจุด', drive: '🚗 ทดสอบขับรถ', trash: '♻️ เก็บขยะรักษ์โลก', relay: '🏃 กีฬาสี: วิ่งผลัด', penalty: '⚽ กีฬาสี: ยิงจุดโทษ', hoop: '🏀 กีฬาสี: ชู้ตลูกโทษ' };
     const MISSIONS = [['gate', 'เริ่มที่ประตูหน้าโรงเรียน'], ['flag', 'ไปเคารพธงชาติที่เสาธง'], ['b3', 'ไปหน้าห้องผู้อำนวยการ (อาคาร 3)'], ['nurse', 'หาห้องปฐมพยาบาล'],
       ['canteen', 'ไปโรงอาหาร'], ['library', 'ไปห้องสมุด'], ['b4', 'ไปอาคาร 4 นวรัช (กลุ่มสาระคณิตศาสตร์)'], ['sriwanalai', 'ไปหอประชุมศรีวนาลัย'], ['toilet', 'หาห้องน้ำ'], ['buddha', 'ไปไหว้พระพุทธรูปประจำโรงเรียน']];
-    const board = { hunt: [], mission: [], race: [] };
+    const board = { hunt: [], mission: [], race: [], quiz: [], drive: [], trash: [], relay: [], penalty: [], hoop: [] };
     const ground = () => { const sv = P.swPart, s4 = P.n4part; P.swPart = null; P.n4part = null; const r = tourRoute.filter(q => !q.up && !blocked(q.x, q.z)); P.swPart = sv; P.n4part = s4; return r; };   // only spots a walker can reach
     let g = null;
     const grp = new THREE.Group(); scene.add(grp);
@@ -4360,22 +4401,23 @@ function buildWalkLoop(LY) {
       showRes(k, head, line, bestTxt); hud.classList.remove('on'); clear(); P.game = false; P.refreshUI();
     };
     const showRes = (k, head, line, bestTxt) => {
-      const top = board[k].slice().sort((a, b) => a.t - b.t).slice(0, 5);
+      const top = board[k].slice().sort((a, b) => (b.sc || 0) - (a.sc || 0) || a.t - b.t).slice(0, 5);
       resEl.innerHTML = `<b class="h">${head}</b><div>${NAMES[k]}</div><div class="big">${line}</div><div>${bestTxt}</div>` +
-        `<div class="lb"><b>อันดับในห้องตอนนี้</b>${top.length ? top.map((r, i) => `<div class="${r.me ? 'me' : ''}">${['🥇', '🥈', '🥉', '4.', '5.'][i]} ${r.n.replace(/[<>&]/g, '')} <span>${fmt(r.t)}</span></div>`).join('') : '<div>ยังไม่มีใครเข้าเส้นชัย</div>'}</div>` +
+        `<div class="lb"><b>อันดับในห้องตอนนี้</b>${top.length ? top.map((r, i) => `<div class="${r.me ? 'me' : ''}">${['🥇', '🥈', '🥉', '4.', '5.'][i]} ${r.n.replace(/[<>&]/g, '')} <span>${r.sc !== undefined ? r.sc + ' คะแนน · ' : ''}${fmt(r.t)}</span></div>`).join('') : '<div>ยังไม่มีใครเข้าเส้นชัย</div>'}</div>` +
         `<div class="btns"><button data-a="again">เล่นอีกครั้ง</button><button data-a="close">ปิด</button></div>`;
       resEl.classList.add('on');
-      resEl.querySelector('[data-a=again]').onclick = () => start(k); resEl.querySelector('[data-a=close]').onclick = () => resEl.classList.remove('on');
+      resEl.querySelector('[data-a=again]').onclick = () => (['relay', 'penalty', 'hoop'].includes(k) ? (resEl.classList.remove('on'), document.getElementById('sportOpen').click()) : NAMES2.includes(k) ? window.__game2.start(k) : start(k)); resEl.querySelector('[data-a=close]').onclick = () => resEl.classList.remove('on');
     };
-    window.__onGameResult = (p) => { if (!p || !board[p.g] || typeof p.t !== 'number' || p.t < 5 || p.t > 3600) return; board[p.g].push({ n: String(p.n || 'เพื่อน').replace(/[^฀-๿a-zA-Z0-9 ._-]/g, '').slice(0, 12) || 'เพื่อน', t: p.t }); };
+    const NAMES2 = ['quiz', 'drive', 'trash'];
+    window.__onGameResult = (p) => { if (!p || !board[p.g] || typeof p.t !== 'number' || p.t < 5 || p.t > 3600) return; const e = { n: String(p.n || 'เพื่อน').replace(/[^\u0E00-\u0E7Fa-zA-Z0-9 ._-]/g, '').slice(0, 12) || 'เพื่อน', t: p.t }; if (typeof p.sc === 'number' && p.sc >= -100 && p.sc <= 1000) e.sc = Math.round(p.sc); board[p.g].push(e); };
     window.__gameTargets = () => { if (!g || !g.run) return []; if (g.kind === 'hunt') return g.items.filter(c => !c.got).map(c => [c.x, c.z, '#ffc531']); const c = g.items[g.i]; return c ? [[c.x, c.z, g.kind === 'race' ? '#ffffff' : '#22c55e']] : []; };
     // the game panel (opened from the 🎮 button)
-    panel.querySelectorAll('[data-g]').forEach(b => b.onclick = () => start(b.dataset.g));
+    panel.querySelectorAll('[data-g]').forEach(b => b.onclick = () => (NAMES2.includes(b.dataset.g) ? window.__game2.start(b.dataset.g) : start(b.dataset.g)));
     $g('gameX').onclick = () => panel.classList.remove('on');
-    $g('gameQuit').onclick = () => { if (!g) return; g.run = false; hud.classList.remove('on'); cnt.classList.remove('on'); clear(); g = null; P.game = false; P.refreshUI(); };
-    const openPanel = () => { for (const k of ['hunt', 'mission', 'race']) { const b = +getS('pmBest_' + k, '0'); const el = panel.querySelector(`[data-best=${k}]`); if (el) el.textContent = b ? 'สถิติ ' + fmt(b) : ''; } panel.classList.toggle('on'); };
+    $g('gameQuit').onclick = () => { if (window.__sport && window.__sport.quit()) return; if (window.__game2 && window.__game2.quit()) return; if (!g) return; g.run = false; hud.classList.remove('on'); cnt.classList.remove('on'); clear(); g = null; P.game = false; P.refreshUI(); };
+    const openPanel = () => { for (const k of ['hunt', 'mission', 'race', 'quiz', 'drive', 'trash']) { const b = +getS('pmBest_' + k, '0'); const el = panel.querySelector(`[data-best=${k}]`); if (el) el.textContent = b ? 'สถิติ ' + fmt(b) : ''; } panel.classList.toggle('on'); };
     return {
-      openPanel,
+      openPanel, showRes, board, fmt, NAMES, nick, getS, setS, beacon, ring, clear, grp, arrow, countdown, placeR, ground,
       tick(dt) {
         if (!g || !g.run || !P.obj) return;
         const now = performance.now(), t = (now - g.t0) / 1000, px = P.x, pz = P.z;
@@ -4400,6 +4442,423 @@ function buildWalkLoop(LY) {
     };
   })();
   window.__game = GAME;
+  // ================= mini-games, part 2 (2026-12-14): ❓ quiz stations · 🚗 driving test · ♻️ sort the rubbish
+  const GAME2 = (() => {
+    const G = GAME, $g = id => document.getElementById(id), hud = $g('gameHud'), hudT = $g('gameHudT'), pop = $g('gamePop'), ed = $g('quizEd');
+    // ---------- question bank: built-in sample (teachers can replace it and share a link; nothing is stored on a server)
+    const DEFAULT_QUIZ = `# สถานที่ | วิชา   (บรรทัดที่ขึ้นต้นด้วย ? = คำถาม, * = คำตอบที่ถูก, - = คำตอบผิด)
+อาคาร 4 นวรัช | คณิตศาสตร์
+? 2 + 3 × 4 = ?
+* 14
+- 20
+- 24
+- 9
+? ข้อใดเป็นจำนวนเฉพาะ
+* 13
+- 9
+- 15
+- 21
+? 25% ของ 80 เท่ากับเท่าไร
+* 20
+- 25
+- 16
+- 40
+? มุมภายในของรูปสามเหลี่ยมรวมกันได้กี่องศา
+* 180
+- 90
+- 270
+- 360
+ห้องสมุด | ภาษาไทย
+? คำใดเขียนถูกต้อง
+* อนุญาต
+- อนุญาติ
+- อนุญาด
+- อณุญาต
+? คำราชาศัพท์ของคำว่า "กิน" สำหรับพระมหากษัตริย์คือคำใด
+* เสวย
+- ฉัน
+- รับประทาน
+- ทาน
+? สำนวน "น้ำขึ้นให้รีบตัก" หมายความว่าอย่างไร
+* มีโอกาสดีควรรีบทำ
+- ทำงานให้เร็วที่สุด
+- อย่าทำอะไรเกินตัว
+- ต้องรู้จักประหยัดน้ำ
+? ข้อใดเป็นคำซ้อน
+* บ้านเรือน
+- เด็ก ๆ
+- โรงเรียน
+- นาฬิกา
+ห้องเรียนพิเศษ IEP Programme | ภาษาอังกฤษ
+? I ___ a student.
+* am
+- is
+- are
+- be
+? What is the opposite of "big"?
+* small
+- tall
+- long
+- fast
+? Which word is a fruit?
+* mango
+- chair
+- river
+- pencil
+? She ___ to school every day.
+* goes
+- go
+- going
+- gone
+ห้องเรียนพิเศษ MIT ICT Department | วิทยาการคำนวณ
+? หน่วยประมวลผลกลางของคอมพิวเตอร์เรียกว่าอะไร
+* CPU
+- RAM
+- USB
+- Wi-Fi
+? รหัสผ่านใดปลอดภัยที่สุด
+* Pm#2569kT
+- 123456
+- password
+- ชื่อเล่นของตัวเอง
+? 1 ไบต์ (byte) มีกี่บิต (bit)
+* 8
+- 2
+- 4
+- 16
+? มีข้อความแปลก ๆ ขอรหัส OTP ของเรา ควรทำอย่างไร
+* ไม่บอกใคร แล้วแจ้งผู้ปกครองหรือครู
+- รีบส่งรหัสให้
+- ส่งต่อให้เพื่อน
+- ตอบกลับไปถามว่าเป็นใคร
+อาคารเรียน 9 | วิทยาศาสตร์
+? น้ำบริสุทธิ์เดือดที่กี่องศาเซลเซียส (ที่ระดับน้ำทะเล)
+* 100
+- 50
+- 80
+- 120
+? พืชสร้างอาหารด้วยกระบวนการใด
+* การสังเคราะห์ด้วยแสง
+- การหายใจ
+- การคายน้ำ
+- การย่อยอาหาร
+? ดาวเคราะห์ดวงใดอยู่ใกล้ดวงอาทิตย์ที่สุด
+* ดาวพุธ
+- ดาวศุกร์
+- โลก
+- ดาวอังคาร
+? ส่วนใดพบในเซลล์พืช แต่ไม่พบในเซลล์สัตว์
+* ผนังเซลล์
+- นิวเคลียส
+- เยื่อหุ้มเซลล์
+- ไซโทพลาซึม
+โดมอเนกประสงค์ | สุขศึกษาและพลศึกษา
+? บาสเกตบอลลงสนามทีมละกี่คน
+* 5
+- 6
+- 7
+- 11
+? ฟุตบอลลงสนามทีมละกี่คน
+* 11
+- 7
+- 9
+- 12
+? ก่อนออกกำลังกายควรทำอะไร
+* อบอุ่นร่างกาย
+- กินอาหารให้อิ่มมาก ๆ
+- นอนพัก
+- ดื่มน้ำอัดลม
+? เซปักตะกร้อลงสนามทีมละกี่คน
+* 3
+- 2
+- 4
+- 6
+หอประชุมศรีวนาลัย | สังคมศึกษา
+? เมืองหลวงของประเทศไทยคือข้อใด
+* กรุงเทพมหานคร
+- เชียงใหม่
+- อุบลราชธานี
+- ขอนแก่น
+? โรงเรียนพิบูลมังสาหารอยู่จังหวัดใด
+* อุบลราชธานี
+- ศรีสะเกษ
+- ยโสธร
+- อำนาจเจริญ
+? ประเทศไทยปกครองด้วยระบอบใด
+* ประชาธิปไตยอันมีพระมหากษัตริย์ทรงเป็นประมุข
+- สมบูรณาญาสิทธิราชย์
+- สังคมนิยม
+- ไม่มีข้อถูก
+? ธงชาติไทยมีกี่สี
+* 3
+- 2
+- 4
+- 5`;
+    const parseQuiz = (txt) => {
+      const st = []; let cur = null, q = null;
+      for (let line of String(txt).split(/\r?\n/)) { line = line.trim(); if (!line || line.startsWith('#')) continue;
+        if (line.startsWith('?')) { if (!cur) continue; q = { q: line.slice(1).trim(), a: [], ok: -1 }; cur.qs.push(q); }
+        else if (line.startsWith('*') || line.startsWith('-')) { if (!q) continue; if (line[0] === '*') q.ok = q.a.length; q.a.push(line.slice(1).trim()); }
+        else if (line.includes('|')) { const [pl, sub] = line.split('|').map(x => x.trim()); cur = { place: pl, sub: sub || '', qs: [] }; st.push(cur); q = null; } }
+      return st.map(s => ({ ...s, qs: s.qs.filter(q => q.q && q.a.length >= 2 && q.ok >= 0) })).filter(s => s.qs.length);
+    };
+    const b64u = { enc: b => btoa(String.fromCharCode(...b)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''), dec: s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)) };
+    const pack = async (txt) => { const raw = new TextEncoder().encode(txt);
+      if (window.CompressionStream) { const z = new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer()); return 'z' + b64u.enc(z); }
+      return 'u' + b64u.enc(raw); };
+    const unpack = async (s) => { const b = b64u.dec(s.slice(1));
+      if (s[0] === 'z') return new TextDecoder().decode(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+      return new TextDecoder().decode(b); };
+    let quizText = G.getS('pmQuiz', '') || DEFAULT_QUIZ, fromLink = false;
+    (async () => { const m = location.hash.match(/quiz=([A-Za-z0-9_-]+)/); if (!m) return; try { const t = await unpack(m[1]); if (parseQuiz(t).length) { quizText = t; fromLink = true; } } catch (e) { console.warn('quiz link', e); } })();
+    // ---------- popup helper (question / sorting)
+    const ask = (title, body, choices, onPick) => { pop.innerHTML = `<b class="h">${title}</b><div class="q">${body}</div>` + choices.map((c, i) => `<button data-i="${i}" style="${c.style || ''}">${c.label}</button>`).join('');
+      pop.classList.add('on'); pop.querySelectorAll('[data-i]').forEach(b => b.onclick = () => onPick(+b.dataset.i)); };
+    const say = (html, ms = 1300) => new Promise(ok => { pop.innerHTML = `<div class="q big">${html}</div>`; pop.classList.add('on'); setTimeout(() => { pop.classList.remove('on'); ok(); }, ms); });
+    const esc = t => String(t).replace(/[<>&"]/g, ch => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[ch]));
+    let g = null;
+    const begin = () => { if (P.car && P.exitCar) P.exitCar(); P.auto = false; P.follow = true; $g('gamePanel').classList.remove('on'); $g('gameRes').classList.remove('on'); P.game = true; P.refreshUI(); G.clear(); };
+    const end = (head, line, extra = '') => {
+      const k = g.kind, t = (performance.now() - g.t0) / 1000, sc = Math.max(0, g.score); g.score = sc; g.run = false; G.arrow.visible = false; pop.classList.remove('on');
+      let bestTxt = ''; const bk = 'pmBest_' + k, bs = +G.getS(bk + '_sc', '-999');
+      if (sc > bs || (sc === bs && t < +G.getS(bk, '9999'))) { G.setS(bk + '_sc', String(sc)); G.setS(bk, t.toFixed(1)); bestTxt = '🏆 สถิติใหม่ของคุณ!'; } else bestTxt = `สถิติดีที่สุดของคุณ ${bs} คะแนน`;
+      G.board[k].push({ n: G.nick(), t, sc, me: true }); if (window.__net && window.__net.sendResult) window.__net.sendResult(k, t, sc);
+      G.showRes(k, head, line + (extra ? '<div style="font-size:14px;font-weight:400;margin-top:6px">' + extra + '</div>' : ''), bestTxt);
+      hud.classList.remove('on'); G.clear(); P.game = false; if (P.actions && P.actions.cheer && sc > 0) P.cheering = 3.2; P.refreshUI();
+    };
+    // ================= ❓ quiz stations
+    const startQuiz = () => {
+      const pl = window.__places || [], st = parseQuiz(quizText);
+      const items = st.map(s => { const p = pl.find(q => q.n === s.place || q.n.startsWith(s.place) || s.place.startsWith(q.n)); if (!p || p.cx === undefined) return null;
+        const q = s.qs[Math.floor(Math.random() * s.qs.length)]; return { x: p.cx, z: p.cz, r: G.placeR(p), sub: s.sub, name: p.n, q, done: false }; }).filter(Boolean);
+      if (!items.length) { alert('ชุดคำถามนี้ไม่มีสถานที่ที่ตรงกับแผนที่'); return; }
+      begin(); g = { kind: 'quiz', items, score: 0, right: 0, run: false, t0: 0, busy: false };
+      items.forEach(it => it.o = G.beacon(it.x, it.z, '#a855f7'));
+      hud.classList.add('on'); hudT.textContent = '❓ ตอบคำถามตามจุด · เตรียมตัว…'; G.countdown(() => { g.t0 = performance.now(); g.run = true; });
+    };
+    const tickQuiz = () => {
+      let target = null, bd = 1e9; const left = g.items.filter(i => !i.done);
+      for (const it of left) { const d = Math.hypot(it.x - P.x, it.z - P.z); if (d < bd) { bd = d; target = it; } }
+      hudT.textContent = `❓ ${g.items.length - left.length}/${g.items.length} จุด · ถูก ${g.right} ข้อ · ${g.score} คะแนน · ⏱ ${G.fmt((performance.now() - g.t0) / 1000)}`;
+      if (target && !g.busy && bd < target.r) {
+        g.busy = true; const it = target, order = it.q.a.map((_, i) => i).sort(() => Math.random() - 0.5);
+        ask(`📚 ${esc(it.sub)} · ${esc(it.name)}`, esc(it.q.q), order.map(i => ({ label: esc(it.q.a[i]) })), async (pick) => {
+          const right = order[pick] === it.q.ok; it.done = true; it.o.visible = false; if (right) { g.score += 10; g.right++; }
+          await say(right ? '✅ ถูกต้อง! +10' : `❌ ยังไม่ถูก<br><small>คำตอบคือ: ${esc(it.q.a[it.q.ok])}</small>`, right ? 1000 : 1900); g.busy = false;
+          if (g.items.every(i => i.done)) end('🎓 ตอบครบทุกจุดแล้ว', `${g.score} คะแนน (ถูก ${g.right}/${g.items.length} ข้อ)`, fromLink ? 'ชุดคำถามของคุณครู' : '');
+        });
+      }
+      return target;
+    };
+    // ================= 🚗 driving test on the school roads (keep under 20 km/h, stop at the zebra crossings, don't hit the kerb)
+    const COURSE = [[-36, 50], [97, 112], [107, 50], [110.5, 33], [-20, -16], [-36, 50]];
+    const startDrive = () => {
+      const D = window.__drive; const car = D && D.cars.find(c => c.kind === 'sedan'); if (!car) { alert('ไม่พบรถสำหรับสอบ'); return; }
+      begin();
+      const pts = []; for (let k = 0; k < COURSE.length - 1; k++) { const [ax, az] = COURSE[k], [bx, bz] = COURSE[k + 1], L = Math.hypot(bx - ax, bz - az); for (let s = 0; s < L; s += 4) pts.push([ax + (bx - ax) * s / L, az + (bz - az) * s / L, Math.atan2(bx - ax, bz - az)]); }
+      const gates = []; let acc = 0; for (let k = 1; k < pts.length; k++) { acc += 4; if (acc >= 34 || k === pts.length - 1) { acc = 0; const [x, z, yaw] = pts[k]; const lx = Math.cos(yaw), lz = -Math.sin(yaw); gates.push({ x: x + lx * 1.6, z: z + lz * 1.6, yaw }); } }
+      const cross = [[30, 81], [45, 7.6]].map(([x, z]) => { let best = 0, bd = 1e9; pts.forEach((p, i) => { const d = Math.hypot(p[0] - x, p[1] - z); if (d < bd) { bd = d; best = i; } }); const [px, pz, yaw] = pts[best]; return { x: px, z: pz, yaw, stopped: false, passed: false }; });
+      for (const c of cross) {   // white zebra stripes + stop line on the internal road
+        const ux = Math.sin(c.yaw), uz = Math.cos(c.yaw), rx = -uz, rz = ux;
+        for (let k = -3; k <= 3; k++) { const x = c.x + rx * k * 0.95, z = c.z + rz * k * 0.95; const m = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.04, 3.2), new THREE.MeshLambertMaterial({ color: '#ffffff' })); m.position.set(x, groundY(x, z) + 0.03, z); m.rotation.y = c.yaw; G.grp.add(m); }
+        const sx = c.x - ux * 4.2 + (-uz) * 0 , sz = c.z - uz * 4.2; const sl = new THREE.Mesh(new THREE.BoxGeometry(6.2, 0.04, 0.35), new THREE.MeshLambertMaterial({ color: '#ffffff' })); sl.position.set(sx, groundY(sx, sz) + 0.03, sz); sl.rotation.y = c.yaw; G.grp.add(sl);
+        const px = c.x - ux * 4.5 + (Math.cos(c.yaw)) * 4.2, pz = c.z - uz * 4.5 - Math.sin(c.yaw) * 4.2; G.beacon(px, pz, '#ef4444', 6);
+      }
+      const [sx0, sz0, syaw] = pts[0], lx = Math.cos(syaw), lz = -Math.sin(syaw);
+      car.x = sx0 + lx * 1.6 + Math.sin(syaw) * 3; car.z = sz0 + lz * 1.6 + Math.cos(syaw) * 3; car.yaw = syaw; car.v = 0; car.bumps = 0; D.place(car);
+      P.x = car.x; P.z = car.z; D.enter(car); P.game = true; P.refreshUI();
+      g = { kind: 'drive', car, gates: gates.map(q => ({ ...q, o: G.ring(q.x, q.z, q.yaw) })), cross, i: 0, score: 100, over: 0, overPen: 0, notes: [], run: false, t0: 0 };
+      g.gates.forEach(q => { q.o.scale.setScalar(1.5); });
+      hud.classList.add('on'); hudT.textContent = '🚗 ทดสอบขับรถ · เตรียมตัว…'; G.countdown(() => { g.t0 = performance.now(); g.run = true; g.car.bumps = 0; });
+    };
+    const tickDrive = (dt) => {
+      const c = g.car, kmh = Math.abs(c.v) * 3.6;
+      if (!P.car) { g.score = 0; return end('🚫 ลงจากรถกลางทาง', 'การทดสอบถูกยกเลิก'); }
+      if (kmh > 20.5) { g.over += dt; while (g.over >= 1) { g.over -= 1; if (g.overPen < 20) { g.score -= 2; g.overPen += 2; } if (!g.notes.includes('ขับเร็วเกิน 20 กม./ชม.')) g.notes.push('ขับเร็วเกิน 20 กม./ชม.'); } }
+      for (const x of g.cross) { if (x.passed) continue; const d = Math.hypot(x.x - c.x, x.z - c.z); if (d < 10 && kmh < 2.5) x.stopped = true;
+        if (d < 2.0) { x.passed = true; if (!x.stopped) { g.score -= 15; g.notes.push('ไม่หยุดรถก่อนทางม้าลาย'); say('⚠️ ต้องหยุดก่อนทางม้าลาย! −15', 1300); } } }
+      const bumps = c.bumps || 0; if (bumps > (g.bumpsSeen || 0)) { g.score -= 5 * (bumps - (g.bumpsSeen || 0)); g.bumpsSeen = bumps; if (!g.notes.includes('ชนขอบถนน / รถคันอื่น')) g.notes.push('ชนขอบถนน / รถคันอื่น'); }
+      g.gates.forEach((q, k) => { q.o.visible = k >= g.i && k <= g.i + 1; q.o.material.color.set(k === g.i ? '#22c55e' : '#ffffff'); });
+      const gq = g.gates[g.i]; if (gq && Math.hypot(gq.x - c.x, gq.z - c.z) < 4.2) { g.i++;
+        if (g.i >= g.gates.length) { const sc = Math.max(0, g.score), ok = sc >= 70; g.score = sc;
+          return end(ok ? '🪪 สอบผ่าน! ได้ใบขับขี่จำลอง' : '📝 ยังไม่ผ่าน ลองใหม่นะ', `${sc}/100 คะแนน`, g.notes.length ? 'ข้อที่ถูกหักคะแนน: ' + g.notes.join(' · ') : 'ไม่ถูกหักคะแนนเลย ยอดเยี่ยม! 👏'); } }
+      const warn = kmh > 20.5 ? ' · ⚠️ ช้าลง!' : '';
+      hudT.textContent = `🚗 ${g.i}/${g.gates.length} · ${g.score} คะแนน · ⏱ ${G.fmt((performance.now() - g.t0) / 1000)}${warn}`;
+      let tgt = gq; for (const x of g.cross) if (!x.passed && Math.hypot(x.x - c.x, x.z - c.z) < 14 && !x.stopped) { hudT.textContent = '🛑 ทางม้าลายข้างหน้า หยุดรถก่อน!'; }
+      return tgt;
+    };
+    // ================= ♻️ pick up rubbish and sort it into the right bin (Thai bin colours); everyone in the room scores together
+    const BINS = [['general', 'ขยะทั่วไป', '#2563eb'], ['recycle', 'ขยะรีไซเคิล', '#eab308'], ['organic', 'ขยะอินทรีย์', '#16a34a'], ['hazard', 'ขยะอันตราย', '#dc2626']];
+    const ITEMS = [['🧴', 'ขวดพลาสติก', 'recycle'], ['🥫', 'กระป๋องน้ำอัดลม', 'recycle'], ['📰', 'หนังสือพิมพ์เก่า', 'recycle'], ['🍾', 'ขวดแก้ว', 'recycle'],
+      ['🍌', 'เปลือกกล้วย', 'organic'], ['🍚', 'เศษอาหาร', 'organic'], ['🍂', 'ใบไม้แห้ง', 'organic'], ['🥚', 'เปลือกไข่', 'organic'],
+      ['🔋', 'ถ่านไฟฉาย', 'hazard'], ['💡', 'หลอดไฟ', 'hazard'], ['🧴', 'กระป๋องสเปรย์', 'hazard'], ['🌡️', 'ปรอทวัดไข้แตก', 'hazard'],
+      ['🍬', 'ซองขนม', 'general'], ['🥡', 'กล่องโฟม', 'general'], ['🥤', 'แก้วพลาสติกเปื้อน', 'general'], ['🧻', 'กระดาษทิชชูใช้แล้ว', 'general']];
+    let team = 0; window.__onTeam = () => { team++; };
+    const emoSprite = (e) => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); x.fillStyle = 'rgba(255,255,255,.9)'; x.beginPath(); x.arc(64, 64, 58, 0, 7); x.fill();
+      x.font = '76px system-ui, "Apple Color Emoji", "Noto Color Emoji", sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(e, 64, 70); const t = new THREE.CanvasTexture(c);
+      const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: true })); s.scale.set(1.1, 1.1, 1); return s; };
+    const startTrash = () => {
+      begin(); const pts = G.ground(); if (!pts.length) return;
+      const pick = []; const pool = pts.slice().sort(() => Math.random() - 0.5);
+      for (const q of pool) { if (pick.length >= 16) break; if (pick.every(p => Math.hypot(p.x - q.x, p.z - q.z) > 18)) pick.push(q); }
+      const items = pick.map((q, k) => { const [e, n, kind] = ITEMS[k % ITEMS.length]; const s = emoSprite(e); s.position.set(q.x, groundY(q.x, q.z) + 0.9, q.z); G.grp.add(s); return { x: q.x, z: q.z, e, n, kind, o: s, got: false }; });
+      const pl = window.__places || [], st = ['dropoff', 'canteen', 'dome', 'flag'].map(id => pl.find(p => p.id === id)).filter(p => p && p.cx !== undefined).map(p => { let b = pts[0], bd = 1e9; for (const q of pts) { const d = Math.hypot(q.x - p.cx, q.z - p.cz); if (d < bd) { bd = d; b = q; } } return b; });
+      const stations = st.map(q => { BINS.forEach(([k, n, col], i) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.28, 0.9, 14), new THREE.MeshLambertMaterial({ color: col })); const a = i * Math.PI / 2; const x = q.x + Math.cos(a) * 0.9, z = q.z + Math.sin(a) * 0.9; m.position.set(x, groundY(x, z) + 0.45, z); G.grp.add(m); }); G.beacon(q.x, q.z, '#22c55e', 12); return { x: q.x, z: q.z }; });
+      g = { kind: 'trash', items, stations, hold: [], score: 0, right: 0, limit: 300, run: false, t0: 0, busy: false }; team = 0;
+      hud.classList.add('on'); hudT.textContent = '♻️ เก็บขยะรักษ์โลก · เตรียมตัว…'; G.countdown(() => { g.t0 = performance.now(); g.run = true; });
+    };
+    const sortNext = () => {
+      if (!g.hold.length) { g.busy = false; pop.classList.remove('on'); return checkTrashEnd(); }
+      const it = g.hold[0];
+      ask('♻️ แยกขยะลงถัง', `<span style="font-size:40px">${it.e}</span><br>${esc(it.n)} ควรทิ้งถังไหน?`, BINS.map(([k, n, col]) => ({ label: n, style: `background:${col};color:#fff` })), async (i) => {
+        const right = BINS[i][0] === it.kind; g.hold.shift();
+        if (right) { g.score += 10; g.right++; team++; if (window.__net && window.__net.sendTeam) window.__net.sendTeam(); } else g.score -= 5;
+        await say(right ? '✅ ถูกต้อง! +10' : `❌ ผิดถัง −5<br><small>${esc(it.n)} เป็น${BINS.find(b => b[0] === it.kind)[1]}</small>`, right ? 800 : 1700);
+        sortNext();
+      });
+    };
+    const checkTrashEnd = () => { if (g.items.every(i => i.got) && !g.hold.length) end('🌏 โรงเรียนสะอาดแล้ว!', `${Math.max(0, g.score)} คะแนน (แยกถูก ${g.right}/${g.items.length} ชิ้น)`, `ทั้งห้องช่วยกันแยกขยะถูกไปแล้ว ${team} ชิ้น`); };
+    const tickTrash = () => {
+      const t = (performance.now() - g.t0) / 1000;
+      if (t >= g.limit && !g.busy) return end('⏰ หมดเวลา', `${Math.max(0, g.score)} คะแนน (แยกถูก ${g.right} ชิ้น)`, `ทั้งห้องช่วยกันแยกขยะถูกไปแล้ว ${team} ชิ้น`);
+      if (!g.busy) for (const it of g.items) if (!it.got && g.hold.length < 3 && Math.hypot(it.x - P.x, it.z - P.z) < 1.8) { it.got = true; G.grp.remove(it.o); g.hold.push(it); }
+      let near = null, nd = 1e9; for (const s of g.stations) { const d = Math.hypot(s.x - P.x, s.z - P.z); if (d < nd) { nd = d; near = s; } }
+      if (!g.busy && g.hold.length && nd < 3.2) { g.busy = true; sortNext(); }
+      hudT.textContent = `♻️ ถือ ${g.hold.length}/3 ${g.hold.map(h => h.e).join('')} · ${g.score} คะแนน · ทีมห้อง ${team} · ⏱ ${G.fmt(g.limit - t)}`;
+      if (g.hold.length >= 3 || (g.hold.length && g.items.every(i => i.got))) return near;
+      let tgt = null, bd = 1e9; for (const it of g.items) if (!it.got) { const d = Math.hypot(it.x - P.x, it.z - P.z); if (d < bd) { bd = d; tgt = it; } }
+      return tgt || near;
+    };
+    window.__gameTargets2 = () => { if (!g || !g.run) return []; if (g.kind === 'quiz') return g.items.filter(i => !i.done).map(i => [i.x, i.z, '#a855f7']);
+      if (g.kind === 'drive') { const q = g.gates[g.i]; return q ? [[q.x, q.z, '#22c55e']] : []; }
+      const st = g.stations.map(s => [s.x, s.z, '#22c55e']); if (g.hold.length >= 3 || g.items.every(i => i.got)) return st.sort((p, q) => Math.hypot(p[0] - P.x, p[1] - P.z) - Math.hypot(q[0] - P.x, q[1] - P.z));
+      return [...g.items.filter(i => !i.got).map(i => [i.x, i.z, '#f59e0b']), ...st]; };
+    // ---------- teacher's question editor: edit, try out, and share as a link (the questions travel inside the link)
+    const edT = $g('quizText'), edMsg = $g('quizMsg');
+    $g('quizEdit').onclick = () => { edT.value = quizText; edMsg.textContent = ''; ed.classList.add('on'); $g('gamePanel').classList.remove('on'); };
+    $g('quizClose').onclick = () => ed.classList.remove('on');
+    $g('quizReset').onclick = () => { edT.value = DEFAULT_QUIZ; edMsg.textContent = 'ใช้ชุดคำถามตัวอย่าง'; };
+    $g('quizSave').onclick = () => { const st = parseQuiz(edT.value); if (!st.length) { edMsg.textContent = '⚠️ ยังอ่านคำถามไม่ได้ ตรวจรูปแบบอีกครั้ง'; return; } quizText = edT.value; G.setS('pmQuiz', quizText); edMsg.textContent = `✅ บันทึกในเครื่องนี้แล้ว: ${st.length} สถานที่ ${st.reduce((a, s) => a + s.qs.length, 0)} ข้อ`; };
+    $g('quizLink').onclick = async () => { const st = parseQuiz(edT.value); if (!st.length) { edMsg.textContent = '⚠️ ยังอ่านคำถามไม่ได้'; return; } quizText = edT.value; G.setS('pmQuiz', quizText);
+      const url = location.origin + location.pathname + '#quiz=' + await pack(edT.value);
+      try { await navigator.clipboard.writeText(url); edMsg.textContent = '🔗 คัดลอกลิงก์แล้ว ส่งให้นักเรียนเปิดได้เลย'; } catch (e) { edMsg.innerHTML = 'คัดลอกลิงก์นี้ไปส่งให้นักเรียน:<br><input readonly value="' + esc(url) + '" onclick="this.select()">'; } };
+    return {
+      start(k) { if (!P.obj) { alert('เลือกตัวละครก่อนนะ'); return; } if (k === 'quiz') startQuiz(); else if (k === 'drive') startDrive(); else startTrash(); },
+      quit() { if (!g) return false; const was = g.run || hud.classList.contains('on'); g.run = false; g = null; hud.classList.remove('on'); pop.classList.remove('on'); $g('gameCount').classList.remove('on'); G.clear(); P.game = false; P.refreshUI(); return was; },
+      tick(dt) {
+        if (!g || !g.run || !P.obj) return;
+        const target = g.kind === 'quiz' ? tickQuiz() : g.kind === 'drive' ? tickDrive(dt) : tickTrash();
+        if (g && g.run && target) { const y = (P.car ? P.car.g.position.y + 1.6 : P.obj.position.y) + 2.7; G.arrow.visible = true; G.arrow.position.set(P.x, y, P.z); G.arrow.rotation.y = Math.atan2(target.x - P.x, target.z - P.z); }
+      },
+    };
+  })();
+  window.__game2 = GAME2;
+  // ================= 🏆 sports day online (2026-12-14): 6 colours; relay leg on the real track, penalty shoot-out at the real
+  // football goal, free throws at the real basketball hoop. Points add up per colour across everyone online in the room
+  // (each player's colour + points ride on their presence, so a late joiner sees the totals of everyone still online).
+  const SPORT = (() => {
+    const G = GAME, $g = id => document.getElementById(id), sp = $g('sportPanel'), bar = $g('sportBar'), hud = $g('gameHud'), hudT = $g('gameHudT');
+    const today = new Date().toISOString().slice(0, 10);
+    let me = (() => { try { const v = JSON.parse(G.getS('pmSport', '{}')); return v.d === today ? v : { d: today, c: -1, p: 0 }; } catch (e) { return { d: today, c: -1, p: 0 }; } })();
+    const save = () => { G.setS('pmSport', JSON.stringify(me)); if (window.__net && window.__net.setMeta) window.__net.setMeta({ c: me.c, p: me.p }); ringMe(); };
+    let feet = null; const ringMe = () => { if (!P.obj) return; if (!feet) { feet = new THREE.Mesh(new THREE.RingGeometry(0.45, 0.62, 28), new THREE.MeshBasicMaterial({ color: '#fff', side: THREE.DoubleSide, transparent: true, opacity: 0.85 })); feet.rotation.x = -Math.PI / 2; feet.position.y = 0.04; P.obj.add(feet); }
+      feet.visible = me.c >= 0; if (me.c >= 0) feet.material.color.set(SPORT_COL[me.c]); };
+    let ev = null;
+    const ball = (col, r) => { const b = new THREE.Mesh(new THREE.SphereGeometry(r, 16, 12), new THREE.MeshLambertMaterial({ color: col })); b.castShadow = true; G.grp.add(b); return b; };
+    const award = (pts, label) => { me.p += pts; save(); if (window.__net && window.__net.sendResult) window.__net.sendResult(ev.kind, (performance.now() - ev.t0) / 1000, pts); return `+${pts} คะแนนให้${SPORT_NAME[me.c]} (${label})`; };
+    const finish = (head, line) => { const k = ev.kind; ev = null; bar.classList.remove('on'); hud.classList.remove('on'); G.clear(); P.game = false; P.refreshUI();
+      if (P.actions && P.actions.cheer) P.cheering = 3.2; G.showRes(k, head, line, `รวม${SPORT_NAME[me.c]}ของฉันวันนี้ ${me.p} คะแนน`); };
+    const begin = (kind) => { if (P.car && P.exitCar) P.exitCar(); P.auto = false; P.follow = true; sp.classList.remove('on'); $g('gamePanel').classList.remove('on'); $g('gameRes').classList.remove('on'); P.game = true; P.refreshUI(); G.clear(); ev = { kind, t0: 0, run: false }; hud.classList.add('on'); };
+    const put = (x, z, yaw) => { P.x = x; P.z = z; P.yaw = yaw; P.obj.position.set(x, groundY(x, z), z); P.obj.rotation.y = yaw; snapCamera(); };
+    // ---------- 🏃 relay leg: 200 m (half a lap) of the real track, lane 2, ten checkpoints
+    const T = LAYOUT.track, R = T.r_in + T.lane_w * 1.5, HS = T.straight / 2, LP = 2 * T.straight + 2 * Math.PI * R;
+    const oval = (u) => { let s = ((u % 1) + 1) % 1 * LP; const S = T.straight, C = Math.PI * R;
+      if (s < S) return [T.cx + R, T.cz - HS + s, 0]; s -= S;
+      if (s < C) { const a = s / R; return [T.cx + R * Math.cos(a), T.cz + HS + R * Math.sin(a), Math.PI / 2 + a]; } s -= C;
+      if (s < S) return [T.cx - R, T.cz + HS - s, Math.PI]; s -= S; const a = s / R; return [T.cx - R * Math.cos(a), T.cz - HS - R * Math.sin(a), -Math.PI / 2 + a]; };
+    const relay = () => { begin('relay'); const L = LP / 2, T0 = L / 3.6;
+      ev.cps = []; for (let k = 1; k <= 10; k++) { const [x, z] = oval(k * 0.05); const [x2, z2] = oval(k * 0.05 + 0.002); ev.cps.push({ x, z, o: G.ring(x, z, Math.atan2(x2 - x, z2 - z)) }); }
+      const [sx, sz] = oval(0), [sx2, sz2] = oval(0.002); put(sx, sz, Math.atan2(sx2 - sx, sz2 - sz)); P.run = true; P.refreshUI(); ev.i = 0; ev.T0 = T0;
+      hudT.textContent = '🏃 วิ่งผลัด 200 เมตร · เตรียมตัว…'; G.countdown(() => { ev.t0 = performance.now(); ev.run = true; }); };
+    const tickRelay = () => { const t = (performance.now() - ev.t0) / 1000; ev.cps.forEach((c, k) => { c.o.visible = k >= ev.i && k <= ev.i + 1; c.o.material.color.set(k === ev.i ? '#ffd60a' : '#ffffff'); });
+      const c = ev.cps[ev.i]; if (c && Math.hypot(c.x - P.x, c.z - P.z) < 3.6) { ev.i++; if (ev.i >= ev.cps.length) { const pts = t <= ev.T0 * 1.15 ? 30 : t <= ev.T0 * 1.4 ? 20 : 10; return finish('🏃 ส่งไม้ถึงเส้นชัย!', `เวลา ${G.fmt(t)}<br>${award(pts, 'วิ่งผลัด')}`); } }
+      hudT.textContent = `🏃 ${SPORT_NAME[me.c]} · จุด ${ev.i}/${ev.cps.length} · ⏱ ${G.fmt(t)}`; return ev.cps[ev.i]; };
+    // ---------- ⚽ penalty shoot-out at the real goal: 5 shots, stop the sweeping aim, beat the keeper (4 points per goal)
+    const penalty = () => { begin('penalty'); const [gx, gz, gs] = LAYOUT.goals[0], dz = gs === 0 ? 1 : -1;
+      ev.g = { x: gx, z: gz, dz }; put(gx, gz + dz * 11.6, Math.atan2(0, -dz)); ev.shot = 0; ev.goals = 0; ev.busy = false;
+      ev.keeper = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.85, 0.45), new THREE.MeshLambertMaterial({ color: '#334155' })); ev.keeper.position.set(gx, groundY(gx, gz + dz) + 0.93, gz + dz * 0.8); G.grp.add(ev.keeper); ev.kx = 0;
+      ev.ball = ball('#ffffff', 0.13); ev.ballHome = [gx, gz + dz * 11, ]; ev.ball.position.set(gx, groundY(gx, gz + dz * 11) + 0.13, gz + dz * 11);
+      bar.innerHTML = '<div class="trk"><i class="gl"></i><i class="gr"></i><b id="spMark"></b></div><button id="spGo">⚽ ยิง!</button>'; bar.classList.add('on');
+      $g('spGo').onclick = () => shootPen(); hudT.textContent = '⚽ ยิงจุดโทษ · เตรียมตัว…'; G.countdown(() => { ev.t0 = performance.now(); ev.run = true; }); };
+    const shootPen = () => { if (!ev || !ev.run || ev.busy) return; ev.busy = true; const aim = ev.aim, side = Math.random() < 0.5 ? -1 : 1, dive = Math.random() < 0.45 ? Math.sign(aim || 1) * Math.min(2.6, Math.abs(aim)) : side * (1 + Math.random() * 1.6);
+      const goal = Math.abs(aim) < 3.45 && Math.abs(aim - dive) > 1.05, h = 0.3 + Math.random() * 1.4;
+      ev.fly = { t: 0, from: ev.ball.position.clone(), to: new THREE.Vector3(ev.g.x + aim, groundY(ev.g.x, ev.g.z) + h, ev.g.z - ev.g.dz * 0.3), dive, goal }; };
+    const tickPen = (dt) => { const t = (performance.now() - ev.t0) / 1000;
+      if (!ev.busy) { ev.aim = Math.sin(t * 2.3) * 4.6; const m = $g('spMark'); if (m) m.style.left = (50 + ev.aim / 4.6 * 46) + '%'; ev.kx = Math.sin(t * 1.3) * 1.2; ev.keeper.position.x = ev.g.x + ev.kx; ev.keeper.rotation.z = 0; }
+      if (ev.fly) { const f = ev.fly; f.t += dt / 0.7; const k = Math.min(1, f.t); ev.ball.position.lerpVectors(f.from, f.to, k); ev.ball.position.y += Math.sin(k * Math.PI) * 0.6;
+        ev.keeper.position.x += (ev.g.x + f.dive - ev.keeper.position.x) * Math.min(1, dt * 6); ev.keeper.rotation.z = -Math.sign(f.dive) * Math.min(1.2, k * 1.6);
+        if (k >= 1 && !f.done) { f.done = true; ev.shot++; if (f.goal) ev.goals++; flash(f.goal ? '⚽ เข้าประตู!' : '🧤 ผู้รักษาประตูรับได้ / ยิงพลาด');
+          setTimeout(() => { if (!ev) return; ev.fly = null; ev.busy = false; ev.ball.position.set(ev.g.x, groundY(ev.g.x, ev.g.z + ev.g.dz * 11) + 0.13, ev.g.z + ev.g.dz * 11);
+            if (ev.shot >= 5) finish('⚽ จบการยิงจุดโทษ', `ยิงเข้า ${ev.goals}/5 ลูก<br>${award(ev.goals * 4, 'ยิงประตู')}`); }, 1100); } }
+      hudT.textContent = `⚽ ${SPORT_NAME[me.c]} · ลูกที่ ${Math.min(5, ev.shot + 1)}/5 · เข้า ${ev.goals}`; return null; };
+    // ---------- 🏀 free throws at the real hoop: 5 shots, stop the power meter in the green zone (4 points per basket)
+    const hoop = () => { begin('hoop'); const [x, z, s, fa] = LAYOUT.hoops[0], ux = Math.cos(fa), uz = Math.sin(fa);
+      const rim = new THREE.Vector3(x - s * 0.3 * ux, heightAt(x, z) + 3.05, z - s * 0.3 * uz), px = rim.x - s * 4.6 * ux, pz = rim.z - s * 4.6 * uz;
+      ev.rim = rim; put(px, pz, Math.atan2(rim.x - px, rim.z - pz)); ev.shot = 0; ev.goals = 0; ev.busy = false;
+      ev.ball = ball('#f97316', 0.12); ev.home = new THREE.Vector3(px, groundY(px, pz) + 1.9, pz); ev.ball.position.copy(ev.home);
+      bar.innerHTML = '<div class="trk pw"><i class="ok"></i><b id="spMark"></b></div><button id="spGo">🏀 ชู้ต!</button>'; bar.classList.add('on');
+      $g('spGo').onclick = () => shootHoop(); hudT.textContent = '🏀 ชู้ตลูกโทษ · เตรียมตัว…'; G.countdown(() => { ev.t0 = performance.now(); ev.run = true; }); };
+    const shootHoop = () => { if (!ev || !ev.run || ev.busy) return; ev.busy = true; const p = ev.pow, inn = p > 0.47 && p < 0.61, err = (p - 0.54) * 4.2;
+      const dir = new THREE.Vector3().subVectors(ev.rim, ev.home).setY(0).normalize(), to = ev.rim.clone().addScaledVector(dir, inn ? 0 : err); to.y = ev.rim.y + (inn ? 0.05 : 0.2);
+      ev.fly = { t: 0, from: ev.home.clone(), to, goal: inn }; };
+    const tickHoop = (dt) => { const t = (performance.now() - ev.t0) / 1000;
+      if (!ev.busy) { ev.pow = (Math.sin(t * 2.6 - Math.PI / 2) + 1) / 2; const m = $g('spMark'); if (m) m.style.left = (4 + ev.pow * 92) + '%'; }
+      if (ev.fly) { const f = ev.fly; f.t += dt / 1.0; const k = Math.min(1, f.t); ev.ball.position.lerpVectors(f.from, f.to, k); ev.ball.position.y += Math.sin(k * Math.PI) * 2.2;
+        if (k >= 1 && !f.done) { f.done = true; ev.shot++; if (f.goal) ev.goals++; if (f.goal) ev.ball.position.y -= 0.6; flash(f.goal ? '🏀 ลงห่วง!' : '😅 ไม่ลง');
+          setTimeout(() => { if (!ev) return; ev.fly = null; ev.busy = false; ev.ball.position.copy(ev.home); if (ev.shot >= 5) finish('🏀 จบการชู้ต', `ลงห่วง ${ev.goals}/5 ลูก<br>${award(ev.goals * 4, 'ชู้ตบาส')}`); }, 1000); } }
+      hudT.textContent = `🏀 ${SPORT_NAME[me.c]} · ลูกที่ ${Math.min(5, ev.shot + 1)}/5 · ลง ${ev.goals}`; return null; };
+    const flash = (txt) => { const c = $g('gameCount'); c.textContent = txt; c.style.fontSize = '44px'; c.classList.add('on'); setTimeout(() => { c.classList.remove('on'); c.style.fontSize = ''; }, 900); };
+    // ---------- the sports-day panel: pick a colour, see the colour table, enter an event
+    const render = () => {
+      const tot = window.__net && window.__net.colorTotals ? window.__net.colorTotals() : { pts: [0, 0, 0, 0, 0, 0], cnt: [0, 0, 0, 0, 0, 0], online: false };
+      const pts = tot.pts.slice(), cnt = tot.cnt.slice(); if (me.c >= 0) { pts[me.c] += me.p; cnt[me.c]++; }
+      const max = Math.max(1, ...pts), order = [0, 1, 2, 3, 4, 5].sort((a, b) => pts[b] - pts[a]);
+      let h = '<b class="h">🏆 กีฬาสีออนไลน์</b>';
+      if (me.c < 0) h += '<div>เลือกสีของคุณก่อน</div><div class="cols">' + SPORT_NAME.map((n, i) => `<button data-c="${i}" style="background:${SPORT_COL[i]}">${n}</button>`).join('') + '</div>';
+      else h += `<div>คุณอยู่<b style="color:${SPORT_COL[me.c]}"> ${SPORT_NAME[me.c]}</b> · ได้ ${me.p} คะแนนวันนี้</div>` +
+        '<div class="ev"><button data-e="relay">🏃 วิ่งผลัด 200 ม.<small>สูงสุด 30</small></button><button data-e="penalty">⚽ ยิงจุดโทษ<small>สูงสุด 20</small></button><button data-e="hoop">🏀 ชู้ตลูกโทษ<small>สูงสุด 20</small></button></div>';
+      h += '<div class="tbl">' + order.map((i, r) => `<div><span class="nm">${['🥇', '🥈', '🥉', '4', '5', '6'][r]} ${SPORT_NAME[i]}</span><span class="b"><i style="width:${pts[i] / max * 100}%;background:${SPORT_COL[i]}"></i></span><span class="v">${pts[i]}</span><small>${cnt[i]} คน</small></div>`).join('') + '</div>';
+      h += `<small class="tip">${tot.online ? 'รวมคะแนนของทุกคนที่ออนไลน์อยู่ในห้องเดียวกัน (รหัสห้องเดียวกัน)' : '⚠️ ตอนนี้ออฟไลน์ เห็นเฉพาะคะแนนของคุณ'} · คะแนนเริ่มใหม่ทุกวัน</small>`;
+      if (me.c >= 0) h += '<button class="lnk" data-x="change">เปลี่ยนสี (คะแนนของคุณจะเริ่มใหม่)</button>';
+      h += '<button class="x" data-x="close">ปิด</button>';
+      sp.innerHTML = h;
+      sp.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { me.c = +b.dataset.c; me.p = 0; save(); render(); });
+      sp.querySelectorAll('[data-e]').forEach(b => b.onclick = () => { if (!P.obj) { alert('เลือกตัวละครก่อนนะ'); return; } ({ relay, penalty, hoop })[b.dataset.e](); });
+      sp.querySelector('[data-x=close]').onclick = () => sp.classList.remove('on');
+      const chg = sp.querySelector('[data-x=change]'); if (chg) chg.onclick = () => { if (confirm('เปลี่ยนสี? คะแนนของคุณวันนี้จะเริ่มนับใหม่')) { me.c = -1; me.p = 0; save(); render(); } };
+    };
+    window.__gameTargets3 = () => { if (!ev || !ev.run) return []; if (ev.kind === 'relay') { const c = ev.cps[ev.i]; return c ? [[c.x, c.z, '#ffd60a']] : []; } const p = ev.kind === 'penalty' ? ev.g : ev.rim; return p ? [[p.x, p.z, '#ffd60a']] : []; };
+    $g('sportOpen').onclick = () => { $g('gamePanel').classList.remove('on'); render(); sp.classList.add('on'); };
+    let refresh = 0;
+    return {
+      quit() { if (!ev) return false; ev = null; bar.classList.remove('on'); hud.classList.remove('on'); $g('gameCount').classList.remove('on'); G.clear(); P.game = false; P.refreshUI(); return true; },
+      tick(dt) {
+        if (P.obj && !feet && me.c >= 0) { ringMe(); if (window.__net && window.__net.setMeta) window.__net.setMeta({ c: me.c, p: me.p }); }
+        if (sp.classList.contains('on') && (refresh += dt) > 1) { refresh = 0; render(); }
+        if (!ev || !ev.run || !P.obj) return;
+        const target = ev.kind === 'relay' ? tickRelay() : ev.kind === 'penalty' ? tickPen(dt) : tickHoop(dt);
+        if (ev && target) { G.arrow.visible = true; G.arrow.position.set(P.x, P.obj.position.y + 2.7, P.z); G.arrow.rotation.y = Math.atan2(target.x - P.x, target.z - P.z); }
+      },
+    };
+  })();
+  window.__sport = SPORT;
+  { // (2026-12-14) visitor statistics: anonymous count, one per device per day (Supabase function, nothing personal is sent)
+    const day = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10); let seen = ''; try { seen = localStorage.getItem('pmVisitDay') || ''; } catch (e) {}
+    const show = (v) => { const f = n => Number(n || 0).toLocaleString('th-TH'); const txt = `👀 ผู้เข้าชม วันนี้ ${f(v.today)} · 7 วัน ${f(v.week)} · ทั้งหมด ${f(v.total)} คน`;
+      for (const id of ['visitsPick', 'visitsNet']) { const el = document.getElementById(id); if (el) el.textContent = txt; } window.__visits = v; };
+    fetch('https://bdjzzrtkdwchpgbpaaga.supabase.co/rest/v1/rpc/count_visit', { method: 'POST', headers: { apikey: 'sb_publishable_Qnjxnf5kQgKDdCa1HwXdiw__dBqTLcB', 'Content-Type': 'application/json' }, body: JSON.stringify({ p_new: seen !== day }) })
+      .then(r => r.ok ? r.json() : Promise.reject(r.status)).then(v => { try { localStorage.setItem('pmVisitDay', day); } catch (e) {} show(v); }).catch(e => console.warn('visits', e));
+  }
   window.__drive = DRIVE; window.__net = NET;
   updaters.push(() => {
     const dt = Math.min(0.05, clock.getDelta());
@@ -4408,6 +4867,8 @@ function buildWalkLoop(LY) {
     DRIVE.ui();
     try { NET.tick(dt); } catch (e) { console.warn(e); }
     try { GAME.tick(dt); } catch (e) { console.warn(e); }
+    try { GAME2.tick(dt); } catch (e) { console.warn(e); }
+    try { SPORT.tick(dt); } catch (e) { console.warn(e); }
     if (P.car) { DRIVE.drive(dt); return; }
     let moving = false, speed = 0, dirx = 0, dirz = 0;
     if (P.cheering > 0) {
@@ -4883,7 +5344,7 @@ function buildWalkLoop(LY) {
     const [cx, cy] = M(camera.position.x, camera.position.z);
     mg.fillStyle = 'rgba(96,165,250,.28)'; mg.beginPath(); mg.moveTo(cx, cy); mg.arc(cx, cy, 60, a - 0.45, a + 0.45); mg.closePath(); mg.fill();
     mg.fillStyle = '#60a5fa'; mg.beginPath(); mg.arc(tx, ty, 4, 0, 7); mg.fill();
-    if (window.__gameTargets) for (const [tx, tz, col] of window.__gameTargets()) { const [ox, oy] = M(tx, tz); mg.fillStyle = col; mg.strokeStyle = '#111'; mg.lineWidth = 2; mg.beginPath(); for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, r = k % 2 ? 4 : 9; mg.lineTo(ox + Math.cos(a) * r, oy + Math.sin(a) * r); } mg.closePath(); mg.fill(); mg.stroke(); }
+    if (window.__gameTargets) for (const [tx, tz, col] of [...window.__gameTargets(), ...(window.__gameTargets2 ? window.__gameTargets2() : []), ...(window.__gameTargets3 ? window.__gameTargets3() : [])]) { const [ox, oy] = M(tx, tz); mg.fillStyle = col; mg.strokeStyle = '#111'; mg.lineWidth = 2; mg.beginPath(); for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, r = k % 2 ? 4 : 9; mg.lineTo(ox + Math.cos(a) * r, oy + Math.sin(a) * r); } mg.closePath(); mg.fill(); mg.stroke(); }
     if (window.__others) for (const o of window.__others()) { const [ox, oy] = M(o.x, o.z); mg.fillStyle = '#22c55e'; mg.strokeStyle = '#fff'; mg.lineWidth = 2; mg.beginPath(); mg.arc(ox, oy, 6, 0, 7); mg.fill(); mg.stroke(); }
     if (player && player.obj) {   // character arrow
       const [px, py] = M(player.x, player.z), fx = Math.sin(player.yaw), fz = Math.cos(player.yaw);
