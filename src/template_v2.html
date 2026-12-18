@@ -2947,10 +2947,31 @@ for (const [x, z, s] of LAYOUT.goals) {
   const post = new THREE.CylinderGeometry(0.06, 0.06, gh, 6);
   for (const sx of [-1, 1]) { const p = new THREE.Mesh(post, mat); p.position.set(sx * gw / 2, gh / 2, 0); gg.add(p); }
   const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, gw, 6), mat); bar.rotation.z = Math.PI / 2; bar.position.y = gh; gg.add(bar);
-  const net = new THREE.Mesh(new THREE.BoxGeometry(gw, gh, 2), new THREE.MeshLambertMaterial({ color: '#ffffff', wireframe: true, transparent: true, opacity: .35 }));
-  net.position.set(0, gh / 2, s ? 1 : -1); gg.add(net);
+  // (2026-12-19) a real-looking net: back, roof and sides of knotted mesh; the back panel bulges when the ball hits it
+  const back = s ? 1 : -1, D = 2.0, netTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); x.strokeStyle = 'rgba(255,255,255,.95)'; x.lineWidth = 2.2;
+    for (let i = 0; i <= 64; i += 16) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i, 64); x.stroke(); x.beginPath(); x.moveTo(0, i); x.lineTo(64, i); x.stroke(); } const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; })();
+  const netMat = (w, h) => { const t = netTex.clone(); t.needsUpdate = true; t.repeat.set(w / 0.48, h / 0.48); return new THREE.MeshLambertMaterial({ map: t, transparent: true, alphaTest: 0.35, side: THREE.DoubleSide, depthWrite: false }); };
+  const backG = new THREE.PlaneGeometry(gw, gh, 24, 10), backM = new THREE.Mesh(backG, netMat(gw, gh)); backM.position.set(0, gh / 2, back * D); gg.add(backM);
+  const roof = new THREE.Mesh(new THREE.PlaneGeometry(gw, D), netMat(gw, D)); roof.rotation.x = -Math.PI / 2; roof.position.set(0, gh, back * D / 2); gg.add(roof);
+  for (const sx of [-1, 1]) { const side = new THREE.Mesh(new THREE.PlaneGeometry(D, gh), netMat(D, gh)); side.rotation.y = Math.PI / 2; side.position.set(sx * gw / 2, gh / 2, back * D / 2); gg.add(side);
+    const st = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, Math.hypot(D, gh), 6), mat); st.position.set(sx * gw / 2, gh / 2, back * D / 2); st.rotation.x = back * Math.atan2(D, gh); gg.add(st); }
+  const gb = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, gw, 6), mat); gb.rotation.z = Math.PI / 2; gb.position.set(0, 0.03, back * D); gg.add(gb);
   world.add(gg);
+  const base = Float32Array.from(backG.attributes.position.array);
+  (window.__goalNets = window.__goalNets || []).push({ x, z, y, back, D, gw, gh, hits: [], geo: backG, base });
 }
+updaters.push(() => {   // net bulge: each hit pushes the back panel outward with a gaussian dent that springs back
+  const now = performance.now();
+  for (const n of window.__goalNets || []) {
+    if (!n.hits.length && !n.dirty) continue; n.hits = n.hits.filter(h => now - h.t < 1400);
+    const p = n.geo.attributes.position.array;
+    for (let i = 0; i < p.length; i += 3) { let off = 0;
+      for (const h of n.hits) { const a = (now - h.t) / 1000, amp = 0.55 * Math.exp(-a * 3.2) * Math.cos(a * 9), d2 = (p[i] - h.lx) ** 2 + ((n.base[i + 1] + n.gh / 2) - h.ly) ** 2; off += amp * Math.exp(-d2 / 0.9); }
+      p[i + 2] = n.base[i + 2] + off * n.back; }
+    n.geo.attributes.position.needsUpdate = true; n.dirty = n.hits.length > 0;
+  }
+});
+window.__netHit = (i, lx, ly) => { const n = (window.__goalNets || [])[i]; if (n) { n.hits.push({ lx, ly, t: performance.now() }); n.dirty = true; } };
 // basketball hoops
 for (const [x, z, s, fa] of LAYOUT.hoops) {
   const g = new THREE.Group(); g.position.set(x, heightAt(x, z), z); g.rotation.y = -fa; world.add(g);
@@ -3707,6 +3728,10 @@ function buildWalkLoop(LY) {
   const boxes = [];
   const addBox = (c, pad = 0.35) => boxes.push({ cx: c.cx, cz: c.cz, ca: Math.cos(c.ang || 0), sa: Math.sin(c.ang || 0), hl: c.len / 2 + pad, hw: c.wid / 2 + pad });
   const addLocal = (b, lx, lz, len, wid, pad) => { const ca = Math.cos(b.ang), sa = Math.sin(b.ang); addBox({ cx: b.cx + ca * lx - sa * lz, cz: b.cz + sa * lx + ca * lz, ang: b.ang, len, wid }, pad); };
+  for (const n of window.__goalNets || []) {   // the goal frame and its net are solid for walkers (the open mouth is not)
+    addBox({ cx: n.x, cz: n.z + n.back * n.D, ang: 0, len: n.gw + 0.2, wid: 0.12 }, 0.2);
+    for (const sx of [-1, 1]) addBox({ cx: n.x + sx * n.gw / 2, cz: n.z + n.back * n.D / 2, ang: 0, len: 0.12, wid: n.D + 0.1 }, 0.2);
+  }
   for (const b of LAYOUT.buildings) {
     if (b.type === 'barrel' || b.open_ground) continue;
     if (b.type === 'hall1f') {   // walk-in hall: four walls with the entrance gap at the portico end, plus the stage
@@ -4832,11 +4857,13 @@ function buildWalkLoop(LY) {
       $g('spGo').onclick = () => shootPen(); hudT.textContent = '⚽ ยิงจุดโทษ · เตรียมตัว…'; G.countdown(() => { ev.t0 = performance.now(); ev.run = true; }); };
     const shootPen = () => { if (!ev || !ev.run || ev.busy) return; ev.busy = true; const aim = ev.aim, side = Math.random() < 0.5 ? -1 : 1, dive = Math.random() < 0.45 ? Math.sign(aim || 1) * Math.min(2.6, Math.abs(aim)) : side * (1 + Math.random() * 1.6);
       const goal = Math.abs(aim) < 3.45 && Math.abs(aim - dive) > 1.05, h = 0.3 + Math.random() * 1.4;
-      ev.fly = { t: 0, from: ev.ball.position.clone(), to: new THREE.Vector3(ev.g.x + aim, groundY(ev.g.x, ev.g.z) + h, ev.g.z - ev.g.dz * 0.3), dive, goal }; };
+      const wide = Math.abs(aim) >= 3.45, depth = goal ? 1.85 : wide ? 6 : -0.9, tx = goal || wide ? aim : dive;   // goal: into the back net; wide: past the post; saved: into the keeper's gloves
+      ev.fly = { t: 0, from: ev.ball.position.clone(), to: new THREE.Vector3(ev.g.x + tx, groundY(ev.g.x, ev.g.z) + (goal || wide ? h : 1.0), ev.g.z - ev.g.dz * depth), dive, goal, aim, h, saved: !goal && !wide }; };
     const tickPen = (dt) => { const t = (performance.now() - ev.t0) / 1000;
       if (!ev.busy) { ev.aim = Math.sin(t * 2.3) * 4.6; const m = $g('spMark'); if (m) m.style.left = (50 + ev.aim / 4.6 * 46) + '%'; ev.kx = Math.sin(t * 1.3) * 1.2; ev.keeper.position.x = ev.g.x + ev.kx; ev.keeper.rotation.z = 0; }
-      if (ev.fly) { const f = ev.fly; f.t += dt / 0.7; const k = Math.min(1, f.t); ev.ball.position.lerpVectors(f.from, f.to, k); ev.ball.position.y += Math.sin(k * Math.PI) * 0.6;
+      if (ev.fly) { const f = ev.fly; f.t += dt / 0.7; const k = Math.min(1, f.t); ev.ball.position.lerpVectors(f.from, f.to, k); ev.ball.position.y += Math.sin(k * Math.PI) * 0.6; if (f.drop) { const a = Math.min(1, (performance.now() - f.drop) / 450); ev.ball.position.y = f.to.y + (groundY(f.to.x, f.to.z) + 0.13 - f.to.y) * a * a; }
         ev.keeper.position.x += (ev.g.x + f.dive - ev.keeper.position.x) * Math.min(1, dt * 6); ev.keeper.rotation.z = -Math.sign(f.dive) * Math.min(1.2, k * 1.6);
+        if (k >= 1 && !f.done && f.goal && window.__netHit) { window.__netHit(0, f.aim, f.h); f.drop = performance.now(); }   // the ball hits the net, then drops inside it
         if (k >= 1 && !f.done) { f.done = true; ev.shot++; if (f.goal) ev.goals++; flash(f.goal ? '⚽ เข้าประตู!' : '🧤 ผู้รักษาประตูรับได้ / ยิงพลาด');
           setTimeout(() => { if (!ev) return; ev.fly = null; ev.busy = false; ev.ball.position.set(ev.g.x, groundY(ev.g.x, ev.g.z + ev.g.dz * 11) + 0.13, ev.g.z + ev.g.dz * 11);
             if (ev.shot >= 5) finish('⚽ จบการยิงจุดโทษ', `ยิงเข้า ${ev.goals}/5 ลูก<br>${award(ev.goals * 4, 'ยิงประตู')}`); }, 1100); } }
