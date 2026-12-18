@@ -220,6 +220,20 @@
   @media (max-width:700px){#miniBtn{bottom:calc(var(--barH,140px) + 134px)}}
   .exag{display:none;align-items:center;gap:6px;font-size:12px;padding:0 4px}
   .exag.on{display:flex}
+
+  /* (2026-12-18) the app is made for landscape: phones held upright see a "turn your phone" screen */
+  #rotate{position:fixed;inset:0;z-index:100;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center;background:linear-gradient(160deg,#1f2a3d,#334a6b);color:#fff;font:700 20px system-ui,sans-serif}
+  #rotate .ph{font-size:72px;animation:rot 1.8s ease-in-out infinite}
+  @keyframes rot{0%,20%{transform:rotate(0)}55%,100%{transform:rotate(-90deg)}}
+  #rotate small{font-weight:400;font-size:15px;opacity:.85;line-height:1.5}
+  #rotate button{margin-top:6px;border:0;background:none;color:#cbd5e1;text-decoration:underline;font:14px system-ui,sans-serif}
+  @media (orientation:portrait) and (pointer:coarse){ body:not(.portraitOk) #rotate{display:flex} }
+  @media (orientation:landscape) and (max-height:560px){
+    #pick .card{max-width:min(820px,96vw);max-height:92vh;overflow:auto;padding:12px 18px 12px}
+    #pick .card h2{margin:4px 0;font-size:20px} #pick .card p{margin:4px 0;font-size:13px}
+    #pick .roles{flex-direction:row;justify-content:center} #pick .roles button{flex:1;flex-direction:column;text-align:center;gap:6px;padding:8px}
+    #pick .duo{width:112px;height:56px} #pick .opts{justify-content:center} #pick .opts button{flex:0 1 150px}
+  }
 </style>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
@@ -5484,6 +5498,14 @@ renderer.setAnimationLoop(() => {
   renderer.render(scene, camera);
 });
 document.fonts && document.fonts.ready.then(() => {}); // labels drawn after font load on most browsers
+</script>
+<div id="rotate"><div class="ph">📱</div><div>กรุณาหมุนโทรศัพท์เป็นแนวนอน</div><small>P.M. Map 3D ออกแบบมาให้เล่นแนวนอน<br>ถ้าหมุนแล้วจอไม่หมุนตาม ให้ปิด "ล็อกการหมุนหน้าจอ" ในศูนย์ควบคุมก่อน</small><button id="rotateSkip">เล่นแนวตั้งไปก่อน</button></div>
+<script>
+(() => { // ask the browser to keep landscape where it allows it (Android / installed app); iPhone can't be locked, so the screen above asks
+  const lock = () => { try { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {}); } catch (e) {} };
+  document.addEventListener('pointerdown', lock, { once: true }); lock();
+  document.getElementById('rotateSkip').onclick = () => document.body.classList.add('portraitOk');
+})();
 </script>
 </body>
 </html>
