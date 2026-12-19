@@ -76,6 +76,8 @@
   #sportPanel .tbl{display:flex;flex-direction:column;gap:5px;background:#f1f5f9;border-radius:12px;padding:10px} #sportPanel .tbl>div{display:grid;grid-template-columns:86px 1fr 40px 38px;align-items:center;gap:6px;font-size:14px}
   #sportPanel .tbl .b{height:12px;background:#e2e8f0;border-radius:6px;overflow:hidden} #sportPanel .tbl .b i{display:block;height:100%} #sportPanel .tbl .v{font-weight:800;text-align:right} #sportPanel .tbl small{color:#64748b}
   #sportPanel .tip{color:#64748b} #sportPanel .lnk{border:0;background:none;color:#64748b;text-decoration:underline;font:13px system-ui,sans-serif} #sportPanel .x{border:0;border-radius:10px;padding:10px;background:#e2e8f0;font:700 15px system-ui,sans-serif}
+  #sportPanel .legs{display:grid;grid-template-columns:1fr 1fr;gap:8px} #sportPanel .legs button{border:2px solid #e2e8f0;border-radius:12px;padding:10px 4px;background:#f8fafc;font:800 16px system-ui,sans-serif;display:flex;flex-direction:column;gap:2px} #sportPanel .legs button small{font:600 13px system-ui,sans-serif;color:#475569} #sportPanel .legs button.me{border-color:#f59e0b;background:#fef3c7} #sportPanel .legs button:disabled{opacity:.7;background:#e2e8f0}
+  #sportPanel .go{border:0;border-radius:12px;padding:13px;background:#16a34a;color:#fff;font:800 17px system-ui,sans-serif} #sportPanel .go:disabled{background:#94a3b8}
   #sportBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--barH,140px) + 20px);display:none;z-index:16;width:min(420px,92vw);gap:10px;align-items:center;padding:10px;border-radius:16px;background:rgba(15,23,42,.85)}
   #sportBar.on{display:flex} #sportBar .trk{position:relative;flex:1;height:26px;border-radius:13px;background:#334155;overflow:hidden}
   #sportBar .trk .gl,#sportBar .trk .gr{position:absolute;top:0;bottom:0;width:4px;background:#fff} #sportBar .trk .gl{left:15%} #sportBar .trk .gr{left:85%}
@@ -4324,11 +4326,12 @@ function buildWalkLoop(LY) {
         ch.on('broadcast', { event: 'p' }, ({ payload }) => onPos(payload));
         ch.on('broadcast', { event: 'tr' }, ({ payload }) => { if (window.__onTeam && payload && payload.n === 1) window.__onTeam(); });
         ch.on('broadcast', { event: 'g' }, ({ payload }) => { if (window.__onGameResult) window.__onGameResult(payload); });
+        ch.on('broadcast', { event: 'rl' }, ({ payload }) => { if (window.__onRelay && payload && typeof payload.i === 'string') window.__onRelay(payload); });
         ch.on('broadcast', { event: 'e' }, ({ payload }) => { const o = payload && others.get(payload.i); if (o && o.obj && EMO.includes(payload.e)) showEmo(o, payload.e); });
         ch.on('presence', { event: 'sync' }, () => {
           const st = ch.presenceState();
           for (const [id, arr] of Object.entries(st)) { if (id === me) continue; const m = arr[0] || {}; let o = others.get(id);
-            if (!o) { o = { id, x: undefined }; others.set(id, o); } o.k = KINDS.includes(m.k) ? m.k : 'boy'; o.n = clean(m.n); o.c = Number.isInteger(m.c) && m.c >= 0 && m.c < 6 ? m.c : -1; o.p = Number.isFinite(m.p) ? Math.max(0, Math.min(2000, Math.round(m.p))) : 0; o.seen = o.seen || performance.now(); }
+            if (!o) { o = { id, x: undefined }; others.set(id, o); } o.k = KINDS.includes(m.k) ? m.k : 'boy'; o.n = clean(m.n); o.c = Number.isInteger(m.c) && m.c >= 0 && m.c < 6 ? m.c : -1; o.p = Number.isFinite(m.p) ? Math.max(0, Math.min(2000, Math.round(m.p))) : 0; o.rl = Number.isInteger(m.rl) && m.rl >= 1 && m.rl <= 4 ? m.rl : 0; o.seen = o.seen || performance.now(); }
           for (const id of [...others.keys()]) if (!st[id]) drop(id);
           refreshBadge();
         });
@@ -4352,11 +4355,13 @@ function buildWalkLoop(LY) {
     });
     const sendResult = (k, t, sc) => { if (ch) ch.send({ type: 'broadcast', event: 'g', payload: { i: me, n: clean(getS('pmNick', '')) || ROLE[P.kind] || 'เพื่อน', g: k, t: +t.toFixed(1), ...(sc !== undefined ? { sc } : {}) } }); };
     const sendTeam = () => { if (ch) ch.send({ type: 'broadcast', event: 'tr', payload: { i: me, n: 1 } }); };
+    const sendRelay = (m) => { if (ch) ch.send({ type: 'broadcast', event: 'rl', payload: { ...m, i: me } }); };   // 4x100 relay: start / baton pass / finish
+    const team = () => [...others.values()].map(o => ({ id: o.id, n: o.n || ROLE[o.k] || 'เพื่อน', c: o.c, rl: o.rl || 0, o }));
     window.__others = () => [...others.values()].filter(o => o.x !== undefined);
     const setMeta = (m) => { meta = { ...meta, ...m }; if (ch) ch.track({ k: P.kind, n: clean(getS('pmNick', '')), ...meta }).catch(() => {}); };
     const colorTotals = () => { const pts = [0, 0, 0, 0, 0, 0], cnt = [0, 0, 0, 0, 0, 0]; for (const o of others.values()) if (o.c >= 0) { pts[o.c] += o.p || 0; cnt[o.c]++; } return { pts, cnt, online: !!ch }; };
     return {
-      sendResult, sendTeam, setMeta, colorTotals,
+      sendResult, sendTeam, setMeta, colorTotals, sendRelay, team, online: () => !!ch, myId: () => me,
       tick(dt) {
         if (!P.obj) return; if (enabled && !ch && !connecting && !this.tried) { this.tried = true; start(); }
         const now = performance.now();
@@ -4393,10 +4398,10 @@ function buildWalkLoop(LY) {
     const $g = id => document.getElementById(id), panel = $g('gamePanel'), hud = $g('gameHud'), hudT = $g('gameHudT'), resEl = $g('gameRes'), cnt = $g('gameCount');
     const getS = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } }, setS = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
     const fmt = s => { s = Math.max(0, s); const m = Math.floor(s / 60), r = s - m * 60; return m + ':' + (r < 10 ? '0' : '') + r.toFixed(1); };
-    const NAMES = { hunt: '🪙 ล่าสมบัติในโรงเรียน', mission: '🧭 ภารกิจน้อง ม.1', race: '🏁 แข่งวิ่งรอบโรงเรียน', quiz: '❓ ตอบคำถามตามจุด', drive: '🚗 ทดสอบขับรถ', trash: '♻️ เก็บขยะรักษ์โลก', relay: '🏃 กีฬาสี: วิ่งผลัด', penalty: '⚽ กีฬาสี: ยิงจุดโทษ', hoop: '🏀 กีฬาสี: ชู้ตลูกโทษ' };
+    const NAMES = { hunt: '🪙 ล่าสมบัติในโรงเรียน', mission: '🧭 ภารกิจน้อง ม.1', race: '🏁 แข่งวิ่งรอบโรงเรียน', quiz: '❓ ตอบคำถามตามจุด', drive: '🚗 ทดสอบขับรถ', trash: '♻️ เก็บขยะรักษ์โลก', relay: '🏃 กีฬาสี: วิ่งผลัด 4x100 ม.', penalty: '⚽ กีฬาสี: ยิงจุดโทษ', hoop: '🏀 กีฬาสี: ชู้ตลูกโทษ', sprint: '🏃 กีฬาสี: วิ่ง 50 เมตร', takraw: '🏐 กีฬาสี: เซปักตะกร้อ', futsal: '⚽ กีฬาสี: ฟุตซอลหลบกรวย' };
     const MISSIONS = [['gate', 'เริ่มที่ประตูหน้าโรงเรียน'], ['flag', 'ไปเคารพธงชาติที่เสาธง'], ['b3', 'ไปหน้าห้องผู้อำนวยการ (อาคาร 3)'], ['nurse', 'หาห้องปฐมพยาบาล'],
       ['canteen', 'ไปโรงอาหาร'], ['library', 'ไปห้องสมุด'], ['b4', 'ไปอาคาร 4 นวรัช (กลุ่มสาระคณิตศาสตร์)'], ['sriwanalai', 'ไปหอประชุมศรีวนาลัย'], ['toilet', 'หาห้องน้ำ'], ['buddha', 'ไปไหว้พระพุทธรูปประจำโรงเรียน']];
-    const board = { hunt: [], mission: [], race: [], quiz: [], drive: [], trash: [], relay: [], penalty: [], hoop: [] };
+    const board = { hunt: [], mission: [], race: [], quiz: [], drive: [], trash: [], relay: [], penalty: [], hoop: [], sprint: [], takraw: [], futsal: [] };
     const ground = () => { const sv = P.swPart, s4 = P.n4part; P.swPart = null; P.n4part = null; const r = tourRoute.filter(q => !q.up && !blocked(q.x, q.z)); P.swPart = sv; P.n4part = s4; return r; };   // only spots a walker can reach
     let g = null;
     const grp = new THREE.Group(); scene.add(grp);
@@ -4445,7 +4450,7 @@ function buildWalkLoop(LY) {
         `<div class="lb"><b>อันดับในห้องตอนนี้</b>${top.length ? top.map((r, i) => `<div class="${r.me ? 'me' : ''}">${['🥇', '🥈', '🥉', '4.', '5.'][i]} ${r.n.replace(/[<>&]/g, '')} <span>${r.sc !== undefined ? r.sc + ' คะแนน · ' : ''}${fmt(r.t)}</span></div>`).join('') : '<div>ยังไม่มีใครเข้าเส้นชัย</div>'}</div>` +
         `<div class="btns"><button data-a="again">เล่นอีกครั้ง</button><button data-a="close">ปิด</button></div>`;
       resEl.classList.add('on');
-      resEl.querySelector('[data-a=again]').onclick = () => (['relay', 'penalty', 'hoop'].includes(k) ? (resEl.classList.remove('on'), document.getElementById('sportOpen').click()) : NAMES2.includes(k) ? window.__game2.start(k) : start(k)); resEl.querySelector('[data-a=close]').onclick = () => resEl.classList.remove('on');
+      resEl.querySelector('[data-a=again]').onclick = () => (['relay', 'penalty', 'hoop', 'sprint', 'takraw', 'futsal'].includes(k) ? (resEl.classList.remove('on'), document.getElementById('sportOpen').click()) : NAMES2.includes(k) ? window.__game2.start(k) : start(k)); resEl.querySelector('[data-a=close]').onclick = () => resEl.classList.remove('on');
     };
     const NAMES2 = ['quiz', 'drive', 'trash'];
     window.__onGameResult = (p) => { if (!p || !board[p.g] || typeof p.t !== 'number' || p.t < 5 || p.t > 3600) return; const e = { n: String(p.n || 'เพื่อน').replace(/[^\u0E00-\u0E7Fa-zA-Z0-9 ._-]/g, '').slice(0, 12) || 'เพื่อน', t: p.t }; if (typeof p.sc === 'number' && p.sc >= -100 && p.sc <= 1000) e.sc = Math.round(p.sc); board[p.g].push(e); };
@@ -4841,13 +4846,80 @@ function buildWalkLoop(LY) {
       const W = T.lanes * T.lane_w, x = T.cx + sx * (T.r_in + W / 2);
       const m = new THREE.Mesh(new THREE.BoxGeometry(W, 0.03, 0.5), new THREE.MeshLambertMaterial(tex ? { map: tex } : { color: '#ffffff' })); m.position.set(x, groundY(x, z) + 0.04, z); G.grp.add(m); return m; };
     const checker = (() => { const c = document.createElement('canvas'); c.width = 64; c.height = 8; const x = c.getContext('2d'); for (let i = 0; i < 16; i++) for (let j = 0; j < 2; j++) { x.fillStyle = (i + j) % 2 ? '#111' : '#fff'; x.fillRect(i * 4, j * 4, 4, 4); } const t = new THREE.CanvasTexture(c); t.magFilter = THREE.NearestFilter; return t; })();
-    const relay = () => { begin('relay'); const L = LP / 2, T0 = L / 3.6;
-      ev.cps = []; for (let k = 1; k <= 10; k++) { const [x, z] = oval(k * 0.05); const [x2, z2] = oval(k * 0.05 + 0.002); ev.cps.push({ x, z, o: G.ring(x, z, Math.atan2(x2 - x, z2 - z)) }); }
-      const [sx, sz] = oval(0), [sx2, sz2] = oval(0.002); put(sx, sz, Math.atan2(sx2 - sx, sz2 - sz)); lineAcross(1, T.cz + HS); lineAcross(-1, T.cz - HS, checker); P.run = true; P.refreshUI(); ev.i = 0; ev.T0 = T0;
-      hudT.textContent = '🏃 วิ่งผลัด 200 เมตร · เตรียมตัว…'; G.countdown(() => { ev.t0 = performance.now(); ev.run = true; }); };
-    const tickRelay = () => { const t = (performance.now() - ev.t0) / 1000; ev.cps.forEach((c, k) => { c.o.visible = k >= ev.i && k <= ev.i + 1; c.o.material.color.set(k === ev.i ? '#ffd60a' : '#ffffff'); });
-      const c = ev.cps[ev.i]; if (c && Math.hypot(c.x - P.x, c.z - P.z) < 3.6) { ev.i++; if (ev.i >= ev.cps.length) { const pts = t <= ev.T0 * 1.15 ? 30 : t <= ev.T0 * 1.4 ? 20 : 10; return finish('🏃 ส่งไม้ถึงเส้นชัย!', `เวลา ${G.fmt(t)}<br>${award(pts, 'วิ่งผลัด')}`); } }
-      hudT.textContent = `🏃 ${SPORT_NAME[me.c]} · จุด ${ev.i}/${ev.cps.length} · ⏱ ${G.fmt(t)}`; return ev.cps[ev.i]; };
+    // ---------- 🏃 4x100 m relay (2026-12-19): a team of 4 online players of one colour, each runs one 100 m leg in the colour's own lane
+    // by tapping "วิ่ง!" fast; the baton passes over the network (Supabase broadcast); the 4th runner crosses the line; team time → colour points
+    const laneR = (c) => T.r_in + T.lane_w * (Math.min(Math.max(c, 0), T.lanes - 1) + 0.5);
+    const ovalL = (u, c) => { const r = laneR(c), S = T.straight, C = Math.PI * r; let s = ((u % 1) + 1) % 1 * (2 * S + 2 * C);
+      if (s < S) return [T.cx + r, T.cz + HS - s]; s -= S;
+      if (s < C) { const a = s / r; return [T.cx + r * Math.cos(a), T.cz - HS - r * Math.sin(a)]; } s -= C;
+      if (s < S) return [T.cx - r, T.cz - HS + s]; s -= S; const a = s / r; return [T.cx - r * Math.cos(a), T.cz + HS + r * Math.sin(a)]; };
+    const legPos = (leg, m, c) => { const u = (leg - 1 + Math.min(100, m) / 100) / 4, [x, z] = ovalL(u, c), [x2, z2] = ovalL(u + 0.001, c), l = Math.hypot(x2 - x, z2 - z) || 1; return { x, z, dx: (x2 - x) / l, dz: (z2 - z) / l }; };
+    const NETx = () => window.__net || {};
+    let myLeg = 0, lobby = false;   // my chosen leg (1-4) in the team lobby; it rides on my presence so teammates see it
+    const setLeg = (k) => { myLeg = k; if (NETx().setMeta) NETx().setMeta({ rl: k }); };
+    const mates = () => (NETx().team ? NETx().team() : []).filter(m => m.c === me.c && m.c >= 0 && m.rl > 0);
+    const slots = () => { const sl = [null, null, null, null, null]; if (myLeg) sl[myLeg] = { me: true, n: 'ฉัน' };
+      for (const m of mates()) { if (sl[m.rl]) sl[m.rl].dup = true; else sl[m.rl] = m; } return sl; };
+    const teamReady = () => { const sl = slots(); return myLeg > 0 && [1, 2, 3, 4].every(k => sl[k] && !sl[k].dup); };
+    const openLobby = () => { lobby = true; render(); };
+    const relayGo = () => { if (!teamReady()) return; const rid = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      if (NETx().sendRelay) NETx().sendRelay({ t: 'go', c: me.c, rid }); relayStart(rid); };
+    const relayStart = (rid) => { if (ev && ev.key) window.removeEventListener('keydown', ev.key); begin('relay');
+      Object.assign(ev, { rid, leg: myLeg, cur: 1, m: 0, v: 0, base: 0, legT0: 0, miss: 0, done: false, c: me.c });
+      const p = legPos(myLeg, 0, me.c); put(p.x, p.z, Math.atan2(p.dx, p.dz)); P.sprint = { dx: p.dx, dz: p.dz, v: 0 };
+      lineAcross(1, T.cz + HS, checker);   // start = finish line at the end of the east straight
+      for (let k = 1; k <= 3; k++) { const q = legPos(k + 1, 0, me.c), w = T.lane_w;   // yellow baton-exchange marks in my colour's lane
+        const mk = new THREE.Mesh(new THREE.BoxGeometry(w, 0.03, 0.35), new THREE.MeshLambertMaterial({ color: '#facc15' })); mk.position.set(q.x, groundY(q.x, q.z) + 0.05, q.z); mk.rotation.y = Math.atan2(q.dx, q.dz); G.grp.add(mk); }
+      ev.baton = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.45, 10), new THREE.MeshLambertMaterial({ color: SPORT_COL[me.c], emissive: '#333333' })); ev.baton.rotation.z = Math.PI / 2; G.grp.add(ev.baton);
+      bar.innerHTML = '<div class="trk pw" style="background:#334155"><b id="spMark" style="left:4%"></b></div><button id="spGo">🏃 วิ่ง!</button>'; bar.classList.add('on');
+      const tap = (e) => { if (e) e.preventDefault(); if (ev && ev.kind === 'relay' && ev.run && ev.cur === ev.leg && !ev.done) ev.v = Math.min(9.5, ev.v + 1.55); };
+      $g('spGo').onpointerdown = tap; ev.key = (e) => { if (e.code === 'Space' || e.key === ' ') tap(e); }; window.addEventListener('keydown', ev.key);
+      hudT.textContent = `🏃 วิ่งผลัด 4x100 ม. · คุณวิ่งไม้ที่ ${myLeg} · เตรียมตัว…`;
+      G.countdown(() => { if (!ev || ev.kind !== 'relay' || ev.rid !== rid) return; ev.run = true; ev.t0 = ev.legT0 = performance.now(); }); };
+    const relayPts = (el) => el <= 60 ? 30 : el <= 75 ? 20 : 10;
+    const relayEnd = (el) => { if (!ev || ev.kind !== 'relay') return; window.removeEventListener('keydown', ev.key); P.sprint = null; ev.t0 = performance.now() - el * 1000;
+      return finish('🏁 ทีมเข้าเส้นชัย!', `วิ่งผลัด 4x100 ม. เวลารวมทีม ${G.fmt(el)}<br>${award(relayPts(el), 'วิ่งผลัด 4x100 ม.')}`); };
+    const relayCancel = (why) => { if (!ev || ev.kind !== 'relay') return; window.removeEventListener('keydown', ev.key); P.sprint = null;
+      const k = ev.kind; ev = null; bar.classList.remove('on'); hud.classList.remove('on'); G.clear(); P.game = false; P.refreshUI(); G.showRes(k, '❌ ยกเลิกการแข่ง', why, 'เริ่มใหม่ได้เมื่อทีมครบ 4 คน'); };
+    window.__onRelay = (m) => {
+      if (m.c !== me.c || !myLeg) return;
+      if (m.t === 'go') { if (ev && ev.kind === 'relay' && ev.rid && (ev.run || ev.rid <= m.rid)) return;   // two "start" taps at once: the smaller id wins
+        sp.classList.remove('on'); relayStart(m.rid); return; }
+      if (!ev || ev.kind !== 'relay' || ev.rid !== m.rid) return;
+      if (m.t === 'hand' && m.leg >= ev.cur && m.leg < 4) { ev.cur = m.leg + 1; ev.base = +m.el || 0; ev.legT0 = performance.now(); if (!ev.run) { ev.run = true; ev.t0 = ev.legT0; } if (ev.cur === ev.leg) flash('🥢 รับไม้! วิ่ง!'); }
+      else if (m.t === 'fin') relayEnd(+m.el || 0);
+      else if (m.t === 'quit') relayCancel('เพื่อนในทีมออกจากการแข่ง');
+    };
+    const tickRelay = (dt) => { const now = performance.now(), el = ev.base + (now - ev.legT0) / 1000;
+      // a teammate who still has to run has left (offline or quit) for 3 s → the race can't finish
+      const sl = slots(), lost = [1, 2, 3, 4].some(k => k >= ev.cur && k !== ev.leg && !sl[k]); ev.miss = lost ? ev.miss + dt : 0;
+      if (ev.miss > 3) return relayCancel('มีเพื่อนในทีมหลุดออนไลน์ระหว่างแข่ง');
+      if (ev.cur === ev.leg && !ev.done) {   // my leg: tap to run
+        ev.v = Math.max(0, ev.v - ev.v * 1.9 * dt - 0.4 * dt); ev.m += ev.v * dt; const p = legPos(ev.leg, ev.m, ev.c);
+        P.x = p.x - p.dx * ev.v * dt; P.z = p.z - p.dz * ev.v * dt; Object.assign(P.sprint, { dx: p.dx, dz: p.dz, v: ev.v });
+        const mk = $g('spMark'); if (mk) mk.style.left = (4 + ev.v / 9.5 * 92) + '%';
+        ev.baton.position.set(P.x + p.dz * 0.35, groundY(P.x, P.z) + 1.0, P.z - p.dx * 0.35);
+        if (ev.m >= 100) { ev.done = true; ev.v = 0; P.sprint.v = 0;
+          if (ev.leg === 4) { if (NETx().sendRelay) NETx().sendRelay({ t: 'fin', c: ev.c, rid: ev.rid, el: +el.toFixed(2) }); return relayEnd(el); }
+          if (NETx().sendRelay) NETx().sendRelay({ t: 'hand', c: ev.c, rid: ev.rid, leg: ev.leg, el: +el.toFixed(2) });
+          ev.cur = ev.leg + 1; ev.base = el; ev.legT0 = now; flash('🥢 ส่งไม้แล้ว!'); }
+        hudT.textContent = `🏃 ไม้ที่ ${ev.leg} · ${SPORT_NAME[me.c]} · เหลือ ${Math.max(0, Math.ceil(100 - ev.m))} ม. · ⏱ ${G.fmt(el)}`; return null; }
+      // not my turn: wait at my mark (or rest after my leg) and watch the baton on the runner
+      if (P.sprint) P.sprint.v = 0;
+      const run = sl[ev.cur], o = run && run.o; if (o && o.x !== undefined) ev.baton.position.set(o.x, (o.y || groundY(o.x, o.z)) + 2.4, o.z);
+      ev.baton.rotation.y += dt * 3;
+      hudT.textContent = ev.cur < ev.leg ? `🏃 รอรับไม้ (ไม้ที่ ${ev.leg}) · ตอนนี้ไม้ที่ ${ev.cur} ${run && run.n ? run.n + ' ' : ''}กำลังวิ่ง · ⏱ ${ev.run ? G.fmt(el) : '–'}`
+        : `📣 เชียร์เพื่อน! ไม้ที่ ${ev.cur} ${run && run.n ? run.n + ' ' : ''}กำลังวิ่ง · ⏱ ${G.fmt(el)}`;
+      return null; };
+    const lobbyHTML = () => { const sl = slots(), online = NETx().online ? NETx().online() : false, ready = teamReady(), have = [1, 2, 3, 4].filter(k => sl[k]).length;
+      let h = `<b class="h">🏃 วิ่งผลัด 4x100 ม. · <span style="color:${SPORT_COL[me.c]}">${SPORT_NAME[me.c]}</span></b>`;
+      if (!online) return h + '<div>⚠️ เกมนี้ต้องออนไลน์ แตะป้ายออนไลน์มุมจอเพื่อเปิด แล้วใส่รหัสห้องเดียวกับเพื่อน</div><button class="x" data-x="back">← กลับ</button>';
+      h += '<small class="tip">ต้องมีคน' + SPORT_NAME[me.c] + 'ในห้องเดียวกันครบ 4 คน เลือกวิ่งคนละไม้ แล้วกดเริ่ม</small><div class="legs">';
+      for (let k = 1; k <= 4; k++) { const q = sl[k], mine = myLeg === k, taken = q && !q.me;
+        h += `<button data-l="${k}" class="${mine ? 'me' : ''}" ${taken && !mine ? 'disabled' : ''}>ไม้ที่ ${k}<small>${q ? (q.me ? '⭐ ฉัน' : esc(q.n)) + (q.dup ? ' ⚠️ซ้ำ' : '') : 'ว่าง'}</small></button>`; }
+      h += '</div>' + (myLeg ? `<button class="go" data-x="go" ${ready ? '' : 'disabled'}>${ready ? '🏁 เริ่มแข่ง!' : `รอเพื่อนอีก ${4 - have} คน…`}</button><button class="x" data-x="leave">ออกจากทีม</button>` : '<div>แตะไม้ที่ว่างเพื่อเข้าทีม</div>');
+      return h + '<button class="x" data-x="back">← กลับ</button>'; };
+    const esc = (t) => String(t || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
     // ---------- ⚽ penalty shoot-out at the real goal: 5 shots, stop the sweeping aim, beat the keeper (4 points per goal)
     const penalty = () => { begin('penalty'); const [gx, gz, gs] = LAYOUT.goals[0], dz = gs === 0 ? 1 : -1;
       ev.g = { x: gx, z: gz, dz }; put(gx, gz + dz * 11.6, Math.atan2(0, -dz)); ev.shot = 0; ev.goals = 0; ev.busy = false;
@@ -4884,36 +4956,102 @@ function buildWalkLoop(LY) {
         if (k >= 1 && !f.done) { f.done = true; ev.shot++; if (f.goal) ev.goals++; if (f.goal) ev.ball.position.y -= 0.6; flash(f.goal ? '🏀 ลงห่วง!' : '😅 ไม่ลง');
           setTimeout(() => { if (!ev) return; ev.fly = null; ev.busy = false; ev.ball.position.copy(ev.home); if (ev.shot >= 5) finish('🏀 จบการชู้ต', `ลงห่วง ${ev.goals}/5 ลูก<br>${award(ev.goals * 4, 'ชู้ตบาส')}`); }, 1000); } }
       hudT.textContent = `🏀 ${SPORT_NAME[me.c]} · ลูกที่ ${Math.min(5, ev.shot + 1)}/5 · ลง ${ev.goals}`; return null; };
+    // ================= (2026-12-19) three more events: 🏃 50 m sprint (tap fast), 🏐 sepak takraw (kick on time), ⚽ futsal slalom
+    // ---------- 🏃 50 m dash on the east straight: every tap of "วิ่ง!" adds speed, which drains away when you stop tapping
+    const sprint = () => { begin('sprint'); const sx = T.cx + R, sz = T.cz + HS; ev.fin = sz - 50; put(sx, sz, Math.PI); lineAcross(1, sz); lineAcross(1, ev.fin, checker);
+      ev.v = 0; P.sprint = { dx: 0, dz: -1, v: 0 };
+      bar.innerHTML = '<div class="trk pw" style="background:#334155"><b id="spMark" style="left:4%"></b></div><button id="spGo">🏃 วิ่ง!</button>'; bar.classList.add('on');
+      const tap = (e) => { if (e) e.preventDefault(); if (ev && ev.run && ev.kind === 'sprint') ev.v = Math.min(9.5, ev.v + 1.55); };
+      $g('spGo').onpointerdown = tap; ev.key = (e) => { if (e.code === 'Space' || e.key === ' ') tap(e); }; window.addEventListener('keydown', ev.key);
+      hudT.textContent = '🏃 วิ่ง 50 เมตร · กดปุ่ม "วิ่ง!" รัว ๆ'; G.countdown(() => { ev.t0 = performance.now(); ev.run = true; }); };
+    const tickSprint = (dt) => { const t = (performance.now() - ev.t0) / 1000; ev.v = Math.max(0, ev.v - ev.v * 1.9 * dt - 0.4 * dt);
+      P.sprint.v = ev.v; P.x = T.cx + R; const m = $g('spMark'); if (m) m.style.left = (4 + ev.v / 9.5 * 92) + '%';
+      const left = P.z - ev.fin; if (left <= 0) { window.removeEventListener('keydown', ev.key); P.sprint = null; const pts = t <= 8 ? 20 : t <= 11 ? 15 : t <= 15 ? 10 : 5; return finish('🏃 เข้าเส้นชัย!', `วิ่ง 50 เมตร ${G.fmt(t)}<br>${award(pts, 'วิ่ง 50 ม.')}`); }
+      hudT.textContent = `🏃 ${SPORT_NAME[me.c]} · เหลือ ${Math.ceil(left)} ม. · ${Math.round(ev.v * 3.6)} กม./ชม. · ⏱ ${G.fmt(t)}`; return null; };
+    // ---------- 🏐 sepak takraw at the real court: the ball is served over the net; kick when the marker is in the green zone (10 balls)
+    const takraw = () => { begin('takraw'); const s = (LAYOUT.sports || []).find(q => q[0] === 'takraw'); if (!s) { ev = null; alert('ไม่พบสนามตะกร้อ'); return; }
+      const [, cx, cz, L, W, ang] = s, ux = Math.cos(ang), uz = Math.sin(ang), at = (lx, lz) => [cx + ux * lx - uz * lz, cz + uz * lx + ux * lz];
+      ev.at = at; ev.ux = ux; ev.uz = uz; ev.L = L; const [px, pz] = at(L * 0.28, 0), [nx, nz] = at(-1, 0); put(px, pz, Math.atan2(nx - px, nz - pz));
+      ev.ball = ball('#f5d90a', 0.14); ev.n = 0; ev.ok = 0; ev.busy = false;
+      bar.innerHTML = '<div class="trk pw" style="background:linear-gradient(90deg,#334155 0%,#334155 76%,#22c55e 76%,#22c55e 93%,#ef4444 93%)"><b id="spMark"></b></div><button id="spGo">🦶 เตะ!</button>'; bar.classList.add('on');
+      $g('spGo').onclick = () => kickTakraw(); hudT.textContent = '🏐 เซปักตะกร้อ · เตรียมตัว…'; G.countdown(() => { ev.t0 = performance.now(); ev.run = true; serve(); }); };
+    const serve = () => { if (!ev) return; const [fx, fz] = ev.at(-ev.L * 0.3, (Math.random() - 0.5) * 2), [tx, tz] = ev.at(ev.L * 0.28 - 0.4, 0);
+      ev.fly = { t: 0, dur: 1.35, from: new THREE.Vector3(fx, groundY(fx, fz) + 1.6, fz), to: new THREE.Vector3(tx, groundY(tx, tz) + 0.35, tz), arc: 2.6, kind: 'serve' }; ev.busy = false; };
+    const kickTakraw = () => { if (!ev || !ev.run || !ev.fly || ev.fly.kind !== 'serve' || ev.busy) return; ev.busy = true; const k = ev.fly.t; const good = k >= 0.76 && k <= 0.93;
+      const from = ev.ball.position.clone(), [tx, tz] = ev.at(-ev.L * (0.15 + Math.random() * 0.25), (Math.random() - 0.5) * 3);
+      ev.fly = good ? { t: 0, dur: 1.0, from, to: new THREE.Vector3(tx, groundY(tx, tz) + 0.14, tz), arc: 3.0, kind: 'good' }
+        : { t: 0, dur: 0.6, from, to: new THREE.Vector3(from.x + ev.ux * 0.8, groundY(from.x, from.z) + 0.14, from.z + ev.uz * 0.8), arc: 0.6, kind: 'bad' }; };
+    const tickTakraw = (dt) => {
+      if (ev.fly) { const f = ev.fly; f.t += dt / f.dur; const k = Math.min(1, f.t); ev.ball.position.lerpVectors(f.from, f.to, k); ev.ball.position.y += Math.sin(k * Math.PI) * f.arc; ev.ball.rotation.x += dt * 9;
+        if (f.kind === 'serve') { const m = $g('spMark'); if (m) m.style.left = (2 + k * 96) + '%'; }
+        if (k >= 1) { const kind = f.kind; ev.fly = null;
+          if (kind !== 'serve' || !ev.busy) { ev.n++; if (kind === 'good') { ev.ok++; flash('🏐 ข้ามตาข่าย!'); } else flash(kind === 'bad' ? '😅 เตะพลาด' : '⏰ เตะไม่ทัน');
+            if (ev.n >= 10) return finish('🏐 จบเซปักตะกร้อ', `เตะข้ามตาข่าย ${ev.ok}/10 ลูก<br>${award(ev.ok * 2, 'ตะกร้อ')}`);
+            setTimeout(serve, 900); } } }
+      hudT.textContent = `🏐 ${SPORT_NAME[me.c]} · ลูกที่ ${Math.min(10, ev.n + 1)}/10 · ข้าม ${ev.ok}`; return null; };
+    // ---------- ⚽ futsal slalom: dribble the ball through 6 gates beside the cones, then shoot it into the real futsal goal (timed)
+    const futsal = () => { begin('futsal'); const s = (LAYOUT.sports || []).find(q => q[0] === 'futsal'), gl = (LAYOUT.futsal_goals || [])[0]; if (!s || !gl) { ev = null; alert('ไม่พบสนามฟุตซอล'); return; }
+      const [, cx, cz, L, W, ang] = s, ux = Math.cos(ang), uz = Math.sin(ang), at = (lx, lz) => [cx + ux * lx - uz * lz, cz + uz * lx + ux * lz];
+      const gx = (gl[0] - cx) * ux + (gl[1] - cz) * uz, gs = Math.sign(gx) || -1;   // goal end in court-local x
+      ev.at = at; ev.goal = { x: gl[0], z: gl[1] }; ev.gs = gs; ev.cones = []; ev.gates = []; ev.pen = 0; ev.shot = null;
+      for (let k = 0; k < 6; k++) { const lx = -gs * 8 + gs * k * 3.2, side = k % 2 ? 1 : -1, [x, z] = at(lx, 0), [gx2, gz2] = at(lx, side * 1.6);
+        const c = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.6, 12), new THREE.MeshLambertMaterial({ color: '#f97316' })); c.position.set(x, groundY(x, z) + 0.3, z); G.grp.add(c);
+        ev.cones.push({ x, z, hit: false }); ev.gates.push({ x: gx2, z: gz2 }); }
+      const [sx, sz] = at(-gs * 12, 0), [s2x, s2z] = at(-gs * 9, 0); put(sx, sz, Math.atan2(s2x - sx, s2z - sz));
+      ev.ball = ball('#ffffff', 0.15); ev.ball.position.set(s2x, groundY(s2x, s2z) + 0.15, s2z); ev.i = 0;
+      bar.innerHTML = '<span style="color:#fff;font:600 13px system-ui;flex:1">ผ่านประตูกรวยครบแล้ว กดยิงเข้าประตู</span><button id="spGo">⚽ ยิง!</button>'; bar.classList.remove('on');
+      $g('spGo').onclick = () => { if (!ev || ev.kind !== 'futsal' || ev.i < ev.gates.length || ev.shot) return; const gp = new THREE.Vector3(ev.goal.x, groundY(ev.goal.x, ev.goal.z) + 0.5, ev.goal.z);
+        const dir = new THREE.Vector3(Math.sin(P.yaw), 0, Math.cos(P.yaw)), to = ev.ball.position.clone().add(dir.multiplyScalar(ev.ball.position.distanceTo(gp)));
+        const miss = Math.hypot(to.x - gp.x, to.z - gp.z); ev.shot = { t: 0, from: ev.ball.position.clone(), to: miss < 1.4 ? gp : to, goal: miss < 1.4 }; };
+      hudT.textContent = '⚽ ฟุตซอลเลี้ยงหลบกรวย · เตรียมตัว…'; G.countdown(() => { ev.t0 = performance.now(); ev.run = true; }); };
+    const tickFutsal = (dt) => { const t = (performance.now() - ev.t0) / 1000 + ev.pen;
+      if (ev.shot) { const f = ev.shot; f.t += dt / 0.6; const k = Math.min(1, f.t); ev.ball.position.lerpVectors(f.from, f.to, k); ev.ball.position.y += Math.sin(k * Math.PI) * 0.4;
+        if (k >= 1 && !f.done) { f.done = true; if (f.goal) { const pts = t <= 25 ? 20 : t <= 40 ? 15 : 10; return finish('⚽ ยิงเข้า!', `เวลา ${G.fmt(t)}${ev.pen ? ` (ชนกรวย +${ev.pen} วินาที)` : ''}<br>${award(pts, 'ฟุตซอล')}`); }
+          flash('😅 ยิงไม่เข้า ลองใหม่'); setTimeout(() => { if (!ev) return; ev.shot = null; const fwd = 1.0; ev.ball.position.set(P.x + Math.sin(P.yaw) * fwd, groundY(P.x, P.z) + 0.15, P.z + Math.cos(P.yaw) * fwd); }, 800); }
+        return ev.goal; }
+      // dribble: the ball stays just ahead of the character while close
+      const fx = P.x + Math.sin(P.yaw) * 0.75, fz = P.z + Math.cos(P.yaw) * 0.75, d = Math.hypot(ev.ball.position.x - P.x, ev.ball.position.z - P.z);
+      if (d < 1.6) { ev.ball.position.x += (fx - ev.ball.position.x) * Math.min(1, dt * 8); ev.ball.position.z += (fz - ev.ball.position.z) * Math.min(1, dt * 8); ev.ball.position.y = groundY(ev.ball.position.x, ev.ball.position.z) + 0.15; ev.ball.rotation.x += dt * 6; }
+      for (const c of ev.cones) if (!c.hit && Math.hypot(c.x - ev.ball.position.x, c.z - ev.ball.position.z) < 0.4) { c.hit = true; ev.pen += 2; flash('🟠 ชนกรวย +2 วินาที'); }
+      const g2 = ev.gates[ev.i]; if (g2 && Math.hypot(g2.x - ev.ball.position.x, g2.z - ev.ball.position.z) < 1.3) ev.i++;
+      if (ev.i >= ev.gates.length) bar.classList.add('on');
+      hudT.textContent = ev.i < ev.gates.length ? `⚽ ${SPORT_NAME[me.c]} · ประตูกรวย ${ev.i}/${ev.gates.length} · ⏱ ${G.fmt(t)}` : `⚽ เลี้ยงไปหน้าประตู หันหน้าเข้าประตู แล้วกดยิง! · ⏱ ${G.fmt(t)}`;
+      if (d >= 1.6) { hudT.textContent = `⚽ เดินไปหาลูกบอลก่อน แล้วเลี้ยงต่อ · ⏱ ${G.fmt(t)}`; ev.tgt = { x: ev.ball.position.x, z: ev.ball.position.z }; return ev.tgt; }   // lost the ball: go and get it
+      ev.tgt = null; return ev.i < ev.gates.length ? g2 : ev.goal; };
     const flash = (txt) => { const c = $g('gameCount'); c.textContent = txt; c.style.fontSize = '44px'; c.classList.add('on'); setTimeout(() => { c.classList.remove('on'); c.style.fontSize = ''; }, 900); };
     // ---------- the sports-day panel: pick a colour, see the colour table, enter an event
     const render = () => {
+      if (lobby && me.c >= 0) { sp.innerHTML = lobbyHTML();
+        sp.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { const k = +b.dataset.l; setLeg(myLeg === k ? 0 : k); render(); });
+        const on = (x, f) => { const b = sp.querySelector(`[data-x=${x}]`); if (b) b.onclick = f; };
+        on('go', relayGo); on('leave', () => { setLeg(0); render(); }); on('back', () => { lobby = false; render(); }); return; }
       const tot = window.__net && window.__net.colorTotals ? window.__net.colorTotals() : { pts: [0, 0, 0, 0, 0, 0], cnt: [0, 0, 0, 0, 0, 0], online: false };
       const pts = tot.pts.slice(), cnt = tot.cnt.slice(); if (me.c >= 0) { pts[me.c] += me.p; cnt[me.c]++; }
       const max = Math.max(1, ...pts), order = [0, 1, 2, 3, 4, 5].sort((a, b) => pts[b] - pts[a]);
       let h = '<b class="h">🏆 กีฬาสีออนไลน์</b>';
       if (me.c < 0) h += '<div>เลือกสีของคุณก่อน</div><div class="cols">' + SPORT_NAME.map((n, i) => `<button data-c="${i}" style="background:${SPORT_COL[i]}">${n}</button>`).join('') + '</div>';
       else h += `<div>คุณอยู่<b style="color:${SPORT_COL[me.c]}"> ${SPORT_NAME[me.c]}</b> · ได้ ${me.p} คะแนนวันนี้</div>` +
-        '<div class="ev"><button data-e="relay">🏃 วิ่งผลัด 200 ม.<small>สูงสุด 30</small></button><button data-e="penalty">⚽ ยิงจุดโทษ<small>สูงสุด 20</small></button><button data-e="hoop">🏀 ชู้ตลูกโทษ<small>สูงสุด 20</small></button></div>';
+        '<div class="ev"><button data-e="relay">🏃 วิ่งผลัด 4x100 ม.<small>ทีม 4 คน · สูงสุด 30</small></button><button data-e="penalty">⚽ ยิงจุดโทษ<small>สูงสุด 20</small></button><button data-e="hoop">🏀 ชู้ตลูกโทษ<small>สูงสุด 20</small></button><button data-e="sprint">🏃 วิ่ง 50 ม.<small>สูงสุด 20</small></button><button data-e="takraw">🏐 เซปักตะกร้อ<small>สูงสุด 20</small></button><button data-e="futsal">⚽ ฟุตซอลหลบกรวย<small>สูงสุด 20</small></button></div>';
       h += '<div class="tbl">' + order.map((i, r) => `<div><span class="nm">${['🥇', '🥈', '🥉', '4', '5', '6'][r]} ${SPORT_NAME[i]}</span><span class="b"><i style="width:${pts[i] / max * 100}%;background:${SPORT_COL[i]}"></i></span><span class="v">${pts[i]}</span><small>${cnt[i]} คน</small></div>`).join('') + '</div>';
       h += `<small class="tip">${tot.online ? 'รวมคะแนนของทุกคนที่ออนไลน์อยู่ในห้องเดียวกัน (รหัสห้องเดียวกัน)' : '⚠️ ตอนนี้ออฟไลน์ เห็นเฉพาะคะแนนของคุณ'} · คะแนนเริ่มใหม่ทุกวัน</small>`;
       if (me.c >= 0) h += '<button class="lnk" data-x="change">เปลี่ยนสี (คะแนนของคุณจะเริ่มใหม่)</button>';
       h += '<button class="x" data-x="close">ปิด</button>';
       sp.innerHTML = h;
-      sp.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { me.c = +b.dataset.c; me.p = 0; save(); render(); });
-      sp.querySelectorAll('[data-e]').forEach(b => b.onclick = () => { if (!P.obj) { alert('เลือกตัวละครก่อนนะ'); return; } ({ relay, penalty, hoop })[b.dataset.e](); });
+      sp.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { me.c = +b.dataset.c; me.p = 0; setLeg(0); save(); render(); });
+      sp.querySelectorAll('[data-e]').forEach(b => b.onclick = () => { if (!P.obj) { alert('เลือกตัวละครก่อนนะ'); return; } ({ relay: openLobby, penalty, hoop, sprint, takraw, futsal })[b.dataset.e](); });
       sp.querySelector('[data-x=close]').onclick = () => sp.classList.remove('on');
-      const chg = sp.querySelector('[data-x=change]'); if (chg) chg.onclick = () => { if (confirm('เปลี่ยนสี? คะแนนของคุณวันนี้จะเริ่มนับใหม่')) { me.c = -1; me.p = 0; save(); render(); } };
+      const chg = sp.querySelector('[data-x=change]'); if (chg) chg.onclick = () => { if (confirm('เปลี่ยนสี? คะแนนของคุณวันนี้จะเริ่มนับใหม่')) { setLeg(0); me.c = -1; me.p = 0; save(); render(); } };
     };
-    window.__gameTargets3 = () => { if (!ev || !ev.run) return []; if (ev.kind === 'relay') { const c = ev.cps[ev.i]; return c ? [[c.x, c.z, '#ffd60a']] : []; } const p = ev.kind === 'penalty' ? ev.g : ev.rim; return p ? [[p.x, p.z, '#ffd60a']] : []; };
+    window.__gameTargets3 = () => { if (!ev || !ev.run) return []; if (ev.kind === 'relay') return []; if (ev.kind === 'futsal') { const g = ev.tgt || ev.gates[ev.i] || ev.goal; return g ? [[g.x, g.z, '#ffd60a']] : []; } if (ev.kind === 'sprint' || ev.kind === 'takraw') return []; const p = ev.kind === 'penalty' ? ev.g : ev.rim; return p ? [[p.x, p.z, '#ffd60a']] : []; };
     $g('sportOpen').onclick = () => { $g('gamePanel').classList.remove('on'); render(); sp.classList.add('on'); };
     let refresh = 0;
     return {
-      quit() { if (!ev) return false; ev = null; bar.classList.remove('on'); hud.classList.remove('on'); $g('gameCount').classList.remove('on'); G.clear(); P.game = false; P.refreshUI(); return true; },
+      quit() { if (!ev) return false; if (ev.kind === 'relay') { if (NETx().sendRelay && ev.rid) NETx().sendRelay({ t: 'quit', c: ev.c, rid: ev.rid }); setLeg(0); } if (ev.key) window.removeEventListener('keydown', ev.key); P.sprint = null; ev = null; bar.classList.remove('on'); hud.classList.remove('on'); $g('gameCount').classList.remove('on'); G.clear(); P.game = false; P.refreshUI(); return true; },
       tick(dt) {
         if (P.obj && !feet && me.c >= 0) { ringMe(); if (window.__net && window.__net.setMeta) window.__net.setMeta({ c: me.c, p: me.p }); }
         if (sp.classList.contains('on') && (refresh += dt) > 1) { refresh = 0; render(); }
         if (!ev || !ev.run || !P.obj) return;
-        const target = ev.kind === 'relay' ? tickRelay() : ev.kind === 'penalty' ? tickPen(dt) : tickHoop(dt);
+        const target = ({ relay: tickRelay, penalty: tickPen, hoop: tickHoop, sprint: tickSprint, takraw: tickTakraw, futsal: tickFutsal })[ev.kind](dt);
         if (ev && target) { G.arrow.visible = true; G.arrow.position.set(P.x, P.obj.position.y + 2.7, P.z); G.arrow.rotation.y = Math.atan2(target.x - P.x, target.z - P.z); }
       },
     };
@@ -4957,7 +5095,7 @@ function buildWalkLoop(LY) {
           if (sw) sw.follow(P.x, P.z);
         }
       }
-    } else {
+    } else if (P.sprint) { const s = P.sprint; dirx = s.dx; dirz = s.dz; speed = s.v; if (speed > 0.05) { P.x += dirx * speed * dt; P.z += dirz * speed * dt; moving = true; } } else {
       let ix = jx, iy = jy;
       if (keys['a'] || keys['arrowleft']) ix -= 1; if (keys['d'] || keys['arrowright']) ix += 1;
       if (keys['w'] || keys['arrowup']) iy += 1; if (keys['s'] || keys['arrowdown']) iy -= 1;
