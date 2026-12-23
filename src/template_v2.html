@@ -236,6 +236,36 @@
     #pick .roles{flex-direction:row;justify-content:center} #pick .roles button{flex:1;flex-direction:column;text-align:center;gap:6px;padding:8px}
     #pick .duo{width:112px;height:56px} #pick .opts{justify-content:center} #pick .opts button{flex:0 1 150px}
   }
+  /* (2026-12-23) sports-day intro page shown before the map */
+  #intro{position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;gap:10px;padding:max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));overflow:hidden;color:#fff;font-family:system-ui,sans-serif;
+    background:radial-gradient(120% 80% at 50% 0%,#1e3a8a 0%,#0f172a 60%,#020617 100%)}
+  #intro.off{display:none}
+  #intro::before{content:"";position:absolute;left:0;right:0;bottom:0;height:46%;z-index:-1;opacity:.22;
+    background:repeating-linear-gradient(0deg,transparent 0 22px,rgba(255,255,255,.55) 22px 24px),linear-gradient(0deg,#c2410c,#9a3412)}
+  #intro .flags{position:absolute;top:0;left:0;right:0;height:6px;display:flex} #intro .flags i{flex:1}
+  #intro .top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  #intro .top h1{margin:0;font:900 clamp(20px,3.3vw,34px)/1.1 system-ui,sans-serif;letter-spacing:.3px;text-shadow:0 3px 0 rgba(0,0,0,.35)}
+  #intro .top h1 span{background:linear-gradient(90deg,#facc15,#fb923c,#f472b6,#a78bfa,#38bdf8,#4ade80);-webkit-background-clip:text;background-clip:text;color:transparent}
+  #intro .new{font:800 12px system-ui;padding:4px 10px;border-radius:999px;background:#ef4444;box-shadow:0 0 0 3px rgba(239,68,68,.3);animation:inPulse 1.4s infinite}
+  @keyframes inPulse{50%{box-shadow:0 0 0 7px rgba(239,68,68,0)}}
+  #intro .steps{display:flex;gap:8px;flex-wrap:wrap}
+  #intro .steps div{display:flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border-radius:999px;background:rgba(255,255,255,.1);font:600 13px system-ui}
+  #intro .steps b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#facc15;color:#0f172a;font:900 13px system-ui}
+  #intro .cards{flex:1;min-height:0;display:flex;align-items:flex-start;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 8px;-webkit-overflow-scrolling:touch}
+  #intro .card{scroll-snap-align:start;flex:0 0 min(250px,72vw);display:flex;flex-direction:column;gap:6px;padding:12px 14px;border-radius:18px;background:#fff;color:#1e293b;position:relative;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.35);overflow-y:auto;max-height:100%;min-height:min(100%,250px)}
+  #intro .card::before{content:"";position:absolute;left:0;top:0;right:0;height:5px;background:var(--c)}
+  #intro .card .hd{display:flex;align-items:center;gap:10px}
+  #intro .card .ic{flex:0 0 46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:26px;background:var(--c)}
+  #intro .card h3{margin:0;font:800 16px/1.2 system-ui} #intro .card .tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:3px}
+  #intro .card .tags em{font:700 10.5px system-ui;font-style:normal;padding:2px 7px;border-radius:999px;background:#f1f5f9;color:#475569} #intro .card .tags em.n{background:#fee2e2;color:#b91c1c}
+  #intro .card ol{margin:2px 0 0;padding-left:20px;font:14px/1.45 system-ui} #intro .card li::marker{font-weight:800;color:#64748b}
+  #intro .card .pt{margin-top:auto;padding-top:4px;font:700 12.5px system-ui;color:#b45309}
+  #intro .bot{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  #intro .bot label{display:flex;align-items:center;gap:6px;font:13px system-ui;color:#cbd5e1} #intro .bot input{width:18px;height:18px}
+  #intro .bot .hint{font:12px system-ui;color:#94a3b8}
+  #intro .go{margin-left:auto;border:0;border-radius:16px;padding:13px 26px;font:900 17px system-ui;color:#0f172a;background:linear-gradient(90deg,#facc15,#fb923c);box-shadow:0 6px 0 #9a3412,0 10px 24px rgba(0,0,0,.4);cursor:pointer}
+  #intro .go:active{transform:translateY(4px);box-shadow:0 2px 0 #9a3412}
+  @media (max-height:430px){ #intro{gap:6px} #intro .steps div{padding:3px 10px 3px 3px;font-size:12px} #intro .card{padding:10px 12px} #intro .card ol{font-size:13px;line-height:1.35} #intro .go{padding:10px 20px;font-size:15px} }
 </style>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
@@ -280,7 +310,7 @@
 <textarea id="quizText" spellcheck="false"></textarea><div id="quizMsg"></div>
 <div class="btns"><button id="quizReset">ใช้ตัวอย่าง</button><button id="quizSave">บันทึก</button><button id="quizLink">🔗 สร้างลิงก์</button></div><button id="quizClose" class="x">ปิด</button></div>
 <div id="gamePanel"><b class="h">🎮 เกมในโรงเรียน</b>
-<button id="sportOpen" class="sport"><b>🏆 กีฬาสีออนไลน์</b><small>6 สี · วิ่งผลัด ยิงจุดโทษ ชู้ตบาส ในสนามจริง · รวมคะแนนเป็นสี</small></button>
+<button id="sportOpen" class="sport"><b>🏆 กีฬาสีออนไลน์</b><small>6 สี · วิ่งผลัด วิ่ง 50 ม. ตะกร้อ ฟุตซอล ยิงจุดโทษ ชู้ตบาส · รวมคะแนนเป็นสี</small></button>
 <button data-g="hunt"><b>🪙 ล่าสมบัติในโรงเรียน</b><small>เก็บเหรียญทอง 10 เหรียญที่ซ่อนอยู่ทั่วโรงเรียนภายใน 4 นาที</small><i data-best="hunt"></i></button>
 <button data-g="mission"><b>🧭 ภารกิจน้อง ม.1</b><small>ทำภารกิจไปสถานที่สำคัญ 10 แห่ง รู้จักโรงเรียนให้ครบ</small><i data-best="mission"></i></button>
 <button data-g="race"><b>🏁 แข่งวิ่งรอบโรงเรียน</b><small>วิ่งผ่านจุดตรวจ 12 จุดตามลำดับให้เร็วที่สุด</small><i data-best="race"></i></button>
@@ -5136,11 +5166,12 @@ function buildWalkLoop(LY) {
       h += '<div class="tbl">' + order.map((i, r) => `<div><span class="nm">${['🥇', '🥈', '🥉', '4', '5', '6'][r]} ${SPORT_NAME[i]}</span><span class="b"><i style="width:${pts[i] / max * 100}%;background:${SPORT_COL[i]}"></i></span><span class="v">${pts[i]}</span><small>${cnt[i]} คน</small></div>`).join('') + '</div>';
       h += `<small class="tip">${tot.online ? 'รวมคะแนนของทุกคนที่ออนไลน์อยู่ในห้องเดียวกัน (รหัสห้องเดียวกัน)' : '⚠️ ตอนนี้ออฟไลน์ เห็นเฉพาะคะแนนของคุณ'} · คะแนนเริ่มใหม่ทุกวัน</small>`;
       if (me.c >= 0) h += '<button class="lnk" data-x="change">เปลี่ยนสี (คะแนนของคุณจะเริ่มใหม่)</button>';
-      h += '<button class="x" data-x="close">ปิด</button>';
+      h += '<button class="lnk" data-x="howto">📖 วิธีเล่นทุกเกม</button><button class="x" data-x="close">ปิด</button>';
       sp.innerHTML = h;
       sp.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { me.c = +b.dataset.c; me.p = 0; setLeg(0); setSr(false); save(); render(); });
       sp.querySelectorAll('[data-e]').forEach(b => b.onclick = () => { if (!P.obj) { alert('เลือกตัวละครก่อนนะ'); return; } ({ relay: openLobby, penalty, hoop, sprint: openSr, takraw, futsal })[b.dataset.e](); });
       sp.querySelector('[data-x=close]').onclick = () => sp.classList.remove('on');
+      sp.querySelector('[data-x=howto]').onclick = () => { sp.classList.remove('on'); if (window.__showIntro) window.__showIntro(); };
       const chg = sp.querySelector('[data-x=change]'); if (chg) chg.onclick = () => { if (confirm('เปลี่ยนสี? คะแนนของคุณวันนี้จะเริ่มนับใหม่')) { setLeg(0); setSr(false); me.c = -1; me.p = 0; save(); render(); } };
     };
     window.__gameTargets3 = () => { if (!ev || !ev.run) return []; if (ev.kind === 'relay' || ev.kind === 'race6') return []; if (ev.kind === 'futsal') { const g = ev.tgt || ev.gates[ev.i] || ev.goal; return g ? [[g.x, g.z, '#ffd60a']] : []; } if (ev.kind === 'sprint' || ev.kind === 'takraw') return []; const p = ev.kind === 'penalty' ? ev.g : ev.rim; return p ? [[p.x, p.z, '#ffd60a']] : []; };
@@ -5773,5 +5804,10 @@ document.fonts && document.fonts.ready.then(() => {}); // labels drawn after fon
   document.getElementById('rotateSkip').onclick = () => document.body.classList.add('portraitOk');
 })();
 </script>
+<div id="intro" class="off"><div class="flags"><i style="background:#a855f7"></i><i style="background:#38bdf8"></i><i style="background:#f97316"></i><i style="background:#facc15"></i><i style="background:#ec4899"></i><i style="background:#22c55e"></i></div><div class="top"><h1>🏆 <span>กีฬาสีออนไลน์</span> Phibunmangsahan School</h1><span class="new">เกมมาใหม่! ลองเล่นเลย</span></div><div class="steps"><div><b>1</b>เปิดออนไลน์ ใส่รหัสห้องเดียวกับเพื่อน</div><div><b>2</b>กด 🎮 เกม → 🏆 กีฬาสี เลือกสีของตัวเอง</div><div><b>3</b>เลือกเกม แข่งเก็บคะแนนให้สี</div></div><div class="cards"><div class="card" style="--c:#f59e0b"><div class="hd"><div class="ic">🏃</div><div><h3>วิ่งผลัด 4x100 ม.</h3><div class="tags"><em class="n">✨ ใหม่</em><em class="">ทีม 6 สี × 4 คน</em></div></div></div><ol><li>เลือกไม้ 1–4 ในทีมสีเดียวกัน</li><li>ครบ 24 คน (สีละ 4) กด "เริ่มแข่ง!"</li><li>ถือไม้แล้วกด "วิ่ง!" รัว ๆ ครบ 100 ม. ไม้ส่งต่อให้เพื่อนเอง</li><li>ไม้ที่ 4 เข้าเส้นชัย ทีมแรกชนะ</li></ol><div class="pt">🏅 ที่ 1 ได้ 30 คะแนนทุกคนในทีม</div></div><div class="card" style="--c:#38bdf8"><div class="hd"><div class="ic">⚡</div><div><h3>วิ่ง 50 ม. แข่ง 6 สี</h3><div class="tags"><em class="n">✨ ใหม่</em><em class="">สีละ 1 คน</em></div></div></div><ol><li>ครบ 6 สี สีละ 1 คน แล้วกดเริ่ม</li><li>ทุกสีวิ่งพร้อมกัน คนละลู่</li><li>กด "วิ่ง!" ยิ่งรัวยิ่งเร็ว</li><li>แข่ง 3 รอบ รวมคะแนน <span style="white-space:nowrap">6-5-4-3-2-1</span></li></ol><div class="pt">🏅 ชนะรวมได้ 20 · มีโหมดซ้อมคนเดียว</div></div><div class="card" style="--c:#a78bfa"><div class="hd"><div class="ic">🏐</div><div><h3>เซปักตะกร้อ</h3><div class="tags"><em class="n">✨ ใหม่</em><em class="">คนเดียว</em></div></div></div><ol><li>ลูกลอยข้ามตาข่ายมาหาเรา</li><li>กด "เตะ!" ตอนตัวชี้อยู่ในแถบสีเขียว</li><li>เตะข้ามตาข่ายได้ลูกละ 2 คะแนน</li><li>เล่นรอบละ 10 ลูก</li></ol><div class="pt">🏅 สูงสุด 20 คะแนน</div></div><div class="card" style="--c:#4ade80"><div class="hd"><div class="ic">⚽</div><div><h3>ฟุตซอลหลบกรวย</h3><div class="tags"><em class="n">✨ ใหม่</em><em class="">คนเดียว</em></div></div></div><ol><li>ใช้จอยสติ๊กเลี้ยงบอลไปข้างหน้า</li><li>ผ่านประตูกรวยซิกแซกให้ครบ 6 จุด</li><li>ชนกรวย บวกเวลา 2 วินาที</li><li>หันหน้าเข้าประตู แล้วกด "ยิง!"</li></ol><div class="pt">🏅 ยิ่งเร็วยิ่งได้มาก สูงสุด 20</div></div><div class="card" style="--c:#f472b6"><div class="hd"><div class="ic">🥅</div><div><h3>ยิงจุดโทษ</h3><div class="tags"><em class="">คนเดียว</em></div></div></div><ol><li>เป้าเล็งจะแกว่งไปมา</li><li>กด "ยิง!" ตอนเป้าอยู่ในกรอบประตู</li><li>อย่ายิงตรงผู้รักษาประตู</li><li>ยิง 5 ลูก ลูกละ 4 คะแนน</li></ol><div class="pt">🏅 สูงสุด 20 คะแนน</div></div><div class="card" style="--c:#fb923c"><div class="hd"><div class="ic">🏀</div><div><h3>ชู้ตลูกโทษ</h3><div class="tags"><em class="">คนเดียว</em></div></div></div><ol><li>แถบแรงจะวิ่งขึ้นลง</li><li>กด "ชู้ต!" ตอนแรงอยู่ในช่องพอดี</li><li>ลงห่วงได้ลูกละ 4 คะแนน</li><li>ชู้ต 5 ลูก</li></ol><div class="pt">🏅 สูงสุด 20 คะแนน</div></div></div><div class="bot"><label><input type="checkbox" id="introSkip">ไม่ต้องแสดงหน้านี้อีก</label><span class="hint">👉 ปัดการ์ดไปทางซ้ายเพื่อดูเกมทั้งหมด · คะแนนทุกเกมรวมเป็นของสี</span><button class="go" id="introGo">🗺️ เข้าสู่แผนที่</button></div></div>
+<script>(function(){var el=document.getElementById("intro");var k="pmIntroOff1";var off=false;try{off=localStorage.getItem(k)==="1"}catch(e){}
+window.__showIntro=function(){document.getElementById("introSkip").checked=off;el.classList.remove("off")};
+document.getElementById("introGo").onclick=function(){off=document.getElementById("introSkip").checked;try{localStorage.setItem(k,off?"1":"0")}catch(e){}el.classList.add("off")};
+if(!off&&!/[#&]quiz=/.test(location.hash))el.classList.remove("off");})();</script>
 </body>
 </html>
