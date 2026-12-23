@@ -236,6 +236,16 @@
     #pick .roles{flex-direction:row;justify-content:center} #pick .roles button{flex:1;flex-direction:column;text-align:center;gap:6px;padding:8px}
     #pick .duo{width:112px;height:56px} #pick .opts{justify-content:center} #pick .opts button{flex:0 1 150px}
   }
+  /* (2026-12-23) short landscape phones (browser bars leave ~280-400 px): keep the character card fully on screen */
+  @media (orientation:landscape) and (max-height:430px){
+    #pick .card{max-height:calc(100vh - 12px);max-height:calc(100dvh - 12px);overflow:auto;padding:8px 14px 10px}
+    #pick .tag{font-size:11px;padding:2px 10px} #pick .card h2{margin:3px 0;font-size:17px} #pick .card p{display:none}
+    #pick .visits{margin:2px 0;font-size:11.5px} #pick .nick{margin:4px auto;padding:6px 12px;font-size:14px}
+    #pick .duo{width:96px;height:48px} #pick .roles .lbl{font-size:14px} #pick .roles button{padding:6px;gap:4px}
+    #pick .opts button{flex:0 1 120px;padding:6px 6px 8px} #pick .ph{aspect-ratio:auto;height:min(118px,36vh)} #pick .lbl{margin-top:3px;font-size:13.5px}
+    #pick .back{margin-top:6px;padding:4px 14px}
+    #intro{overflow-y:auto} #intro .bot .hint{display:none}
+  }
   /* (2026-12-23) sports-day intro page shown before the map */
   #intro{position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;gap:10px;padding:max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));overflow:hidden;color:#fff;font-family:system-ui,sans-serif;
     background:radial-gradient(120% 80% at 50% 0%,#1e3a8a 0%,#0f172a 60%,#020617 100%)}
