@@ -4371,7 +4371,7 @@ function buildWalkLoop(LY) {
         ch.on('presence', { event: 'sync' }, () => {
           const st = ch.presenceState();
           for (const [id, arr] of Object.entries(st)) { if (id === me) continue; const m = arr[0] || {}; let o = others.get(id);
-            if (!o) { o = { id, x: undefined }; others.set(id, o); } o.k = KINDS.includes(m.k) ? m.k : 'boy'; o.n = clean(m.n); o.c = Number.isInteger(m.c) && m.c >= 0 && m.c < 6 ? m.c : -1; o.p = Number.isFinite(m.p) ? Math.max(0, Math.min(2000, Math.round(m.p))) : 0; o.rl = Number.isInteger(m.rl) && m.rl >= 1 && m.rl <= 4 ? m.rl : 0; o.sr = m.sr === 1 || m.sr === 2 || m.sr === 3 ? m.sr : 0; o.seen = o.seen || performance.now(); }
+            if (!o) { o = { id, x: undefined }; others.set(id, o); } o.k = KINDS.includes(m.k) ? m.k : 'boy'; o.n = clean(m.n); o.c = Number.isInteger(m.c) && m.c >= 0 && m.c < 6 ? m.c : -1; o.p = Number.isFinite(m.p) ? Math.max(0, Math.min(2000, Math.round(m.p))) : 0; o.rl = Number.isInteger(m.rl) && m.rl >= 1 && m.rl <= 4 ? m.rl : 0; o.sr = m.sr >= 1 && m.sr <= 4 && Number.isInteger(m.sr) ? m.sr : 0; o.seen = o.seen || performance.now(); }
           for (const id of [...others.keys()]) if (!st[id]) drop(id);
           refreshBadge();
         });
@@ -4986,8 +4986,9 @@ function buildWalkLoop(LY) {
     const RP = [6, 5, 4, 3, 2, 1], SERIES_PTS = [20, 15, 12, 10, 8, 6], RACE_D = 50;
     // g='t' sepak takraw (2026-12-23): 3 colours on each real takraw court, everyone gets the same 10 serves; kick in the green zone = 1,
     // in the gold centre = 3; most points wins the round (its result is stored as -points so 'smaller is better' holds for every game)
-    const GNAME = { s: '🏃 วิ่ง 50 ม.', f: '⚽ ฟุตซอลหลบกรวย', t: '🏐 เซปักตะกร้อ' }, GKIND = { s: 'sprint', f: 'futsal', t: 'takraw' }, GCODE = { s: 1, f: 2, t: 3 };
-    const resTxt = (g, v) => g === 't' ? `${Math.round(-v)} คะแนน` : G.fmt(v);
+    // g='p' penalties (2026-12-23): 3 colours in a row in front of each real goal, 5 shots each, corner goal = 3, middle goal = 2
+    const GNAME = { s: '🏃 วิ่ง 50 ม.', f: '⚽ ฟุตซอลหลบกรวย', t: '🏐 เซปักตะกร้อ', p: '🥅 ยิงจุดโทษ' }, GKIND = { s: 'sprint', f: 'futsal', t: 'takraw', p: 'penalty' }, GCODE = { s: 1, f: 2, t: 3, p: 4 };
+    const isScore = (g) => g === 't' || g === 'p', resTxt = (g, v) => isScore(g) ? `${Math.round(-v)} คะแนน` : G.fmt(v);
     let srJoin = false, srLobby = false, srG = 's', sr = null;   // sr = the 3-round series (lives between rounds)
     const setSr = (v) => { srJoin = v; if (NETx().setMeta) NETx().setMeta({ sr: v ? GCODE[srG] : 0 }); };
     const srSlots = () => { const sl = [[], [], [], [], [], []]; if (srJoin && me.c >= 0) sl[me.c].push({ me: true, n: 'ฉัน' });
@@ -5015,6 +5016,14 @@ function buildWalkLoop(LY) {
           const dir = new THREE.Vector3(Math.sin(P.yaw), 0, Math.cos(P.yaw)), to = ev.ball.position.clone().add(dir.multiplyScalar(ev.ball.position.distanceTo(gp)));
           const miss = Math.hypot(to.x - gp.x, to.z - gp.z); ev.shot = { t: 0, from: ev.ball.position.clone(), to: miss < 1.4 ? gp : to, goal: miss < 1.4 }; };
         hudT.textContent = `⚽ ฟุตซอล 6 สี · รอบที่ ${round}/3 · เตรียมตัว…`; }
+      else if (sr.g === 'p') { const gi = me.c < 3 ? 0 : 1, gl = LAYOUT.goals[gi] || LAYOUT.goals[0]; if (!gl) { srStop(); sr = null; alert('ไม่พบประตูฟุตบอล'); return; }
+        const [gx, gz, gsd] = gl, dz = gsd === 0 ? 1 : -1, ox = ((me.c % 3) - 1) * 2.4; Object.assign(ev, { gi, pg: { x: gx, z: gz, dz }, ox, n: 0, score: 0, busy: false, fly: null, posT: 0, aim: 0 });
+        put(gx + ox, gz + dz * 11.6, Math.atan2(-ox, -dz * 11.6));
+        ev.keeper = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.85, 0.45), new THREE.MeshLambertMaterial({ color: '#334155' })); ev.keeper.position.set(gx, groundY(gx, gz + dz) + 0.93, gz + dz * 0.8); G.grp.add(ev.keeper);
+        ev.ball = ball(SPORT_COL[me.c], 0.13); ev.ball.position.set(gx + ox, groundY(gx + ox, gz + dz * 11) + 0.13, gz + dz * 11);
+        bar.innerHTML = '<div class="trk" style="background:linear-gradient(90deg,#334155 0%,#334155 15.5%,#facc15 15.5%,#facc15 30%,#22c55e 30%,#22c55e 70%,#facc15 70%,#facc15 84.5%,#334155 84.5%)"><b id="spMark"></b></div><button id="spGo">⚽ ยิง!</button>'; bar.classList.add('on');
+        $g('spGo').onpointerdown = (e) => { e.preventDefault(); shoot6(); }; ev.key = (e) => { if (e.code === 'Space' || e.key === ' ') { e.preventDefault(); shoot6(); } }; window.addEventListener('keydown', ev.key);
+        hudT.textContent = `🥅 ยิงจุดโทษ 6 สี · รอบที่ ${round}/3 · มุมประตู (สีทอง) = 3 คะแนน`; }
       else if (sr.g === 't') { const ts = (LAYOUT.sports || []).filter(q => q[0] === 'takraw'), s0 = ts[me.c < 3 ? 0 : 1] || ts[0]; if (!s0) { srStop(); sr = null; alert('ไม่พบสนามตะกร้อ'); return; }
         const [, cx, cz, L, W, ang] = s0, ux = Math.cos(ang), uz = Math.sin(ang), at = (lx, lz) => [cx + ux * lx - uz * lz, cz + uz * lx + ux * lz], lz = ((me.c % 3) - 1) * Math.min(1.8, W / 3.4);
         Object.assign(ev, { at, L, lz, ux, uz, n: 0, score: 0, busy: false, fly: null, posT: 0 }); const [px, pz] = at(L * 0.28, lz), [nx, nz] = at(-1, lz); put(px, pz, Math.atan2(nx - px, nz - pz));
@@ -5034,6 +5043,22 @@ function buildWalkLoop(LY) {
       const pts = k >= 0.815 && k <= 0.875 ? 3 : k >= 0.76 && k <= 0.93 ? 1 : 0, from = ev.ball.position.clone(), [tx, tz] = ev.at(-ev.L * (0.15 + Math.random() * 0.25), ev.lz + (Math.random() - 0.5) * 1.2);
       ev.fly = pts ? { t: 0, dur: 1.0, from, to: new THREE.Vector3(tx, groundY(tx, tz) + 0.14, tz), arc: 3.0, kind: 'good', pts }
         : { t: 0, dur: 0.6, from, to: new THREE.Vector3(from.x + ev.ux * 0.8, groundY(from.x, from.z) + 0.14, from.z + ev.uz * 0.8), arc: 0.6, kind: 'bad', pts: 0 }; };
+    const shoot6 = () => { if (!ev || ev.kind !== 'race6' || ev.g !== 'p' || !ev.run || ev.busy || ev.done) return; ev.busy = true; const aim = ev.aim, side = Math.random() < 0.5 ? -1 : 1;
+      const dive = Math.random() < 0.45 ? Math.sign(aim || 1) * Math.min(2.6, Math.abs(aim)) : side * (1 + Math.random() * 1.6), wide = Math.abs(aim) >= 3.45, goal = !wide && Math.abs(aim - dive) > 1.05, h = 0.3 + Math.random() * 1.4;
+      const depth = goal ? 1.85 : wide ? 6 : -0.9, tx = goal || wide ? aim : dive, g = ev.pg;
+      ev.fly = { t: 0, from: ev.ball.position.clone(), to: new THREE.Vector3(g.x + tx, groundY(g.x, g.z) + (goal || wide ? h : 1.0), g.z - g.dz * depth), dive, goal, aim, h, pts: goal ? (Math.abs(aim) >= 2.0 ? 3 : 2) : 0 }; };
+    const tickPen6 = (dt, now) => { const t = (now - ev.t0) / 1000, g = ev.pg;
+      if (!ev.busy && ev.run && !ev.done) { ev.aim = Math.sin(t * 2.3) * 4.6; const m = $g('spMark'); if (m) m.style.left = (50 + ev.aim / 4.6 * 46) + '%'; ev.keeper.position.x = g.x + Math.sin(t * 1.3) * 1.2; ev.keeper.rotation.z = 0; }
+      if (ev.fly) { const f = ev.fly; f.t += dt / 0.7; const k = Math.min(1, f.t); ev.ball.position.lerpVectors(f.from, f.to, k); ev.ball.position.y += Math.sin(k * Math.PI) * 0.6;
+        if (f.drop) { const a = Math.min(1, (now - f.drop) / 450); ev.ball.position.y = f.to.y + (groundY(f.to.x, f.to.z) + 0.13 - f.to.y) * a * a; }
+        ev.keeper.position.x += (g.x + f.dive - ev.keeper.position.x) * Math.min(1, dt * 6); ev.keeper.rotation.z = -Math.sign(f.dive) * Math.min(1.2, k * 1.6);
+        if (k >= 1 && !f.done && f.goal && window.__netHit) { window.__netHit(ev.gi, f.aim, f.h); f.drop = now; }
+        if (k >= 1 && !f.done) { f.done = true; ev.n++; ev.score += f.pts; flash(f.pts === 3 ? '🌟 เข้ามุม! +3' : f.pts ? '⚽ เข้าประตู +2' : '🧤 รับได้ / ยิงพลาด');
+          sr.live[me.c] = ev.score; if (NETx().sendRelay) NETx().sendRelay({ t: 'ssc', rid: sr.rid, round: sr.round, c: me.c, sc: ev.score });
+          if (ev.n >= 5) { ev.done = true; sr.fin[me.c] = -ev.score; if (!sr.first) sr.first = now; if (NETx().sendRelay) NETx().sendRelay({ t: 'sfin', rid: sr.rid, round: sr.round, c: me.c, el: -ev.score }); }
+          setTimeout(() => { if (!ev || ev.kind !== 'race6' || ev.g !== 'p') return; ev.fly = null; ev.busy = false; ev.ball.position.set(g.x + ev.ox, groundY(g.x + ev.ox, g.z + g.dz * 11) + 0.13, g.z + g.dz * 11); }, 1100); } }
+      if (now - ev.posT > 1000 && NETx().sendRelay) { ev.posT = now; NETx().sendRelay({ t: 'sp', rid: sr.rid, c: me.c, x: +P.x.toFixed(2), z: +P.z.toFixed(2), r: +P.yaw.toFixed(2), v: 0 }); }
+      return ev.done ? `ยิงครบแล้ว ${ev.score} คะแนน · รอสีอื่น…` : `ลูกที่ ${Math.min(5, ev.n + 1)}/5 · ${ev.score} คะแนน`; };
     const tickTak6 = (dt, now) => {
       if (ev.fly) { const f = ev.fly; f.t += dt / f.dur; const k = Math.min(1, f.t); ev.ball.position.lerpVectors(f.from, f.to, k); ev.ball.position.y += Math.sin(k * Math.PI) * f.arc; ev.ball.rotation.x += dt * 9;
         if (f.kind === 'serve') { const m = $g('spMark'); if (m) m.style.left = (2 + k * 96) + '%'; }
@@ -5056,7 +5081,7 @@ function buildWalkLoop(LY) {
       sr.view = true; srLobby = true; sp.classList.add('on'); render(); };
     const srResHTML = () => { const last = sr.hist[sr.hist.length - 1] || {}, ord = order(last), medal = ['🥇', '🥈', '🥉', '4', '5', '6'];
       let h = sr.final ? `<b class="h">🏆 ${GNAME[sr.g]} จบ 3 รอบ · <span style="color:${SPORT_COL[sr.final[0]]}">${SPORT_NAME[sr.final[0]]}ชนะ!</span></b>` : `<b class="h">🏁 ผลรอบที่ ${sr.round}/3 · <span style="color:${SPORT_COL[ord[0]]}">${SPORT_NAME[ord[0]]}เข้าที่ 1!</span></b>`;
-      h += '<div class="tbl">' + ord.map((c, r) => `<div><span class="nm" style="color:${SPORT_COL[c]}">${medal[r]} ${SPORT_NAME[c]}</span><span>${last[c] !== undefined ? resTxt(sr.g, last[c]) : (sr.g === 'f' ? 'ไม่เข้าประตู' : sr.g === 't' ? 'ไม่ส่งผล' : 'ไม่เข้าเส้น')}</span><span class="v">+${last[c] !== undefined ? RP[r] : 0}</span><small></small></div>`).join('') + '</div>';
+      h += '<div class="tbl">' + ord.map((c, r) => `<div><span class="nm" style="color:${SPORT_COL[c]}">${medal[r]} ${SPORT_NAME[c]}</span><span>${last[c] !== undefined ? resTxt(sr.g, last[c]) : (sr.g === 'f' ? 'ไม่เข้าประตู' : isScore(sr.g) ? 'ไม่ส่งผล' : 'ไม่เข้าเส้น')}</span><span class="v">+${last[c] !== undefined ? RP[r] : 0}</span><small></small></div>`).join('') + '</div>';
       const tot = [0, 1, 2, 3, 4, 5].sort((a, b) => sr.pts[b] - sr.pts[a] || sr.tsum[a] - sr.tsum[b]), mx = Math.max(1, ...sr.pts);
       h += '<div>คะแนนรวม ' + sr.hist.length + ' รอบ</div><div class="tbl">' + tot.map((c, r) => `<div><span class="nm">${medal[r]} ${SPORT_NAME[c]}</span><span class="b"><i style="width:${sr.pts[c] / mx * 100}%;background:${SPORT_COL[c]}"></i></span><span class="v">${sr.pts[c]}</span><small></small></div>`).join('') + '</div>';
       if (sr.final) h += `<div>${SPORT_NAME[me.c]}ได้อันดับ ${sr.final.indexOf(me.c) + 1} · +${sr.award} คะแนนกีฬาสี</div><button class="go" data-x="srnew">🔄 แข่งชุดใหม่</button><button class="x" data-x="srclose">ปิด</button>`;
@@ -5064,14 +5089,14 @@ function buildWalkLoop(LY) {
       return h; };
     const srLobbyHTML = () => { const sl = srSlots(), online = NETx().online ? NETx().online() : false, have = sl.filter(a => a.length).length;
       let h = `<b class="h">${GNAME[srG]} · แข่ง 6 สี</b>`;
-      if (online) { h += `<small class="tip">ต้องออนไลน์ห้องเดียวกัน สีละ 1 คน ครบ 6 สี จึงเริ่มได้ · แข่ง 3 รอบ รวมคะแนน${srG === 'f' ? ' · แต่ละสีมีแถวกรวยสีของตัวเอง' : srG === 't' ? ' · สนามละ 3 สี เตะตรงสีทองได้ 3 คะแนน' : ''}</small><div class="tbl">`;
+      if (online) { h += `<small class="tip">ต้องออนไลน์ห้องเดียวกัน สีละ 1 คน ครบ 6 สี จึงเริ่มได้ · แข่ง 3 รอบ รวมคะแนน${srG === 'f' ? ' · แต่ละสีมีแถวกรวยสีของตัวเอง' : srG === 't' ? ' · สนามละ 3 สี เตะตรงสีทองได้ 3 คะแนน' : srG === 'p' ? ' · ประตูละ 3 สี คนละ 5 ลูก เข้ามุมได้ 3 คะแนน' : ''}</small><div class="tbl">`;
         h += sl.map((a, c) => `<div><span class="nm" style="color:${SPORT_COL[c]}">● ${SPORT_NAME[c]}</span><span>${a.length ? a.map(q => q.me ? '⭐ ฉัน' : esc(q.n)).join(', ') : 'รอ…'}</span><span class="v">${a.length === 1 ? '✅' : a.length > 1 ? '⚠️' : ''}</span><small>${a.length > 1 ? 'เกิน 1 คน' : ''}</small></div>`).join('') + '</div>';
         h += srJoin ? `<button class="go" data-x="srgo" ${srReady() ? '' : 'disabled'}>${srReady() ? '🏁 เริ่มแข่ง!' : sl.some(a => a.length > 1) ? 'สีละ 1 คนเท่านั้น' : `รออีก ${6 - have} สี…`}</button><button class="x" data-x="srleave">ออกจากการแข่ง</button>`
           : '<button class="go" data-x="srjoin">✋ เข้าร่วมแข่ง</button>'; }
       else h += '<div>⚠️ แข่ง 6 สีต้องออนไลน์ แตะป้ายออนไลน์มุมจอเพื่อเปิด แล้วใส่รหัสห้องเดียวกัน</div>';
-      return h + `<button class="x" data-x="solo">${srG === 'f' ? '⚽ ซ้อมเลี้ยงคนเดียว' : srG === 't' ? '🏐 ซ้อมเตะคนเดียว' : '🏃 ซ้อมวิ่งคนเดียว'}</button><button class="x" data-x="back">← กลับ</button>`; };
+      return h + `<button class="x" data-x="solo">${srG === 'f' ? '⚽ ซ้อมเลี้ยงคนเดียว' : srG === 't' ? '🏐 ซ้อมเตะคนเดียว' : srG === 'p' ? '🥅 ซ้อมยิงคนเดียว' : '🏃 ซ้อมวิ่งคนเดียว'}</button><button class="x" data-x="back">← กลับ</button>`; };
     const onRace6 = (m) => {
-      if (m.t === 'sgo') { const g = m.g === 'f' || m.g === 't' ? m.g : 's'; if (!(srJoin && srG === g) && !(sr && sr.rid === m.rid)) return;
+      if (m.t === 'sgo') { const g = m.g === 'f' || m.g === 't' || m.g === 'p' ? m.g : 's'; if (!(srJoin && srG === g) && !(sr && sr.rid === m.rid)) return;
         if (m.round === 1) { if (sr && sr.rid !== m.rid && (sr.round > 1 || (ev && ev.run) || sr.rid <= m.rid)) return;   // two starts at once: smaller id wins
           sr = { g, rid: m.rid, host: false, round: 0, pts: [0, 0, 0, 0, 0, 0], tsum: [0, 0, 0, 0, 0, 0], hist: [] }; }
         else if (!sr || sr.rid !== m.rid || m.round !== sr.round + 1) return;
@@ -5084,8 +5109,8 @@ function buildWalkLoop(LY) {
         if (o.x === undefined) { o.x = x; o.z = z; o.y = groundY(x, z); o.r = r; }
         Object.assign(o, { tx: x, tz: z, ty: groundY(x, z), tr: r, a: (+m.v || 0) > 2.5 ? 2 : (+m.v || 0) > 0.3 ? 1 : 0, seen: performance.now() }); }
       if (m.t === 'ssc' && m.round === sr.round) sr.live[c] = Math.max(0, Math.min(30, +m.sc || 0));
-      if (m.t === 'sfin' && m.round === sr.round && sr.fin[c] === undefined && ev && ev.kind === 'race6') { sr.fin[c] = sr.g === 't' ? Math.max(-30, Math.min(0, +m.el || 0)) : Math.max(1, +m.el || 99); if (!sr.first) sr.first = performance.now();
-        if (sr.g === 't') sr.live[c] = -sr.fin[c]; const place = Object.keys(sr.fin).length; if (place === 1 && sr.g !== 't') flash(`🥇 ${SPORT_NAME[c]}${sr.g === 'f' ? 'ยิงเข้าก่อน!' : 'เข้าเส้นชัย!'}`); }
+      if (m.t === 'sfin' && m.round === sr.round && sr.fin[c] === undefined && ev && ev.kind === 'race6') { sr.fin[c] = isScore(sr.g) ? Math.max(-30, Math.min(0, +m.el || 0)) : Math.max(1, +m.el || 99); if (!sr.first) sr.first = performance.now();
+        if (isScore(sr.g)) sr.live[c] = -sr.fin[c]; const place = Object.keys(sr.fin).length; if (place === 1 && !isScore(sr.g)) flash(`🥇 ${SPORT_NAME[c]}${sr.g === 'f' ? 'ยิงเข้าก่อน!' : 'เข้าเส้นชัย!'}`); }
     };
     const srFinish = (t, now) => { ev.done = true; sr.fin[me.c] = t; if (!sr.first) sr.first = now;
       if (NETx().sendRelay) NETx().sendRelay({ t: 'sfin', rid: sr.rid, round: sr.round, c: me.c, el: +t.toFixed(2) });
@@ -5107,6 +5132,7 @@ function buildWalkLoop(LY) {
       if (ev.miss > 3) return srCancel('มีสีที่หลุดออนไลน์ระหว่างแข่ง');
       let t, tgt = null, info = '';
       if (sr.g === 't') { t = ev.run ? (now - ev.t0) / 1000 : 0; info = tickTak6(dt, now); }
+      else if (sr.g === 'p') { t = ev.run ? (now - ev.t0) / 1000 : 0; info = tickPen6(dt, now); }
       else if (sr.g === 'f') { const r = tickFut6(dt, now); t = r.t; tgt = r.tgt;
         const sp2 = Math.hypot(P.x - ev.lx, P.z - ev.lz) / Math.max(dt, 1e-3); ev.lx = P.x; ev.lz = P.z;
         if (ev.run && now - ev.sendT > 200 && NETx().sendRelay) { ev.sendT = now; NETx().sendRelay({ t: 'sp', rid: sr.rid, c: me.c, x: +P.x.toFixed(2), z: +P.z.toFixed(2), r: +P.yaw.toFixed(2), v: +Math.min(9, sp2).toFixed(1) }); }
@@ -5119,10 +5145,10 @@ function buildWalkLoop(LY) {
         info = ev.done ? `เข้าเส้นแล้ว ${G.fmt(sr.fin[me.c])}` : `เหลือ ${Math.max(0, Math.ceil(P.z - (Z0 - RACE_D)))} ม.`; }
       if (!ev) return null;
       const n = Object.keys(sr.fin).length;
-      if (n >= 6 || (sr.first && now - sr.first > (sr.g === 'f' ? 30000 : sr.g === 't' ? 12000 : 15000))) return srRoundEnd();   // everyone in, or a while after the first
-      const ord = sr.g === 't' ? [0, 1, 2, 3, 4, 5].filter(c => sr.live[c] !== undefined).sort((a, b) => sr.live[b] - sr.live[a]).map(c => `${SPORT_NAME[c].replace('สี', '')} ${sr.live[c]}`).join(' › ')
+      if (n >= 6 || (sr.first && now - sr.first > (sr.g === 'f' ? 30000 : isScore(sr.g) ? 12000 : 15000))) return srRoundEnd();   // everyone in, or a while after the first
+      const ord = isScore(sr.g) ? [0, 1, 2, 3, 4, 5].filter(c => sr.live[c] !== undefined).sort((a, b) => sr.live[b] - sr.live[a]).map(c => `${SPORT_NAME[c].replace('สี', '')} ${sr.live[c]}`).join(' › ')
         : order(sr.fin).filter(c => sr.fin[c] !== undefined).map(c => SPORT_NAME[c].replace('สี', '')).join(' › ');
-      hudT.textContent = `${sr.g === 'f' ? '⚽' : sr.g === 't' ? '🏐' : '🏃'} รอบ ${sr.round}/3 · ${info}${ord ? ' · ' + ord : ''} · ⏱ ${G.fmt(t || 0)}`;
+      hudT.textContent = `${sr.g === 'f' ? '⚽' : sr.g === 't' ? '🏐' : sr.g === 'p' ? '🥅' : '🏃'} รอบ ${sr.round}/3 · ${info}${ord ? ' · ' + ord : ''} · ⏱ ${G.fmt(t || 0)}`;
       ev.tgt = tgt; return tgt; };
     // ---------- ⚽ penalty shoot-out at the real goal: 5 shots, stop the sweeping aim, beat the keeper (4 points per goal)
     const penalty = () => { begin('penalty'); const [gx, gz, gs] = LAYOUT.goals[0], dz = gs === 0 ? 1 : -1;
@@ -5228,7 +5254,7 @@ function buildWalkLoop(LY) {
       if (srLobby && me.c >= 0) { sp.innerHTML = sr && sr.view ? srResHTML() : srLobbyHTML();
         const on = (x, f) => { const b = sp.querySelector(`[data-x=${x}]`); if (b) b.onclick = f; };
         on('srjoin', () => { setSr(true); render(); }); on('srleave', () => { setSr(false); render(); }); on('srgo', srGo);
-        on('solo', () => { srLobby = false; (srG === 'f' ? futsal : srG === 't' ? takraw : sprint)(); }); on('back', () => { srLobby = false; render(); });
+        on('solo', () => { srLobby = false; (srG === 'f' ? futsal : srG === 't' ? takraw : srG === 'p' ? penalty : sprint)(); }); on('back', () => { srLobby = false; render(); });
         on('srnew', () => { sr = null; setSr(true); render(); }); on('srclose', () => { sr = null; srLobby = false; sp.classList.remove('on'); });
         on('srquit', () => { if (sr && NETx().sendRelay) NETx().sendRelay({ t: 'squit', rid: sr.rid }); sr = null; setSr(false); render(); }); return; }
       if (lobby && me.c >= 0) { sp.innerHTML = lobbyHTML();
@@ -5241,14 +5267,14 @@ function buildWalkLoop(LY) {
       let h = '<b class="h">🏆 กีฬาสีออนไลน์</b>';
       if (me.c < 0) h += '<div>เลือกสีของคุณก่อน</div><div class="cols">' + SPORT_NAME.map((n, i) => `<button data-c="${i}" style="background:${SPORT_COL[i]}">${n}</button>`).join('') + '</div>';
       else h += `<div>คุณอยู่<b style="color:${SPORT_COL[me.c]}"> ${SPORT_NAME[me.c]}</b> · ได้ ${me.p} คะแนนวันนี้</div>` +
-        '<div class="ev"><button data-e="relay">🏃 วิ่งผลัด 4x100 ม.<small>6 สี × 4 คน · สูงสุด 30</small></button><button data-e="penalty">⚽ ยิงจุดโทษ<small>สูงสุด 20</small></button><button data-e="hoop">🏀 ชู้ตลูกโทษ<small>สูงสุด 20</small></button><button data-e="sprint">🏃 วิ่ง 50 ม. 6 สี<small>ครบ 6 สี · สูงสุด 20</small></button><button data-e="takraw">🏐 เซปักตะกร้อ 6 สี<small>ครบ 6 สี · สูงสุด 20</small></button><button data-e="futsal">⚽ ฟุตซอลหลบกรวย 6 สี<small>ครบ 6 สี · สูงสุด 20</small></button></div>';
+        '<div class="ev"><button data-e="relay">🏃 วิ่งผลัด 4x100 ม.<small>6 สี × 4 คน · สูงสุด 30</small></button><button data-e="penalty">🥅 ยิงจุดโทษ 6 สี<small>ครบ 6 สี · สูงสุด 20</small></button><button data-e="hoop">🏀 ชู้ตลูกโทษ<small>สูงสุด 20</small></button><button data-e="sprint">🏃 วิ่ง 50 ม. 6 สี<small>ครบ 6 สี · สูงสุด 20</small></button><button data-e="takraw">🏐 เซปักตะกร้อ 6 สี<small>ครบ 6 สี · สูงสุด 20</small></button><button data-e="futsal">⚽ ฟุตซอลหลบกรวย 6 สี<small>ครบ 6 สี · สูงสุด 20</small></button></div>';
       h += '<div class="tbl">' + order.map((i, r) => `<div><span class="nm">${['🥇', '🥈', '🥉', '4', '5', '6'][r]} ${SPORT_NAME[i]}</span><span class="b"><i style="width:${pts[i] / max * 100}%;background:${SPORT_COL[i]}"></i></span><span class="v">${pts[i]}</span><small>${cnt[i]} คน</small></div>`).join('') + '</div>';
       h += `<small class="tip">${tot.online ? 'รวมคะแนนของทุกคนที่ออนไลน์อยู่ในห้องเดียวกัน (รหัสห้องเดียวกัน)' : '⚠️ ตอนนี้ออฟไลน์ เห็นเฉพาะคะแนนของคุณ'} · คะแนนเริ่มใหม่ทุกวัน</small>`;
       if (me.c >= 0) h += '<button class="lnk" data-x="change">เปลี่ยนสี (คะแนนของคุณจะเริ่มใหม่)</button>';
       h += '<button class="lnk" data-x="howto">📖 วิธีเล่นทุกเกม</button><button class="x" data-x="close">ปิด</button>';
       sp.innerHTML = h;
       sp.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { me.c = +b.dataset.c; me.p = 0; setLeg(0); setSr(false); save(); render(); });
-      sp.querySelectorAll('[data-e]').forEach(b => b.onclick = () => { if (!P.obj) { alert('เลือกตัวละครก่อนนะ'); return; } ({ relay: openLobby, penalty, hoop, sprint: () => openSr('s'), takraw: () => openSr('t'), futsal: () => openSr('f') })[b.dataset.e](); });
+      sp.querySelectorAll('[data-e]').forEach(b => b.onclick = () => { if (!P.obj) { alert('เลือกตัวละครก่อนนะ'); return; } ({ relay: openLobby, penalty: () => openSr('p'), hoop, sprint: () => openSr('s'), takraw: () => openSr('t'), futsal: () => openSr('f') })[b.dataset.e](); });
       sp.querySelector('[data-x=close]').onclick = () => sp.classList.remove('on');
       sp.querySelector('[data-x=howto]').onclick = () => { sp.classList.remove('on'); if (window.__showIntro) window.__showIntro(); };
       const chg = sp.querySelector('[data-x=change]'); if (chg) chg.onclick = () => { if (confirm('เปลี่ยนสี? คะแนนของคุณวันนี้จะเริ่มนับใหม่')) { setLeg(0); setSr(false); me.c = -1; me.p = 0; save(); render(); } };
@@ -5883,7 +5909,7 @@ document.fonts && document.fonts.ready.then(() => {}); // labels drawn after fon
   document.getElementById('rotateSkip').onclick = () => document.body.classList.add('portraitOk');
 })();
 </script>
-<div id="intro" class="off"><div class="flags"><i style="background:#a855f7"></i><i style="background:#38bdf8"></i><i style="background:#f97316"></i><i style="background:#facc15"></i><i style="background:#ec4899"></i><i style="background:#22c55e"></i></div><div class="top"><h1>🏆 <span>กีฬาสีออนไลน์</span> Phibunmangsahan School</h1><button class="new" id="introPlay">เกมมาใหม่! ลองเล่นเลย ▶</button></div><div class="steps"><div><b>1</b>เปิดออนไลน์ ใส่รหัสห้องเดียวกับเพื่อน</div><div><b>2</b>กด 🎮 เกม → 🏆 กีฬาสี เลือกสีของตัวเอง</div><div><b>3</b>เลือกเกม แข่งเก็บคะแนนให้สี</div></div><div class="cards"><div class="card" style="--c:#f59e0b"><div class="hd"><div class="ic">🏃</div><div><h3>วิ่งผลัด 4x100 ม.</h3><div class="tags"><em class="n">✨ ใหม่</em><em class="">ทีม 6 สี × 4 คน</em></div></div></div><ol><li>เลือกไม้ 1–4 ในทีมสีเดียวกัน</li><li>ครบ 24 คน (สีละ 4) กด "เริ่มแข่ง!"</li><li>ถือไม้แล้วกด "วิ่ง!" รัว ๆ ครบ 100 ม. ไม้ส่งต่อให้เพื่อนเอง</li><li>ไม้ที่ 4 เข้าเส้นชัย ทีมแรกชนะ</li></ol><div class="pt">🏅 ที่ 1 ได้ 30 คะแนนทุกคนในทีม</div></div><div class="card" style="--c:#38bdf8"><div class="hd"><div class="ic">⚡</div><div><h3>วิ่ง 50 ม. แข่ง 6 สี</h3><div class="tags"><em class="n">✨ ใหม่</em><em class="">สีละ 1 คน</em></div></div></div><ol><li>ครบ 6 สี สีละ 1 คน แล้วกดเริ่ม</li><li>ทุกสีวิ่งพร้อมกัน คนละลู่</li><li>กด "วิ่ง!" ยิ่งรัวยิ่งเร็ว</li><li>แข่ง 3 รอบ รวมคะแนน <span style="white-space:nowrap">6-5-4-3-2-1</span></li></ol><div class="pt">🏅 ชนะรวมได้ 20 · มีโหมดซ้อมคนเดียว</div></div><div class="card" style="--c:#a78bfa"><div class="hd"><div class="ic">🏐</div><div><h3>เซปักตะกร้อ 6 สี</h3><div class="tags"><em class="n">✨ ใหม่</em><em class="">สีละ 1 คน</em></div></div></div><ol><li>ครบ 6 สี สีละ 1 คน แล้วกดเริ่ม (สนามละ 3 สี)</li><li>ลูกลอยมา กด "เตะ!" ตอนตัวชี้อยู่แถบสีเขียว = 1</li><li>ตรงแถบสีทองกลาง = 3 คะแนน</li><li>รอบละ 10 ลูก แข่ง 3 รอบ รวมคะแนน</li></ol><div class="pt">🏅 ชนะรวมได้ 20 · มีโหมดซ้อมคนเดียว</div></div><div class="card" style="--c:#4ade80"><div class="hd"><div class="ic">⚽</div><div><h3>ฟุตซอลหลบกรวย 6 สี</h3><div class="tags"><em class="n">✨ ใหม่</em><em class="">สีละ 1 คน</em></div></div></div><ol><li>ครบ 6 สี สีละ 1 คน แล้วกดเริ่ม</li><li>ใช้จอยเลี้ยงบอลผ่านกรวยสีของตัวเองครบ 6 จุด</li><li>ชนกรวย บวกเวลา 2 วินาที</li><li>หันเข้าประตูแล้วกด "ยิง!" เข้าก่อนชนะ · แข่ง 3 รอบ</li></ol><div class="pt">🏅 ชนะรวมได้ 20 · มีโหมดซ้อมคนเดียว</div></div><div class="card" style="--c:#f472b6"><div class="hd"><div class="ic">🥅</div><div><h3>ยิงจุดโทษ</h3><div class="tags"><em class="">คนเดียว</em></div></div></div><ol><li>เป้าเล็งจะแกว่งไปมา</li><li>กด "ยิง!" ตอนเป้าอยู่ในกรอบประตู</li><li>อย่ายิงตรงผู้รักษาประตู</li><li>ยิง 5 ลูก ลูกละ 4 คะแนน</li></ol><div class="pt">🏅 สูงสุด 20 คะแนน</div></div><div class="card" style="--c:#fb923c"><div class="hd"><div class="ic">🏀</div><div><h3>ชู้ตลูกโทษ</h3><div class="tags"><em class="">คนเดียว</em></div></div></div><ol><li>แถบแรงจะวิ่งขึ้นลง</li><li>กด "ชู้ต!" ตอนแรงอยู่ในช่องพอดี</li><li>ลงห่วงได้ลูกละ 4 คะแนน</li><li>ชู้ต 5 ลูก</li></ol><div class="pt">🏅 สูงสุด 20 คะแนน</div></div></div><div class="bot"><label><input type="checkbox" id="introSkip">ไม่ต้องแสดงหน้านี้อีก</label><span class="hint">👉 ปัดการ์ดไปทางซ้ายเพื่อดูเกมทั้งหมด · คะแนนทุกเกมรวมเป็นของสี</span><button class="go" id="introGo">🗺️ เข้าสู่แผนที่</button></div></div>
+<div id="intro" class="off"><div class="flags"><i style="background:#a855f7"></i><i style="background:#38bdf8"></i><i style="background:#f97316"></i><i style="background:#facc15"></i><i style="background:#ec4899"></i><i style="background:#22c55e"></i></div><div class="top"><h1>🏆 <span>กีฬาสีออนไลน์</span> Phibunmangsahan School</h1><button class="new" id="introPlay">เกมมาใหม่! ลองเล่นเลย ▶</button></div><div class="steps"><div><b>1</b>เปิดออนไลน์ ใส่รหัสห้องเดียวกับเพื่อน</div><div><b>2</b>กด 🎮 เกม → 🏆 กีฬาสี เลือกสีของตัวเอง</div><div><b>3</b>เลือกเกม แข่งเก็บคะแนนให้สี</div></div><div class="cards"><div class="card" style="--c:#f59e0b"><div class="hd"><div class="ic">🏃</div><div><h3>วิ่งผลัด 4x100 ม.</h3><div class="tags"><em class="n">✨ ใหม่</em><em class="">ทีม 6 สี × 4 คน</em></div></div></div><ol><li>เลือกไม้ 1–4 ในทีมสีเดียวกัน</li><li>ครบ 24 คน (สีละ 4) กด "เริ่มแข่ง!"</li><li>ถือไม้แล้วกด "วิ่ง!" รัว ๆ ครบ 100 ม. ไม้ส่งต่อให้เพื่อนเอง</li><li>ไม้ที่ 4 เข้าเส้นชัย ทีมแรกชนะ</li></ol><div class="pt">🏅 ที่ 1 ได้ 30 คะแนนทุกคนในทีม</div></div><div class="card" style="--c:#38bdf8"><div class="hd"><div class="ic">⚡</div><div><h3>วิ่ง 50 ม. แข่ง 6 สี</h3><div class="tags"><em class="n">✨ ใหม่</em><em class="">สีละ 1 คน</em></div></div></div><ol><li>ครบ 6 สี สีละ 1 คน แล้วกดเริ่ม</li><li>ทุกสีวิ่งพร้อมกัน คนละลู่</li><li>กด "วิ่ง!" ยิ่งรัวยิ่งเร็ว</li><li>แข่ง 3 รอบ รวมคะแนน <span style="white-space:nowrap">6-5-4-3-2-1</span></li></ol><div class="pt">🏅 ชนะรวมได้ 20 · มีโหมดซ้อมคนเดียว</div></div><div class="card" style="--c:#a78bfa"><div class="hd"><div class="ic">🏐</div><div><h3>เซปักตะกร้อ 6 สี</h3><div class="tags"><em class="n">✨ ใหม่</em><em class="">สีละ 1 คน</em></div></div></div><ol><li>ครบ 6 สี สีละ 1 คน แล้วกดเริ่ม (สนามละ 3 สี)</li><li>ลูกลอยมา กด "เตะ!" ตอนตัวชี้อยู่แถบสีเขียว = 1</li><li>ตรงแถบสีทองกลาง = 3 คะแนน</li><li>รอบละ 10 ลูก แข่ง 3 รอบ รวมคะแนน</li></ol><div class="pt">🏅 ชนะรวมได้ 20 · มีโหมดซ้อมคนเดียว</div></div><div class="card" style="--c:#4ade80"><div class="hd"><div class="ic">⚽</div><div><h3>ฟุตซอลหลบกรวย 6 สี</h3><div class="tags"><em class="n">✨ ใหม่</em><em class="">สีละ 1 คน</em></div></div></div><ol><li>ครบ 6 สี สีละ 1 คน แล้วกดเริ่ม</li><li>ใช้จอยเลี้ยงบอลผ่านกรวยสีของตัวเองครบ 6 จุด</li><li>ชนกรวย บวกเวลา 2 วินาที</li><li>หันเข้าประตูแล้วกด "ยิง!" เข้าก่อนชนะ · แข่ง 3 รอบ</li></ol><div class="pt">🏅 ชนะรวมได้ 20 · มีโหมดซ้อมคนเดียว</div></div><div class="card" style="--c:#f472b6"><div class="hd"><div class="ic">🥅</div><div><h3>ยิงจุดโทษ 6 สี</h3><div class="tags"><em class="n">✨ ใหม่</em><em class="">สีละ 1 คน</em></div></div></div><ol><li>ครบ 6 สี สีละ 1 คน แล้วกดเริ่ม (ประตูละ 3 สี)</li><li>กด "ยิง!" ตอนเป้าเล็งอยู่ในกรอบ อย่ายิงตรงผู้รักษาประตู</li><li>เข้ามุม (สีทอง) = 3 · เข้ากลาง = 2 คะแนน</li><li>คนละ 5 ลูก แข่ง 3 รอบ รวมคะแนน</li></ol><div class="pt">🏅 ชนะรวมได้ 20 · มีโหมดซ้อมคนเดียว</div></div><div class="card" style="--c:#fb923c"><div class="hd"><div class="ic">🏀</div><div><h3>ชู้ตลูกโทษ</h3><div class="tags"><em class="">คนเดียว</em></div></div></div><ol><li>แถบแรงจะวิ่งขึ้นลง</li><li>กด "ชู้ต!" ตอนแรงอยู่ในช่องพอดี</li><li>ลงห่วงได้ลูกละ 4 คะแนน</li><li>ชู้ต 5 ลูก</li></ol><div class="pt">🏅 สูงสุด 20 คะแนน</div></div></div><div class="bot"><label><input type="checkbox" id="introSkip">ไม่ต้องแสดงหน้านี้อีก</label><span class="hint">👉 ปัดการ์ดไปทางซ้ายเพื่อดูเกมทั้งหมด · คะแนนทุกเกมรวมเป็นของสี</span><button class="go" id="introGo">🗺️ เข้าสู่แผนที่</button></div></div>
 <script>(function(){var el=document.getElementById("intro");var k="pmIntroOff1";var off=false;try{off=localStorage.getItem(k)==="1"}catch(e){}
 window.__showIntro=function(){document.getElementById("introSkip").checked=off;el.classList.remove("off")};
 document.getElementById("introGo").onclick=function(){off=document.getElementById("introSkip").checked;try{localStorage.setItem(k,off?"1":"0")}catch(e){}el.classList.add("off")};
